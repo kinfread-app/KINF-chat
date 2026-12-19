@@ -125,6 +125,10 @@
         </div>
       </section>
       <section id="tab-friends" class="hidden">
+        <div id="friend-requests-box" class="hidden card" style="border-color:#ffd8a8;background:#fff9f0;">
+          <h3 style="margin:0 0 10px;font-size:15px;">🔔 待處理的好友申請</h3>
+          <div id="friend-requests-list"></div>
+        </div>
         <div class="card">
           <h3 style="margin:0 0 10px;font-size:16px;">我的好友與獨立私訊</h3>
           <input type="search" id="member-search" placeholder="搜尋成員名稱..." />
@@ -234,7 +238,7 @@
     const provider = new GoogleAuthProvider();
     let allReports = [], allPosts = [], currentUser = null, pendingReportTarget = null, allMembers = [], allRooms = [], allMessages = [], activeRoomId = "general";
     let activeDmRoomId = "", selectedPostImg = "", selectedChatImg = "", selectedDmImg = "";
-    let selectedActionMember = null, viewingProfileMember = null, myFriends = [];
+    let selectedActionMember = null, viewingProfileMember = null, myFriends = [], allFriendReqs = [];
 
     const $ = id => document.getElementById(id);
     const showToast = msg => { const el = $("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add("hidden"), 2500); };
@@ -497,26 +501,112 @@
     }
     $("close-user-profile-btn").onclick = () => { $("user-profile-modal").classList.add("hidden"); viewingProfileMember = null; };
     $("up-dm-btn").onclick = () => { const m = viewingProfileMember; $("user-profile-modal").classList.add("hidden"); if (m) openDm(m); };
+
     $("up-toggle-friend-btn").onclick = async () => {
       if (!currentUser || !viewingProfileMember) return;
       const targetUid = viewingProfileMember.uid;
       const isFriend = myFriends.includes(targetUid);
-      const next = isFriend ? myFriends.filter(id => id !== targetUid) : [...myFriends, targetUid];
-      await setDoc(doc(db, "users", currentUser.uid), { friends: next }, { merge: true });
-      myFriends = next;
-      showToast(isFriend ? "已解除好友" : "已加為好友！");
+      const sentReq = allFriendReqs.find(r => r.fromUid === currentUser.uid && r.toUid === targetUid && r.status === "pending");
+      const recvReq = allFriendReqs.find(r => r.fromUid === targetUid && r.toUid === currentUser.uid && r.status === "pending");
+
+      if (isFriend) {
+        if (!confirm("確定要解除好友關係嗎？")) return;
+        const myNext = myFriends.filter(id => id !== targetUid);
+        const other = allMembers.find(m => m.uid === targetUid);
+        const otherNext = (other?.friends || []).filter(id => id !== currentUser.uid);
+        await setDoc(doc(db, "users", currentUser.uid), { friends: myNext }, { merge: true });
+        await setDoc(doc(db, "users", targetUid), { friends: otherNext }, { merge: true });
+        showToast("已解除好友");
+      } else if (sentReq) {
+        await deleteDoc(doc(db, "friendRequests", sentReq.id));
+        showToast("已取消好友申請");
+      } else if (recvReq) {
+        await acceptFriendReq(recvReq);
+      } else {
+        await addDoc(collection(db, "friendRequests"), {
+          fromUid: currentUser.uid,
+          fromName: currentUser.displayName || "KINF 成員",
+          fromPhoto: currentUser.photoURL || "",
+          toUid: targetUid,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+        showToast("已送出好友申請，等待對方同意！");
+      }
       renderUserProfileContent();
-      renderPosts();
       renderMembers();
     };
 
+    async function acceptFriendReq(req) {
+      const myNext = Array.from(new Set([...myFriends, req.fromUid]));
+      const other = allMembers.find(m => m.uid === req.fromUid);
+      const otherNext = Array.from(new Set([...(other?.friends || []), currentUser.uid]));
+      await setDoc(doc(db, "users", currentUser.uid), { friends: myNext }, { merge: true });
+      await setDoc(doc(db, "users", req.fromUid), { friends: otherNext }, { merge: true });
+      await deleteDoc(doc(db, "friendRequests", req.id));
+      showToast(`已同意「${req.fromName}」的好友申請！`);
+    }
+
+    function renderFriendRequests() {
+      const box = $("friend-requests-box");
+      const listEl = $("friend-requests-list");
+      const incoming = allFriendReqs.filter(r => r.toUid === currentUser?.uid && r.status === "pending");
+      if (!incoming.length) {
+        box.classList.add("hidden");
+        return;
+      }
+      box.classList.remove("hidden");
+      listEl.innerHTML = incoming.map(r => `
+        <div class="user-row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:10px;">
+            ${r.fromPhoto ? `<img src="${esc(r.fromPhoto)}" class="avatar"/>` : `<div class="avatar">${esc((r.fromName||"K")[0])}</div>`}
+            <div>
+              <div class="user-name">${esc(r.fromName||"KINF 成員")}</div>
+              <div class="timestamp">想加你為好友</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:6px;">
+            <button class="btn btn-success btn-sm" data-accept-req="${r.id}">同意</button>
+            <button class="btn btn-secondary btn-sm" data-reject-req="${r.id}">拒絕</button>
+          </div>
+        </div>
+      `).join("");
+      listEl.querySelectorAll("[data-accept-req]").forEach(b => b.onclick = async () => {
+        const req = incoming.find(x => x.id === b.dataset.acceptReq);
+        if (req) await acceptFriendReq(req);
+      });
+      listEl.querySelectorAll("[data-reject-req]").forEach(b => b.onclick = async () => {
+        await deleteDoc(doc(db, "friendRequests", b.dataset.rejectReq));
+        showToast("已拒絕好友申請");
+      });
+    }
+
     function renderUserProfileContent() {
       if (!viewingProfileMember) return;
-      const isFriend = myFriends.includes(viewingProfileMember.uid);
-      $("up-friend-badge").textContent = isFriend ? "✓ 已是好友（可看公開與僅限好友貼文）" : "社群成員（目前僅顯示公開貼文）";
-      $("up-toggle-friend-btn").textContent = isFriend ? "✓ 已是好友" : "➕ 加為好友";
-      $("up-toggle-friend-btn").className = isFriend ? "btn btn-success btn-sm" : "btn btn-secondary btn-sm";
-      const list = allPosts.filter(p => p.authorUid === viewingProfileMember.uid && (isFriend || !p.visibility || p.visibility === "public"));
+      const targetUid = viewingProfileMember.uid;
+      const isFriend = myFriends.includes(targetUid);
+      const sentReq = allFriendReqs.find(r => r.fromUid === currentUser?.uid && r.toUid === targetUid && r.status === "pending");
+      const recvReq = allFriendReqs.find(r => r.fromUid === targetUid && r.toUid === currentUser?.uid && r.status === "pending");
+
+      if (isFriend) {
+        $("up-friend-badge").textContent = "✓ 已是好友（可看公開與僅限好友貼文）";
+        $("up-toggle-friend-btn").textContent = "✓ 已是好友";
+        $("up-toggle-friend-btn").className = "btn btn-success btn-sm";
+      } else if (sentReq) {
+        $("up-friend-badge").textContent = "⏳ 已送出申請，等待對方同意";
+        $("up-toggle-friend-btn").textContent = "⏳ 取消申請";
+        $("up-toggle-friend-btn").className = "btn btn-secondary btn-sm";
+      } else if (recvReq) {
+        $("up-friend-badge").textContent = "🔔 對方已向你送出好友申請";
+        $("up-toggle-friend-btn").textContent = "✅ 同意申請";
+        $("up-toggle-friend-btn").className = "btn btn-success btn-sm";
+      } else {
+        $("up-friend-badge").textContent = "社群成員（目前僅顯示公開貼文）";
+        $("up-toggle-friend-btn").textContent = "➕ 加為好友";
+        $("up-toggle-friend-btn").className = "btn btn-secondary btn-sm";
+      }
+
+      const list = allPosts.filter(p => p.authorUid === targetUid && (isFriend || !p.visibility || p.visibility === "public"));
       const el = $("up-posts-list");
       if (!list.length) { el.innerHTML = `<div class="empty-state">目前沒有可查看的貼文</div>`; return; }
       el.innerHTML = list.map(p => {
@@ -588,6 +678,12 @@
         });
         renderMembers();
         renderPosts();
+      });
+      onSnapshot(collection(db, "friendRequests"), snap => {
+        allFriendReqs = [];
+        snap.forEach(d => allFriendReqs.push({ id: d.id, ...d.data() }));
+        renderFriendRequests();
+        if (viewingProfileMember) renderUserProfileContent();
       });
       checkIsAdmin(currentUser?.email).then(ok => {
         if (!ok) return;
