@@ -373,17 +373,45 @@
       el.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { const p = allPosts.find(x => x.id === b.dataset.rp); if (p) openReport({ type: "post", id: p.id, content: p.text || "[圖片動態]", author: p.authorName }); });
     }
 
+    function getDmRoomId(uid1, uid2) {
+      return "dm_" + [uid1, uid2].sort().join("_");
+    }
+
+    function openDm(member) {
+      if (!currentUser || member.uid === currentUser.uid) return;
+      activeRoomId = getDmRoomId(currentUser.uid, member.uid);
+      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "chat"));
+      ["feed","chat","friends","profile"].forEach(t => $(`tab-${t}`).classList.toggle("hidden", t !== "chat"));
+      renderRooms();
+      renderMsgs();
+      showToast(`已開啟與「${member.displayName || "成員"}」的私訊`);
+    }
+
     function renderRooms() {
       const list = [{ id: "general", name: "公共大廳" }, ...allRooms];
-      const cur = list.find(r => r.id === activeRoomId) || list[0];
-      activeRoomId = cur.id;
-      $("current-room-title").textContent = `💬 ${cur.name}`;
-      const canDel = cur.id !== "general";
-      $("rooms-bar").innerHTML = list.map(r => `<button class="room-pill ${r.id===activeRoomId?"active":""}" data-rid="${esc(r.id)}">${esc(r.name)}</button>`).join("") + (canDel ? `<button class="btn btn-danger btn-sm" id="del-room-btn" style="flex-shrink:0;">🗑️ 刪除此房</button>` : "");
+      const isDm = activeRoomId.startsWith("dm_");
+      let titleText = "";
+      let canDel = false;
+
+      if (isDm) {
+        const parts = activeRoomId.replace("dm_", "").split("_");
+        const otherUid = parts.find(id => id !== currentUser?.uid);
+        const other = allMembers.find(m => m.uid === otherUid);
+        titleText = `🔒 私訊：${other?.displayName || "好友"}`;
+      } else {
+        const cur = list.find(r => r.id === activeRoomId) || list[0];
+        activeRoomId = cur.id;
+        titleText = `💬 ${cur.name}`;
+        canDel = cur.id !== "general";
+      }
+
+      $("current-room-title").textContent = titleText;
+      $("rooms-bar").innerHTML = list.map(r => `<button class="room-pill ${!isDm && r.id===activeRoomId?"active":""}" data-rid="${esc(r.id)}">${esc(r.name)}</button>`).join("") + (canDel ? `<button class="btn btn-danger btn-sm" id="del-room-btn" style="flex-shrink:0;">🗑️ 刪除此房</button>` : "");
       $("rooms-bar").querySelectorAll(".room-pill").forEach(b => b.onclick = () => { activeRoomId = b.dataset.rid; renderRooms(); renderMsgs(); });
       const delBtn = $("del-room-btn");
       if (delBtn) delBtn.onclick = async () => {
-        if (!confirm(`確定要刪除聊天室「${cur.name}」嗎？`)) return;
+        const cur = list.find(r => r.id === activeRoomId);
+        if (!cur || !confirm(`確定要刪除聊天室「${cur.name}」嗎？`)) return;
         await deleteDoc(doc(db, "rooms", cur.id));
         activeRoomId = "general";
         showToast(`已刪除「${cur.name}」`);
@@ -406,7 +434,26 @@
     function renderMembers() {
       const q = $("member-search").value.trim().toLowerCase();
       const filtered = allMembers.filter(m => (m.displayName || "").toLowerCase().includes(q));
-      $("members-list").innerHTML = filtered.length ? filtered.map(m => `<div class="user-row" style="padding:10px 0;border-bottom:1px solid var(--border);">${m.photoURL?`<img src="${esc(m.photoURL)}" class="avatar"/>`:`<div class="avatar">${esc((m.displayName||"K")[0])}</div>`}<div><div class="user-name">${esc(m.displayName||"KINF 成員")}</div><div class="timestamp">${m.uid===currentUser?.uid?"我自己":"社群成員"}</div></div></div>`).join("") : `<div class="empty-state">找不到符合的成員</div>`;
+      $("members-list").innerHTML = filtered.length ? filtered.map(m => {
+        const isMe = m.uid === currentUser?.uid;
+        return `<div class="user-row" ${isMe ? "" : `data-dm-uid="${esc(m.uid)}" style="cursor:pointer;"`} style="padding:10px 0;border-bottom:1px solid var(--border);justify-content:space-between;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            ${m.photoURL ? `<img src="${esc(m.photoURL)}" class="avatar"/>` : `<div class="avatar">${esc((m.displayName||"K")[0])}</div>`}
+            <div>
+              <div class="user-name">${esc(m.displayName||"KINF 成員")}</div>
+              <div class="timestamp">${isMe ? "我自己" : "點擊開始私訊 💬"}</div>
+            </div>
+          </div>
+          ${isMe ? "" : `<span style="color:var(--primary);font-size:13px;font-weight:700;">私訊 ›</span>`}
+        </div>`;
+      }).join("") : `<div class="empty-state">找不到符合的成員</div>`;
+
+      $("members-list").querySelectorAll("[data-dm-uid]").forEach(el => {
+        el.onclick = () => {
+          const target = allMembers.find(m => m.uid === el.dataset.dmUid);
+          if (target) openDm(target);
+        };
+      });
     }
 
     function renderAdmin() {
