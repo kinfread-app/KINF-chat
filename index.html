@@ -101,8 +101,16 @@
           </div>
           <div id="rooms-bar" class="rooms-bar"></div>
           <div id="chat-messages" class="chat-box"></div>
-          <div class="chat-input-row">
-            <input type="text" id="chat-input" placeholder="輸入訊息..." />
+          <div id="chat-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
+            <img id="chat-img-preview" style="max-height:140px;border-radius:12px;border:1px solid var(--border);" />
+            <button id="clear-chat-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;left:6px;padding:2px 8px;">✕</button>
+          </div>
+          <div class="chat-input-row" style="align-items:center;">
+            <label class="btn btn-secondary btn-sm" style="cursor:pointer;padding:10px 12px;">
+              📷
+              <input type="file" id="chat-img-input" accept="image/*" class="hidden" />
+            </label>
+            <input type="text" id="chat-input" placeholder="輸入訊息或貼上影片連結..." />
             <button class="btn btn-primary" id="send-chat-btn">送出</button>
           </div>
         </div>
@@ -304,10 +312,39 @@
       showToast("已發布動態");
     };
 
+    let selectedChatImg = "";
+    $("chat-img-input").onchange = async e => {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      try {
+        selectedChatImg = await compressImg(file);
+        $("chat-img-preview").src = selectedChatImg;
+        $("chat-img-preview-wrap").classList.remove("hidden");
+      } catch {
+        showToast("圖片讀取失敗，請換一張試試");
+      }
+    };
+    $("clear-chat-img-btn").onclick = () => {
+      selectedChatImg = "";
+      $("chat-img-input").value = "";
+      $("chat-img-preview-wrap").classList.add("hidden");
+    };
+
     const sendChat = async () => {
-      const text = $("chat-input").value.trim(); if (!text || !currentUser) return;
-      await addDoc(collection(db, "messages"), { roomId: activeRoomId, text, authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", createdAt: serverTimestamp() });
+      const text = $("chat-input").value.trim();
+      if ((!text && !selectedChatImg) || !currentUser) return;
+      await addDoc(collection(db, "messages"), {
+        roomId: activeRoomId,
+        text,
+        imageUrl: selectedChatImg || "",
+        authorUid: currentUser.uid,
+        authorName: currentUser.displayName || "KINF 成員",
+        createdAt: serverTimestamp()
+      });
       $("chat-input").value = "";
+      selectedChatImg = "";
+      $("chat-img-input").value = "";
+      $("chat-img-preview-wrap").classList.add("hidden");
     };
     $("send-chat-btn").onclick = sendChat;
     $("chat-input").onkeydown = e => { if (e.key === "Enter") sendChat(); };
@@ -359,11 +396,11 @@
       if (!msgs.length) { box.innerHTML = `<div class="empty-state">這個聊天室還沒有訊息</div>`; return; }
       box.innerHTML = msgs.map(m => {
         const mine = m.authorUid === currentUser?.uid;
-        return `<div class="msg ${mine?"mine":""}"><div class="msg-meta"><span>${esc(m.authorName||"成員")} · ${fmtTime(m.createdAt)}</span>${mine?`<button style="background:none;border:none;cursor:pointer;font-size:11px;padding:0;color:var(--danger);" data-dm="${m.id}">刪除</button>`:`<button style="background:none;border:none;cursor:pointer;font-size:11px;padding:0;" data-rm="${m.id}">🚩</button>`}</div><div class="msg-bubble">${esc(m.text)}</div></div>`;
+        return `<div class="msg ${mine?"mine":""}"><div class="msg-meta"><span>${esc(m.authorName||"成員")} · ${fmtTime(m.createdAt)}</span>${mine?`<button style="background:none;border:none;cursor:pointer;font-size:11px;padding:0;color:var(--danger);" data-dm="${m.id}">刪除</button>`:`<button style="background:none;border:none;cursor:pointer;font-size:11px;padding:0;" data-rm="${m.id}">🚩</button>`}</div><div class="msg-bubble">${m.text ? esc(m.text) : ""}${m.imageUrl ? `<img src="${esc(m.imageUrl)}" style="display:block;max-width:100%;max-height:220px;border-radius:10px;margin-top:${m.text?"6px":"0"};" />` : ""}${getVideoEmbed(m.text)}</div></div>`;
       }).join("");
       box.scrollTop = box.scrollHeight;
       box.querySelectorAll("[data-dm]").forEach(b => b.onclick = async () => { if (!confirm("確定刪除這則訊息嗎？")) return; await deleteDoc(doc(db, "messages", b.dataset.dm)); showToast("已刪除訊息"); });
-      box.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const m = msgs.find(x => x.id === b.dataset.rm); if (m) openReport({ type: "message", id: m.id, content: m.text, author: m.authorName }); });
+      box.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const m = msgs.find(x => x.id === b.dataset.rm); if (m) openReport({ type: "message", id: m.id, content: m.text || "[圖片訊息]", author: m.authorName }); });
     }
 
     function renderMembers() {
