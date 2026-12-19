@@ -110,14 +110,14 @@
               📷
               <input type="file" id="chat-img-input" accept="image/*" class="hidden" />
             </label>
-            <input type="text" id="chat-input" placeholder="輸入訊息或貼上影片連結..." />
+            <input type="text" id="chat-input" placeholder="在大廳發言或貼上影片連結..." />
             <button class="btn btn-primary" id="send-chat-btn">送出</button>
           </div>
         </div>
       </section>
       <section id="tab-friends" class="hidden">
         <div class="card">
-          <h3 style="margin:0 0 10px;font-size:16px;">我的好友與成員</h3>
+          <h3 style="margin:0 0 10px;font-size:16px;">我的好友與獨立私訊</h3>
           <input type="search" id="member-search" placeholder="搜尋成員名稱..." />
           <div id="members-list" style="margin-top:12px;"></div>
         </div>
@@ -135,7 +135,7 @@
     </div>
     <nav class="bottom-nav">
       <button class="nav-btn active" data-tab="feed"><span class="nav-icon">🏠</span><span>動態</span></button>
-      <button class="nav-btn" data-tab="chat"><span class="nav-icon">💬</span><span>聊天室</span></button>
+      <button class="nav-btn" data-tab="chat"><span class="nav-icon">💬</span><span>大廳</span></button>
       <button class="nav-btn" data-tab="friends"><span class="nav-icon">👥</span><span>成員</span></button>
       <button class="nav-btn" data-tab="profile"><span class="nav-icon">👤</span><span>我的</span></button>
     </nav>
@@ -144,6 +144,27 @@
   <div id="pledge-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🤝 KINF 安心公約</h3><button class="btn btn-secondary btn-sm" id="close-pledge-btn">關閉</button></div><div style="font-size:14px;line-height:1.7;"><ul><li>互相尊重，不張貼攻擊或騷擾內容。</li><li>保護隱私，未經同意不外傳對話與照片。</li><li>遇到不當內容請按 <strong>🚩 檢舉</strong> 交由管理員審核。</li></ul></div></div></div>
   <div id="report-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🚩 檢舉不當內容</h3><button class="btn btn-secondary btn-sm" id="close-report-btn">取消</button></div><select id="report-reason" style="margin-bottom:10px;"><option value="騷擾或攻擊言論">騷擾或攻擊言論</option><option value="垃圾訊息或廣告">垃圾訊息或廣告</option><option value="洩漏個人隱私">洩漏個人隱私</option><option value="其他不當內容">其他不當內容</option></select><textarea id="report-note" rows="3" placeholder="補充說明（選填）..."></textarea><button class="btn btn-danger" id="submit-report-btn" style="width:100%;margin-top:12px;">送出檢舉</button></div></div>
   <div id="admin-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🛡️ 管理員審核後台</h3><button class="btn btn-secondary btn-sm" id="close-admin-btn">關閉</button></div><div id="admin-reports-list"></div></div></div>
+  <div id="dm-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="height:82vh;display:flex;flex-direction:column;">
+      <div class="modal-header">
+        <h3 id="dm-modal-title">🔒 私訊</h3>
+        <button class="btn btn-secondary btn-sm" id="close-dm-btn">關閉</button>
+      </div>
+      <div id="dm-messages" class="chat-box" style="flex:1;max-height:none;"></div>
+      <div id="dm-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
+        <img id="dm-img-preview" style="max-height:120px;border-radius:12px;border:1px solid var(--border);" />
+        <button id="clear-dm-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;left:6px;padding:2px 8px;">✕</button>
+      </div>
+      <div class="chat-input-row" style="align-items:center;">
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer;padding:10px 12px;">
+          📷
+          <input type="file" id="dm-img-input" accept="image/*" class="hidden" />
+        </label>
+        <input type="text" id="dm-input" placeholder="私訊對方（不會傳到大廳）..." />
+        <button class="btn btn-primary" id="send-dm-btn">送出</button>
+      </div>
+    </div>
+  </div>
   <div id="toast" class="toast hidden"></div>
     <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -172,6 +193,7 @@
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
     let allReports = [], allPosts = [], currentUser = null, pendingReportTarget = null, allMembers = [], allRooms = [], allMessages = [], activeRoomId = "general";
+    let activeDmRoomId = "", selectedPostImg = "", selectedChatImg = "", selectedDmImg = "";
 
     const $ = id => document.getElementById(id);
     const showToast = msg => { const el = $("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add("hidden"), 2500); };
@@ -255,7 +277,6 @@
       }
     };
 
-    let selectedPostImg = "";
     function compressImg(file, maxW = 960, q = 0.72) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
@@ -278,73 +299,32 @@
     }
 
     $("post-img-input").onchange = async e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        selectedPostImg = await compressImg(file);
-        $("img-preview").src = selectedPostImg;
-        $("img-preview-wrap").classList.remove("hidden");
-      } catch {
-        showToast("圖片讀取失敗，請換一張試試");
-      }
+      const file = e.target.files?.[0]; if (!file) return;
+      try { selectedPostImg = await compressImg(file); $("img-preview").src = selectedPostImg; $("img-preview-wrap").classList.remove("hidden"); }
+      catch { showToast("圖片讀取失敗，請換一張試試"); }
     };
-    $("clear-img-btn").onclick = () => {
-      selectedPostImg = "";
-      $("post-img-input").value = "";
-      $("img-preview-wrap").classList.add("hidden");
-    };
+    $("clear-img-btn").onclick = () => { selectedPostImg = ""; $("post-img-input").value = ""; $("img-preview-wrap").classList.add("hidden"); };
 
     $("post-btn").onclick = async () => {
       const text = $("post-input").value.trim();
       if ((!text && !selectedPostImg) || !currentUser) return;
-      await addDoc(collection(db, "posts"), {
-        text,
-        imageUrl: selectedPostImg || "",
-        authorUid: currentUser.uid,
-        authorName: currentUser.displayName || "KINF 成員",
-        authorPhoto: currentUser.photoURL || "",
-        createdAt: serverTimestamp()
-      });
-      $("post-input").value = "";
-      selectedPostImg = "";
-      $("post-img-input").value = "";
-      $("img-preview-wrap").classList.add("hidden");
+      await addDoc(collection(db, "posts"), { text, imageUrl: selectedPostImg || "", authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", authorPhoto: currentUser.photoURL || "", createdAt: serverTimestamp() });
+      $("post-input").value = ""; selectedPostImg = ""; $("post-img-input").value = ""; $("img-preview-wrap").classList.add("hidden");
       showToast("已發布動態");
     };
 
-    let selectedChatImg = "";
     $("chat-img-input").onchange = async e => {
-      const file = e.target.files?.[0];
-      if (!file) return;
-      try {
-        selectedChatImg = await compressImg(file);
-        $("chat-img-preview").src = selectedChatImg;
-        $("chat-img-preview-wrap").classList.remove("hidden");
-      } catch {
-        showToast("圖片讀取失敗，請換一張試試");
-      }
+      const file = e.target.files?.[0]; if (!file) return;
+      try { selectedChatImg = await compressImg(file); $("chat-img-preview").src = selectedChatImg; $("chat-img-preview-wrap").classList.remove("hidden"); }
+      catch { showToast("圖片讀取失敗，請換一張試試"); }
     };
-    $("clear-chat-img-btn").onclick = () => {
-      selectedChatImg = "";
-      $("chat-img-input").value = "";
-      $("chat-img-preview-wrap").classList.add("hidden");
-    };
+    $("clear-chat-img-btn").onclick = () => { selectedChatImg = ""; $("chat-img-input").value = ""; $("chat-img-preview-wrap").classList.add("hidden"); };
 
     const sendChat = async () => {
       const text = $("chat-input").value.trim();
       if ((!text && !selectedChatImg) || !currentUser) return;
-      await addDoc(collection(db, "messages"), {
-        roomId: activeRoomId,
-        text,
-        imageUrl: selectedChatImg || "",
-        authorUid: currentUser.uid,
-        authorName: currentUser.displayName || "KINF 成員",
-        createdAt: serverTimestamp()
-      });
-      $("chat-input").value = "";
-      selectedChatImg = "";
-      $("chat-img-input").value = "";
-      $("chat-img-preview-wrap").classList.add("hidden");
+      await addDoc(collection(db, "messages"), { roomId: activeRoomId, text, imageUrl: selectedChatImg || "", authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", createdAt: serverTimestamp() });
+      $("chat-input").value = ""; selectedChatImg = ""; $("chat-img-input").value = ""; $("chat-img-preview-wrap").classList.add("hidden");
     };
     $("send-chat-btn").onclick = sendChat;
     $("chat-input").onkeydown = e => { if (e.key === "Enter") sendChat(); };
@@ -352,13 +332,9 @@
 
     function getVideoEmbed(text = "") {
       const yt = text.match(/(?:https?:\/\/)?(?:www\.)?(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
-      if (yt) {
-        return `<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:14px;margin-top:8px;border:1px solid var(--border);"><iframe src="https://www.youtube.com/embed/${yt[1]}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe></div>`;
-      }
+      if (yt) return `<div style="position:relative;padding-bottom:56.25%;height:0;overflow:hidden;border-radius:14px;margin-top:8px;border:1px solid var(--border);"><iframe src="https://www.youtube.com/embed/${yt[1]}" style="position:absolute;top:0;left:0;width:100%;height:100%;border:0;" allowfullscreen></iframe></div>`;
       const mp4 = text.match(/https?:\/\/\S+\.(?:mp4|webm)(?:\?\S*)?/i);
-      if (mp4) {
-        return `<video src="${esc(mp4[0])}" controls playsinline style="width:100%;max-height:360px;border-radius:14px;margin-top:8px;background:#000;"></video>`;
-      }
+      if (mp4) return `<video src="${esc(mp4[0])}" controls playsinline style="width:100%;max-height:360px;border-radius:14px;margin-top:8px;background:#000;"></video>`;
       return "";
     }
 
@@ -373,45 +349,17 @@
       el.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { const p = allPosts.find(x => x.id === b.dataset.rp); if (p) openReport({ type: "post", id: p.id, content: p.text || "[圖片動態]", author: p.authorName }); });
     }
 
-    function getDmRoomId(uid1, uid2) {
-      return "dm_" + [uid1, uid2].sort().join("_");
-    }
-
-    function openDm(member) {
-      if (!currentUser || member.uid === currentUser.uid) return;
-      activeRoomId = getDmRoomId(currentUser.uid, member.uid);
-      document.querySelectorAll(".nav-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === "chat"));
-      ["feed","chat","friends","profile"].forEach(t => $(`tab-${t}`).classList.toggle("hidden", t !== "chat"));
-      renderRooms();
-      renderMsgs();
-      showToast(`已開啟與「${member.displayName || "成員"}」的私訊`);
-    }
-
     function renderRooms() {
       const list = [{ id: "general", name: "公共大廳" }, ...allRooms];
-      const isDm = activeRoomId.startsWith("dm_");
-      let titleText = "";
-      let canDel = false;
-
-      if (isDm) {
-        const parts = activeRoomId.replace("dm_", "").split("_");
-        const otherUid = parts.find(id => id !== currentUser?.uid);
-        const other = allMembers.find(m => m.uid === otherUid);
-        titleText = `🔒 私訊：${other?.displayName || "好友"}`;
-      } else {
-        const cur = list.find(r => r.id === activeRoomId) || list[0];
-        activeRoomId = cur.id;
-        titleText = `💬 ${cur.name}`;
-        canDel = cur.id !== "general";
-      }
-
-      $("current-room-title").textContent = titleText;
-      $("rooms-bar").innerHTML = list.map(r => `<button class="room-pill ${!isDm && r.id===activeRoomId?"active":""}" data-rid="${esc(r.id)}">${esc(r.name)}</button>`).join("") + (canDel ? `<button class="btn btn-danger btn-sm" id="del-room-btn" style="flex-shrink:0;">🗑️ 刪除此房</button>` : "");
+      const cur = list.find(r => r.id === activeRoomId) || list[0];
+      activeRoomId = cur.id;
+      $("current-room-title").textContent = `💬 ${cur.name}`;
+      const canDel = cur.id !== "general";
+      $("rooms-bar").innerHTML = list.map(r => `<button class="room-pill ${r.id===activeRoomId?"active":""}" data-rid="${esc(r.id)}">${esc(r.name)}</button>`).join("") + (canDel ? `<button class="btn btn-danger btn-sm" id="del-room-btn" style="flex-shrink:0;">🗑️ 刪除此房</button>` : "");
       $("rooms-bar").querySelectorAll(".room-pill").forEach(b => b.onclick = () => { activeRoomId = b.dataset.rid; renderRooms(); renderMsgs(); });
       const delBtn = $("del-room-btn");
       if (delBtn) delBtn.onclick = async () => {
-        const cur = list.find(r => r.id === activeRoomId);
-        if (!cur || !confirm(`確定要刪除聊天室「${cur.name}」嗎？`)) return;
+        if (!confirm(`確定要刪除聊天室「${cur.name}」嗎？`)) return;
         await deleteDoc(doc(db, "rooms", cur.id));
         activeRoomId = "general";
         showToast(`已刪除「${cur.name}」`);
@@ -431,20 +379,71 @@
       box.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const m = msgs.find(x => x.id === b.dataset.rm); if (m) openReport({ type: "message", id: m.id, content: m.text || "[圖片訊息]", author: m.authorName }); });
     }
 
+    function getDmRoomId(uid1, uid2) { return "dm_" + [uid1, uid2].sort().join("_"); }
+
+    function openDm(member) {
+      if (!currentUser || member.uid === currentUser.uid) return;
+      activeDmRoomId = getDmRoomId(currentUser.uid, member.uid);
+      $("dm-modal-title").textContent = `🔒 與 ${member.displayName || "好友"} 私訊`;
+      $("dm-modal").classList.remove("hidden");
+      renderDmMsgs();
+    }
+
+    $("close-dm-btn").onclick = () => { $("dm-modal").classList.add("hidden"); activeDmRoomId = ""; };
+
+    $("dm-img-input").onchange = async e => {
+      const file = e.target.files?.[0]; if (!file) return;
+      try { selectedDmImg = await compressImg(file); $("dm-img-preview").src = selectedDmImg; $("dm-img-preview-wrap").classList.remove("hidden"); }
+      catch { showToast("圖片讀取失敗，請換一張試試"); }
+    };
+    $("clear-dm-img-btn").onclick = () => { selectedDmImg = ""; $("dm-img-input").value = ""; $("dm-img-preview-wrap").classList.add("hidden"); };
+
+    const sendDm = async () => {
+      const text = $("dm-input").value.trim();
+      if ((!text && !selectedDmImg) || !currentUser || !activeDmRoomId) return;
+      await addDoc(collection(db, "messages"), { roomId: activeDmRoomId, text, imageUrl: selectedDmImg || "", authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", createdAt: serverTimestamp() });
+      $("dm-input").value = ""; selectedDmImg = ""; $("dm-img-input").value = ""; $("dm-img-preview-wrap").classList.add("hidden");
+    };
+    $("send-dm-btn").onclick = sendDm;
+    $("dm-input").onkeydown = e => { if (e.key === "Enter") sendDm(); };
+
+    function renderDmMsgs() {
+      if (!activeDmRoomId) return;
+      const msgs = allMessages.filter(m => m.roomId === activeDmRoomId);
+      const box = $("dm-messages");
+      if (!msgs.length) { box.innerHTML = `<div class="empty-state">這裡是專屬私訊空間，訊息不會出現在大廳 🔒</div>`; return; }
+      box.innerHTML = msgs.map(m => {
+        const mine = m.authorUid === currentUser?.uid;
+        return `<div class="msg ${mine?"mine":""}"><div class="msg-meta"><span>${esc(m.authorName||"成員")} · ${fmtTime(m.createdAt)}</span>${mine?`<button style="background:none;border:none;cursor:pointer;font-size:11px;padding:0;color:var(--danger);" data-ddm="${m.id}">刪除</button>`:`<button style="background:none;border:none;cursor:pointer;font-size:11px;padding:0;" data-rdm="${m.id}">🚩</button>`}</div><div class="msg-bubble">${m.text ? esc(m.text) : ""}${m.imageUrl ? `<img src="${esc(m.imageUrl)}" style="display:block;max-width:100%;max-height:220px;border-radius:10px;margin-top:${m.text?"6px":"0"};" />` : ""}${getVideoEmbed(m.text)}</div></div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+      box.querySelectorAll("[data-ddm]").forEach(b => b.onclick = async () => { if (!confirm("確定刪除這則私訊嗎？")) return; await deleteDoc(doc(db, "messages", b.dataset.ddm)); showToast("已刪除私訊"); });
+      box.querySelectorAll("[data-rdm]").forEach(b => b.onclick = () => { const m = msgs.find(x => x.id === b.dataset.rdm); if (m) openReport({ type: "message", id: m.id, content: m.text || "[圖片私訊]", author: m.authorName }); });
+    }
+
     function renderMembers() {
       const q = $("member-search").value.trim().toLowerCase();
       const filtered = allMembers.filter(m => (m.displayName || "").toLowerCase().includes(q));
       $("members-list").innerHTML = filtered.length ? filtered.map(m => {
         const isMe = m.uid === currentUser?.uid;
+        let preview = isMe ? "我自己" : "點擊開啟獨立私訊 💬";
+        if (!isMe && currentUser) {
+          const dmId = getDmRoomId(currentUser.uid, m.uid);
+          const dmMsgs = allMessages.filter(x => x.roomId === dmId);
+          if (dmMsgs.length) {
+            const last = dmMsgs[dmMsgs.length - 1];
+            preview = `${last.authorUid === currentUser.uid ? "你：" : ""}${last.text || "[圖片]"}`;
+          }
+        }
         return `<div class="user-row" ${isMe ? "" : `data-dm-uid="${esc(m.uid)}" style="cursor:pointer;"`} style="padding:10px 0;border-bottom:1px solid var(--border);justify-content:space-between;">
-          <div style="display:flex;align-items:center;gap:10px;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             ${m.photoURL ? `<img src="${esc(m.photoURL)}" class="avatar"/>` : `<div class="avatar">${esc((m.displayName||"K")[0])}</div>`}
-            <div>
+            <div style="min-width:0;">
               <div class="user-name">${esc(m.displayName||"KINF 成員")}</div>
-              <div class="timestamp">${isMe ? "我自己" : "點擊開始私訊 💬"}</div>
+              <div class="timestamp" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:200px;">${esc(preview)}</div>
             </div>
           </div>
-          ${isMe ? "" : `<span style="color:var(--primary);font-size:13px;font-weight:700;">私訊 ›</span>`}
+          ${isMe ? "" : `<span style="color:var(--primary);font-size:13px;font-weight:700;flex-shrink:0;">私訊 ›</span>`}
         </div>`;
       }).join("") : `<div class="empty-state">找不到符合的成員</div>`;
 
@@ -472,7 +471,7 @@
     function initListeners() {
       onSnapshot(collection(db, "posts"), snap => { allPosts = []; snap.forEach(d => allPosts.push({ id: d.id, ...d.data() })); allPosts.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt)); renderPosts(); });
       onSnapshot(collection(db, "rooms"), snap => { allRooms = []; snap.forEach(d => allRooms.push({ id: d.id, ...d.data() })); allRooms.sort((a, b) => getMs(a.createdAt) - getMs(b.createdAt)); renderRooms(); });
-      onSnapshot(collection(db, "messages"), snap => { allMessages = []; snap.forEach(d => allMessages.push({ id: d.id, ...d.data() })); allMessages.sort((a, b) => getMs(a.createdAt) - getMs(b.createdAt)); renderMsgs(); });
+      onSnapshot(collection(db, "messages"), snap => { allMessages = []; snap.forEach(d => allMessages.push({ id: d.id, ...d.data() })); allMessages.sort((a, b) => getMs(a.createdAt) - getMs(b.createdAt)); renderMsgs(); renderDmMsgs(); renderMembers(); });
       onSnapshot(collection(db, "users"), snap => { allMembers = []; snap.forEach(d => allMembers.push(d.data())); renderMembers(); });
       checkIsAdmin(currentUser?.email).then(ok => {
         if (!ok) return;
