@@ -129,7 +129,7 @@
   <div id="toast" class="toast hidden"></div>
     <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, setDoc, doc, deleteDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -161,7 +161,16 @@
     const fmtTime = ts => { const ms = getMs(ts); if (!ms) return "剛剛"; const d = new Date(ms); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
     const esc = (s="") => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 
-    $("login-btn").onclick = async () => { try { await signInWithPopup(auth, provider); } catch (e) { showToast("登入失敗：" + (e.message || e.code)); } };
+    $("login-btn").onclick = async () => {
+      try {
+        await signInWithRedirect(auth, provider);
+      } catch (e) {
+        showToast("登入失敗：" + (e.message || e.code));
+      }
+    };
+    getRedirectResult(auth).catch(e => {
+      if (e) showToast("登入失敗：" + (e.message || e.code));
+    });
     $("logout-btn").onclick = async () => { await signOut(auth); location.reload(); };
 
     onAuthStateChanged(auth, async user => {
@@ -198,9 +207,34 @@
 
     const openReport = target => { pendingReportTarget = target; $("report-note").value = ""; $("report-modal").classList.remove("hidden"); };
     $("submit-report-btn").onclick = async () => {
-      if (!pendingReportTarget || !currentUser) return;
-      await addDoc(collection(db, "reports"), { targetType: pendingReportTarget.type, targetId: pendingReportTarget.id, targetContent: pendingReportTarget.content, targetAuthor: pendingReportTarget.author, reporterUid: currentUser.uid, reporterName: currentUser.displayName || "成員", reason: $("report-reason").value, note: $("report-note").value.trim(), status: "pending", createdAt: serverTimestamp() });
-      $("report-modal").classList.add("hidden"); pendingReportTarget = null; showToast("已送出檢舉");
+      if (!currentUser) { showToast("請先登入帳號"); return; }
+      if (!pendingReportTarget) { showToast("找不到檢舉目標，請關閉視窗重試"); return; }
+      const btn = $("submit-report-btn");
+      btn.disabled = true;
+      btn.textContent = "送出中...";
+      try {
+        await addDoc(collection(db, "reports"), {
+          targetType: pendingReportTarget.type,
+          targetId: pendingReportTarget.id,
+          targetContent: pendingReportTarget.content || "",
+          targetAuthor: pendingReportTarget.author || "成員",
+          reporterUid: currentUser.uid,
+          reporterName: currentUser.displayName || "成員",
+          reason: $("report-reason").value || "其他不當內容",
+          note: $("report-note").value.trim(),
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+        $("report-modal").classList.add("hidden");
+        pendingReportTarget = null;
+        showToast("已送出檢舉");
+      } catch (e) {
+        console.error(e);
+        showToast("送出失敗：" + (e.message || e.code || "請檢查網路或資料庫權限"));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "送出檢舉";
+      }
     };
 
     $("post-btn").onclick = async () => {
