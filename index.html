@@ -28,6 +28,7 @@
     .card { background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 14px; border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03); }
     textarea, input[type="text"], input[type="search"], input[type="number"], select { width: 100%; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font-size: 15px; font-family: inherit; background: #fffcfa; color: var(--text); outline: none; }
     .btn { border: none; border-radius: 12px; padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-secondary { background: #f5ebe6; color: var(--text); }
     .btn-danger { background: #ffe3e3; color: var(--danger); }
@@ -35,7 +36,7 @@
     .btn-warn { background: #fff3bf; color: #d9480f; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
     .sub-tabs { display: flex; gap: 6px; background: #f5ebe6; padding: 4px; border-radius: 16px; margin-bottom: 14px; }
-    .sub-tab-btn { flex: 1; border: none; background: transparent; padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.2s; }
+    .sub-tab-btn { flex: 1; border: none; background: transparent; padding: 10px 8px; border-radius: 12px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.2s; white-space: nowrap; }
     .sub-tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
     .market-notice { background: #fff3bf; color: #7a4f01; border: 1px solid #ffe066; border-radius: 14px; padding: 10px 12px; font-size: 12px; line-height: 1.5; margin-bottom: 12px; }
     .market-price { font-size: 18px; font-weight: 800; color: var(--primary); }
@@ -89,6 +90,7 @@
     .check-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
     .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px; }
     .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #2d3436; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 600; z-index: 200; text-align: center; max-width: 90vw; }
+    .fb-reply-box { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #e6fcf5; border: 1px solid #c3fae8; font-size: 13px; line-height: 1.5; color: #087f5b; }
   </style>
 </head>
 <body>
@@ -206,6 +208,7 @@
           <h3 id="profile-name" style="margin:0 0 4px;"></h3>
           <p id="profile-email" style="margin:0 0 16px;color:var(--muted);font-size:13px;"></p>
           <div id="my-restriction-banner" class="hidden" style="text-align:left;background:#fff3bf;color:#7a4f01;border:1px solid #ffe066;border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.5;margin-bottom:12px;"></div>
+          <button class="pledge-card-btn" id="open-feedback-btn"><span>💡 給管理員的建議</span><span id="my-fb-badge" class="timestamp">›</span></button>
           <button class="pledge-card-btn" id="open-pledge-btn"><span>🤝 KINF 安心公約</span><span>›</span></button>
           <button class="admin-card-btn" id="open-admin-btn" style="display: none;"><span>🛡️ 管理員審核後台</span><span id="admin-pending-count">›</span></button>
           <button class="btn btn-secondary" id="logout-btn" style="width:100%;margin-top:14px;">登出帳號</button>
@@ -220,6 +223,40 @@
       <button class="nav-btn" data-tab="groups"><span class="nav-icon">🗂️</span><span>群組</span><span id="nav-badge-groups" class="unread-badge hidden">0</span></button>
       <button class="nav-btn" data-tab="profile"><span class="nav-icon">👤</span><span>我的</span></button>
     </nav>
+  </div>
+
+  <!-- 給管理員的建議彈窗 -->
+  <div id="feedback-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="max-height:88vh;">
+      <div class="modal-header">
+        <h3>💡 給管理員的建議</h3>
+        <button class="btn btn-secondary btn-sm" id="close-feedback-btn">關閉</button>
+      </div>
+      <div class="sub-tabs" style="margin-bottom:12px;">
+        <button class="sub-tab-btn active" id="fb-tab-new-btn">✏️ 填寫建議</button>
+        <button class="sub-tab-btn" id="fb-tab-mine-btn">📋 我的紀錄</button>
+      </div>
+      <div id="fb-new-view">
+        <div id="fb-quota-banner" class="market-notice" style="margin-bottom:10px;"></div>
+        <textarea id="fb-text" rows="4" placeholder="請詳細說明你的建議或遇到的問題（至少 20 字）..."></textarea>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px;">
+          <span id="fb-char-count" class="timestamp">目前已輸入 0 / 20 字</span>
+          <span id="fb-img-status" class="timestamp" style="color:var(--danger);">尚未附上截圖（必填）</span>
+        </div>
+        <div id="fb-img-preview-wrap" class="hidden" style="position:relative;margin-bottom:10px;">
+          <img id="fb-img-preview" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;border:1px solid var(--border);" />
+          <button id="clear-fb-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:8px;right:8px;">✕</button>
+        </div>
+        <label class="btn btn-secondary" style="width:100%;cursor:pointer;margin-bottom:10px;">
+          📷 上傳截圖（必填）
+          <input type="file" id="fb-img-input" accept="image/*" class="hidden" />
+        </label>
+        <button class="btn btn-primary" id="submit-fb-btn" style="width:100%;padding:14px;">送出建議</button>
+      </div>
+      <div id="fb-mine-view" class="hidden">
+        <div id="fb-mine-list"></div>
+      </div>
+    </div>
   </div>
 
   <!-- 刊登市集商品彈窗 -->
@@ -263,11 +300,15 @@
         <button class="btn btn-secondary btn-sm" id="close-admin-btn">關閉</button>
       </div>
       <div class="sub-tabs" style="margin-bottom:12px;">
-        <button class="sub-tab-btn active" id="admin-tab-reports-btn">📋 檢舉案件</button>
-        <button class="sub-tab-btn" id="admin-tab-members-btn">👥 成員與黑名單</button>
+        <button class="sub-tab-btn active" id="admin-tab-reports-btn">📋 檢舉</button>
+        <button class="sub-tab-btn" id="admin-tab-feedbacks-btn">💡 建議箱</button>
+        <button class="sub-tab-btn" id="admin-tab-members-btn">👥 成員與停權</button>
       </div>
       <div id="admin-reports-view">
         <div id="admin-reports-list"></div>
+      </div>
+      <div id="admin-feedbacks-view" class="hidden">
+        <div id="admin-feedbacks-list"></div>
       </div>
       <div id="admin-members-view" class="hidden">
         <input type="search" id="admin-member-search" placeholder="輸入成員名稱或 UID 搜尋..." style="margin-bottom:12px;" />
@@ -356,75 +397,11 @@
       </div>
     </div>
   </div>
-  <div id="pledge-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🤝 KINF 安心公約</h3><button class="btn btn-secondary btn-sm" id="close-pledge-btn">關閉</button></div><div style="font-size:14px;line-height:1.7;"><ul><li>互相尊重，不張貼攻擊或騷擾內容。</li><li>保護隱私，未經同意不外傳對話與照片。</li><li>遇到不當內容請按 <strong>🚩 檢舉</strong> 交由管理員審核。</li></ul></div></div></div>
-  <div id="report-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🚩 檢舉不當內容</h3><button class="btn btn-secondary btn-sm" id="close-report-btn">取消</button></div><select id="report-reason" style="margin-bottom:10px;"><option value="騷擾或攻擊言論">騷擾或攻擊言論</option><option value="垃圾訊息或廣告">垃圾訊息或廣告</option><option value="洩漏個人隱私">洩漏個人隱私</option><option value="疑似詐騙或違禁品">疑似詐騙或違禁品</option><option value="其他不當內容">其他不當內容</option></select><textarea id="report-note" rows="3" placeholder="補充說明（選填）..."></textarea><button class="btn btn-danger" id="submit-report-btn" style="width:100%;margin-top:12px;">送出檢舉</button></div></div>
-  <div id="dm-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="height:82vh;display:flex;flex-direction:column;">
-      <div class="modal-header">
-        <h3 id="dm-modal-title">🔒 私訊</h3>
-        <button class="btn btn-secondary btn-sm" id="close-dm-btn">關閉</button>
-      </div>
-      <div id="dm-messages" class="chat-box" style="flex:1;max-height:none;"></div>
-      <div id="dm-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
-        <img id="dm-img-preview" style="max-height:120px;border-radius:12px;border:1px solid var(--border);" />
-        <button id="clear-dm-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;left:6px;padding:2px 8px;">✕</button>
-      </div>
-      <div class="chat-input-row" style="align-items:center;">
-        <label class="btn btn-secondary btn-sm" style="cursor:pointer;padding:10px 12px;">
-          📷
-          <input type="file" id="dm-img-input" accept="image/*" class="hidden" />
-        </label>
-        <button type="button" class="btn btn-secondary btn-sm mention-btn" data-mention-target="dm-input">@</button>
-        <input type="text" id="dm-input" placeholder="私訊對方（不會傳到大廳）..." />
-        <button class="btn btn-primary" id="send-dm-btn">送出</button>
-      </div>
-    </div>
-  </div>
-  <div id="member-action-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h3 id="member-action-name">成員</h3>
-        <button class="btn btn-secondary btn-sm" id="close-member-action-btn">關閉</button>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <button class="btn btn-primary" id="action-dm-btn" style="width:100%;padding:14px;">💬 傳送私訊</button>
-        <button class="btn btn-secondary" id="action-profile-btn" style="width:100%;padding:14px;">👤 查看個人資料</button>
-      </div>
-    </div>
-  </div>
-  <div id="user-profile-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:86vh;">
-      <div class="modal-header">
-        <h3>👤 個人資料</h3>
-        <button class="btn btn-secondary btn-sm" id="close-user-profile-btn">關閉</button>
-      </div>
-      <div style="text-align:center;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:14px;">
-        <div id="up-avatar" class="avatar" style="width:72px;height:72px;font-size:28px;margin:0 auto 10px;"></div>
-        <h3 id="up-name" style="margin:0 0 6px;"></h3>
-        <div id="up-friend-badge" class="timestamp" style="margin-bottom:12px;"></div>
-        <div style="display:flex;gap:8px;justify-content:center;">
-          <button class="btn btn-secondary btn-sm" id="up-toggle-friend-btn">➕ 加為好友</button>
-          <button class="btn btn-primary btn-sm" id="up-dm-btn">💬 傳送私訊</button>
-        </div>
-      </div>
-      <h4 style="margin:0 0 10px;font-size:14px;color:var(--muted);">他的貼文</h4>
-      <div id="up-posts-list"></div>
-    </div>
-  </div>
-  <div id="mention-modal" class="modal-backdrop hidden" style="z-index:130;">
-    <div class="modal-sheet" style="max-height:60vh;">
-      <div class="modal-header">
-        <h3>@ 標註成員</h3>
-        <button class="btn btn-secondary btn-sm" id="close-mention-btn">取消</button>
-      </div>
-      <div id="mention-members-list"></div>
-    </div>
-  </div>
-  <div id="toast" class="toast hidden"></div>
+  <div id="pledge-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🤝 KINF 安心公約</h3><button class="btn btn-secondary btn-sm" id="close-
     <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, setDoc, doc, deleteDoc, updateDoc, onSnapshot, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, setDoc, doc, deleteDoc, updateDoc, onSnapshot, serverTimestamp, Timestamp, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAdlHOuENjJJP83i5kPyy8Fv4at88dfoc8",
@@ -454,11 +431,13 @@
     let allGroups = [], activeGroupId = "", selectedGroupImg = "";
     let allMarketItems = [], activeMarketCat = "all", selectedMkImg = "";
     let bannedUids = new Set(), allRestrictions = {}, myRestriction = null, punishingUser = null;
+    let myFeedbacks = [], allFeedbacks = [], selectedFbImg = "";
 
     const $ = id => document.getElementById(id);
     const showToast = msg => { const el = $("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add("hidden"), 2800); };
     const getMs = ts => ts?.toMillis ? ts.toMillis() : (ts?.seconds ? ts.seconds * 1000 : 0);
     const fmtTime = ts => { const ms = getMs(ts); if (!ms) return "剛剛"; const d = new Date(ms); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
+    const getTodayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
     const esc = (s="") => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 
     // 未讀訊息追蹤（使用 localStorage，免改 Firestore 規則）
@@ -636,8 +615,129 @@
     $("open-pledge-btn").onclick = () => $("pledge-modal").classList.remove("hidden");
     $("close-pledge-btn").onclick = () => $("pledge-modal").classList.add("hidden");
     $("close-report-btn").onclick = () => { $("report-modal").classList.add("hidden"); pendingReportTarget = null; };
-    $("open-admin-btn").onclick = () => { renderAdmin(); $("admin-modal").classList.remove("hidden"); };
+    $("open-admin-btn").onclick = () => { renderAdmin(); renderAdminFeedbacks(); $("admin-modal").classList.remove("hidden"); };
     $("close-admin-btn").onclick = () => $("admin-modal").classList.add("hidden");
+
+    // 給管理員的建議（必填截圖、至少 20 字、每日限 2 次）
+    function getTodayFbCount() {
+      const today = getTodayKey();
+      return myFeedbacks.filter(f => f.dateKey === today).length;
+    }
+    function updateFbFormState() {
+      const used = getTodayFbCount();
+      const left = Math.max(0, 2 - used);
+      const textLen = ($("fb-text").value || "").trim().length;
+      const quotaEl = $("fb-quota-banner");
+      if (left > 0) {
+        quotaEl.innerHTML = `💡 每天最多可送出 <strong>2 次</strong>建議，今日剩餘 <strong>${left} / 2</strong> 次。送出後可在「我的紀錄」查看處理狀態與回覆。`;
+      } else {
+        quotaEl.innerHTML = `⏳ <strong>今日次數已達上限（2 / 2）</strong>，明天 00:00 自動重置，感謝你的回饋！`;
+      }
+      $("fb-char-count").textContent = `目前已輸入 ${textLen} / 20 字`;
+      $("fb-char-count").style.color = textLen >= 20 ? "var(--success)" : "var(--muted)";
+      if (selectedFbImg) {
+        $("fb-img-status").textContent = "✓ 已附上截圖";
+        $("fb-img-status").style.color = "var(--success)";
+      } else {
+        $("fb-img-status").textContent = "尚未附上截圖（必填）";
+        $("fb-img-status").style.color = "var(--danger)";
+      }
+      $("submit-fb-btn").disabled = (left <= 0);
+      $("submit-fb-btn").textContent = left <= 0 ? "今日已達上限（2/2）" : "送出建議";
+    }
+    $("open-feedback-btn").onclick = () => {
+      updateFbFormState();
+      renderMyFeedbacks();
+      $("feedback-modal").classList.remove("hidden");
+    };
+    $("close-feedback-btn").onclick = () => $("feedback-modal").classList.add("hidden");
+    $("fb-tab-new-btn").onclick = () => {
+      $("fb-tab-new-btn").classList.add("active");
+      $("fb-tab-mine-btn").classList.remove("active");
+      $("fb-new-view").classList.remove("hidden");
+      $("fb-mine-view").classList.add("hidden");
+      updateFbFormState();
+    };
+    $("fb-tab-mine-btn").onclick = () => {
+      $("fb-tab-mine-btn").classList.add("active");
+      $("fb-tab-new-btn").classList.remove("active");
+      $("fb-mine-view").classList.remove("hidden");
+      $("fb-new-view").classList.add("hidden");
+      renderMyFeedbacks();
+    };
+    $("fb-text").oninput = updateFbFormState;
+    $("fb-img-input").onchange = async e => {
+      const file = e.target.files?.[0]; if (!file) return;
+      try {
+        selectedFbImg = await compressImg(file);
+        $("fb-img-preview").src = selectedFbImg;
+        $("fb-img-preview-wrap").classList.remove("hidden");
+        updateFbFormState();
+      } catch {
+        showToast("圖片讀取失敗，請換一張試試");
+      }
+    };
+    $("clear-fb-img-btn").onclick = () => {
+      selectedFbImg = "";
+      $("fb-img-input").value = "";
+      $("fb-img-preview-wrap").classList.add("hidden");
+      updateFbFormState();
+    };
+    $("submit-fb-btn").onclick = async () => {
+      if (!currentUser) return;
+      if (getTodayFbCount() >= 2) { showToast("今日次數已達上限（2/2），明天再來喔！"); return; }
+      const text = ($("fb-text").value || "").trim();
+      if (text.length < 20) { showToast(`說明文字至少需要 20 字（目前 ${text.length} 字）`); return; }
+      if (!selectedFbImg) { showToast("請先附上截圖再送出喔！"); return; }
+      const btn = $("submit-fb-btn");
+      btn.disabled = true;
+      btn.textContent = "送出中...";
+      try {
+        await addDoc(collection(db, "feedbacks"), {
+          uid: currentUser.uid,
+          authorName: currentUser.displayName || "KINF 成員",
+          text,
+          imageUrl: selectedFbImg,
+          dateKey: getTodayKey(),
+          status: "pending",
+          adminReply: "",
+          createdAt: serverTimestamp()
+        });
+        $("fb-text").value = "";
+        selectedFbImg = "";
+        $("fb-img-input").value = "";
+        $("fb-img-preview-wrap").classList.add("hidden");
+        showToast("已送出建議！感謝你的回饋");
+        updateFbFormState();
+        $("fb-tab-mine-btn").click();
+      } catch (e) {
+        console.error(e);
+        showToast("送出失敗：" + (e.message || e.code || "請檢查網路或資料庫規則"));
+      } finally {
+        updateFbFormState();
+      }
+    };
+
+    function renderMyFeedbacks() {
+      const repliedCount = myFeedbacks.filter(f => f.status === "resolved").length;
+      $("my-fb-badge").textContent = repliedCount > 0 ? `${repliedCount} 則已處理 ›` : "›";
+      const el = $("fb-mine-list");
+      if (!myFeedbacks.length) {
+        el.innerHTML = `<div class="empty-state">你還沒有送出過建議喔！</div>`;
+        return;
+      }
+      el.innerHTML = myFeedbacks.map(f => `
+        <div class="card" style="padding:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="report-badge ${f.status==="resolved"?"resolved":"warn"}">${f.status==="resolved"?"✅ 已處理":"⏳ 待處理"}</span>
+            <span class="timestamp">${fmtTime(f.createdAt)}</span>
+          </div>
+          ${f.imageUrl ? `<img src="${esc(f.imageUrl)}" style="width:100%;max-height:200px;object-fit:cover;border-radius:12px;margin-bottom:8px;border:1px solid var(--border);" />` : ""}
+          <div class="post-content" style="margin:4px 0;">${esc(f.text)}</div>
+          ${f.adminReply ? `<div class="fb-reply-box"><strong>🛡️ 管理員回覆：</strong>${esc(f.adminReply)}</div>` : ""}
+        </div>
+      `).join("");
+    }
 
     $("create-room-btn").onclick = async () => {
       if (!isAdmin || !currentUser) return;
@@ -1380,20 +1480,20 @@
     }
 
     // 管理員分頁與分級處罰功能
-    $("admin-tab-reports-btn").onclick = () => {
-      $("admin-tab-reports-btn").classList.add("active");
-      $("admin-tab-members-btn").classList.remove("active");
-      $("admin-reports-view").classList.remove("hidden");
-      $("admin-members-view").classList.add("hidden");
-      renderAdmin();
-    };
-    $("admin-tab-members-btn").onclick = () => {
-      $("admin-tab-members-btn").classList.add("active");
-      $("admin-tab-reports-btn").classList.remove("active");
-      $("admin-members-view").classList.remove("hidden");
-      $("admin-reports-view").classList.add("hidden");
-      renderAdminMembers();
-    };
+    function switchAdminTab(tab) {
+      $("admin-tab-reports-btn").classList.toggle("active", tab === "reports");
+      $("admin-tab-feedbacks-btn").classList.toggle("active", tab === "feedbacks");
+      $("admin-tab-members-btn").classList.toggle("active", tab === "members");
+      $("admin-reports-view").classList.toggle("hidden", tab !== "reports");
+      $("admin-feedbacks-view").classList.toggle("hidden", tab !== "feedbacks");
+      $("admin-members-view").classList.toggle("hidden", tab !== "members");
+      if (tab === "reports") renderAdmin();
+      else if (tab === "feedbacks") renderAdminFeedbacks();
+      else renderAdminMembers();
+    }
+    $("admin-tab-reports-btn").onclick = () => switchAdminTab("reports");
+    $("admin-tab-feedbacks-btn").onclick = () => switchAdminTab("feedbacks");
+    $("admin-tab-members-btn").onclick = () => switchAdminTab("members");
     $("admin-member-search").oninput = renderAdminMembers;
 
     function getActiveRestrictionLabels(r) {
@@ -1526,9 +1626,59 @@
       el.querySelectorAll("[data-punish-uid]").forEach(b => b.onclick = () => openPunishModal(b.dataset.punishUid, b.dataset.punishName));
     }
 
+    function renderAdminFeedbacks() {
+      const el = $("admin-feedbacks-list");
+      if (!allFeedbacks.length) {
+        el.innerHTML = `<div class="empty-state">目前沒有收到任何建議 💡</div>`;
+        return;
+      }
+      el.innerHTML = allFeedbacks.map(f => `
+        <div class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span class="report-badge ${f.status==="resolved"?"resolved":"warn"}">${f.status==="resolved"?"✅ 已處理":"⏳ 待處理"}</span>
+            <span class="timestamp">${esc(f.authorName||"成員")} · ${fmtTime(f.createdAt)}</span>
+          </div>
+          ${f.imageUrl ? `<img src="${esc(f.imageUrl)}" style="width:100%;max-height:240px;object-fit:cover;border-radius:12px;margin-bottom:8px;border:1px solid var(--border);" />` : ""}
+          <div class="post-content" style="margin:4px 0 8px;">${esc(f.text)}</div>
+          ${f.adminReply ? `<div class="fb-reply-box" style="margin-bottom:8px;"><strong>已回覆：</strong>${esc(f.adminReply)}</div>` : ""}
+          <textarea id="fb-reply-${esc(f.id)}" rows="2" placeholder="輸入給對方的回覆內容..." style="font-size:13px;padding:8px 10px;margin-bottom:8px;">${esc(f.adminReply||"")}</textarea>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;">
+            <button class="btn btn-success btn-sm" data-fb-reply="${esc(f.id)}">✅ 送出回覆並標記已處理</button>
+            <button class="btn btn-danger btn-sm" data-fb-del="${esc(f.id)}">刪除</button>
+          </div>
+        </div>
+      `).join("");
+
+      el.querySelectorAll("[data-fb-reply]").forEach(b => {
+        b.onclick = async () => {
+          const id = b.dataset.fbReply;
+          const reply = ($(`fb-reply-${id}`)?.value || "").trim() || "已收到你的建議並完成處理，謝謝回饋！";
+          await updateDoc(doc(db, "feedbacks", id), {
+            status: "resolved",
+            adminReply: reply,
+            repliedAt: serverTimestamp()
+          });
+          showToast("已回覆並標記為已處理");
+        };
+      });
+      el.querySelectorAll("[data-fb-del]").forEach(b => {
+        b.onclick = async () => {
+          if (!confirm("確定要刪除這則建議紀錄嗎？")) return;
+          await deleteDoc(doc(db, "feedbacks", b.dataset.fbDel));
+          showToast("已刪除建議紀錄");
+        };
+      });
+    }
+
+    function updateAdminBadge() {
+      const pendingRp = allReports.filter(r => r.status === "pending").length;
+      const pendingFb = allFeedbacks.filter(f => f.status !== "resolved").length;
+      const total = pendingRp + pendingFb;
+      $("admin-pending-count").textContent = total > 0 ? `${total} 件待審 ›` : "›";
+    }
+
     function renderAdmin() {
-      const pending = allReports.filter(r => r.status === "pending").length;
-      $("admin-pending-count").textContent = pending > 0 ? `${pending} 件待審 ›` : "›";
+      updateAdminBadge();
       const el = $("admin-reports-list");
       if (!allReports.length) { el.innerHTML = `<div class="empty-state">目前沒有檢舉案件 🎉</div>`; return; }
       const typeLabel = t => t === "post" ? "動態" : (t === "market" ? "市集" : "訊息");
@@ -1552,6 +1702,13 @@
       onSnapshot(doc(db, "restrictions", currentUser.uid), snap => {
         myRestriction = snap.exists() ? snap.data() : null;
         renderMyRestrictionBanner();
+      }, () => {});
+      onSnapshot(query(collection(db, "feedbacks"), where("uid", "==", currentUser.uid)), snap => {
+        myFeedbacks = [];
+        snap.forEach(d => myFeedbacks.push({ id: d.id, ...d.data() }));
+        myFeedbacks.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt));
+        renderMyFeedbacks();
+        if (!$("feedback-modal").classList.contains("hidden")) updateFbFormState();
       }, () => {});
       onSnapshot(collection(db, "posts"), snap => { allPosts = []; snap.forEach(d => allPosts.push({ id: d.id, ...d.data() })); allPosts.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt)); renderPosts(); if (viewingProfileMember) renderUserProfileContent(); });
       onSnapshot(collection(db, "market"), snap => { allMarketItems = []; snap.forEach(d => allMarketItems.push({ id: d.id, ...d.data() })); allMarketItems.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt)); renderMarket(); });
@@ -1613,6 +1770,13 @@
         $("open-new-room-btn").classList.remove("hidden");
         renderRooms();
         onSnapshot(collection(db, "reports"), snap => { allReports = []; snap.forEach(d => allReports.push({ id: d.id, ...d.data() })); allReports.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt)); renderAdmin(); });
+        onSnapshot(collection(db, "feedbacks"), snap => {
+          allFeedbacks = [];
+          snap.forEach(d => allFeedbacks.push({ id: d.id, ...d.data() }));
+          allFeedbacks.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt));
+          updateAdminBadge();
+          if (!$("admin-feedbacks-view").classList.contains("hidden")) renderAdminFeedbacks();
+        });
         onSnapshot(collection(db, "banned"), snap => {
           bannedUids = new Set();
           snap.forEach(d => bannedUids.add(d.id));
