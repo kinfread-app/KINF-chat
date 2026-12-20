@@ -464,7 +464,7 @@
   <div id="toast" class="toast hidden"></div>
     <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithRedirect, signInWithPopup, getRedirectResult, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, setDoc, doc, deleteDoc, updateDoc, onSnapshot, serverTimestamp, Timestamp, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -486,6 +486,7 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    setPersistence(auth, browserLocalPersistence).catch(() => {});
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
     let isAdmin = false;
@@ -623,9 +624,16 @@
       el.classList.remove("hidden");
     }
 
+    // 登入按鈕：iOS 主畫面（Standalone 模式）改用 Popup 避免跳轉循環
     $("login-btn").onclick = async () => {
+      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
       try {
-        await signInWithRedirect(auth, provider);
+        await setPersistence(auth, browserLocalPersistence);
+        if (isStandalone) {
+          await signInWithPopup(auth, provider);
+        } else {
+          await signInWithRedirect(auth, provider);
+        }
       } catch (e) {
         showToast("登入失敗：" + (e.message || e.code));
       }
