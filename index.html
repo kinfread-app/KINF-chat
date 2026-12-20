@@ -559,7 +559,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithPopup, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, setDoc, doc, deleteDoc, updateDoc, onSnapshot, serverTimestamp, Timestamp, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -882,24 +882,14 @@
       el.classList.remove("hidden");
     }
 
-    // 處理主畫面 (Standalone) 重導向回來的登入結果
-    getRedirectResult(auth).catch(e => {
-      if (e?.code) showToast("登入失敗：" + (e.message || e.code));
-    });
-
-    // 登入按鈕：自動判斷是否為「加入主畫面」模式
+    // 登入按鈕：統一使用 Popup 彈窗登入，避免 iOS 跨網域重導向循環
     $("login-btn").onclick = async () => {
       try {
         await setPersistence(auth, browserLocalPersistence);
-        const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-        if (isStandalone) {
-          await signInWithRedirect(auth, provider);
-        } else {
-          await signInWithPopup(auth, provider);
-        }
+        await signInWithPopup(auth, provider);
       } catch (e) {
         if (e.code === "auth/popup-blocked") {
-          showToast("彈出視窗被瀏覽器攔截了，請允許彈出視窗後再試一次");
+          showToast("彈出視窗被阻擋了，請到 iPhone 設定 → Safari 關閉「阻擋彈出式視窗」");
         } else {
           showToast("登入失敗：" + (e.message || e.code));
         }
