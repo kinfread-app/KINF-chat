@@ -270,7 +270,8 @@
       </div>
     </div>
   </div>
-    <!-- 我的珍藏彈窗 -->
+
+  <!-- 我的珍藏彈窗 -->
   <div id="saved-modal" class="modal-backdrop hidden">
     <div class="modal-sheet" style="max-height:86vh;">
       <div class="modal-header">
@@ -556,8 +557,7 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-
-  <script type="module">
+    <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, setDoc, doc, deleteDoc, updateDoc, onSnapshot, serverTimestamp, Timestamp, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -882,21 +882,26 @@
       el.classList.remove("hidden");
     }
 
-    // 登入按鈕：統一使用 Popup 彈窗登入，避免 iOS 跨網域重導向循環
+    // 登入按鈕：移除 await setPersistence，避免 iOS 主畫面中斷使用者手勢並加上防連點
     $("login-btn").onclick = async () => {
+      const btn = $("login-btn");
+      if (btn.disabled) return;
+      btn.disabled = true;
       try {
-        await setPersistence(auth, browserLocalPersistence);
         await signInWithPopup(auth, provider);
       } catch (e) {
         if (e.code === "auth/popup-blocked") {
           showToast("彈出視窗被阻擋了，請到 iPhone 設定 → Safari 關閉「阻擋彈出式視窗」");
-        } else {
+        } else if (e.code !== "auth/cancelled-popup-request" && e.code !== "auth/popup-closed-by-user") {
           showToast("登入失敗：" + (e.message || e.code));
         }
+      } finally {
+        btn.disabled = false;
       }
     };
     $("logout-btn").onclick = async () => { await signOut(auth); location.reload(); };
-        onAuthStateChanged(auth, async user => {
+
+    onAuthStateChanged(auth, async user => {
       currentUser = user;
       if (!user) { $("auth-screen").classList.remove("hidden"); $("app-shell").classList.add("hidden"); return; }
       $("auth-screen").classList.add("hidden"); $("app-shell").classList.remove("hidden");
