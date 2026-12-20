@@ -41,6 +41,7 @@
     .post-content { font-size: 15px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; margin: 8px 0 12px; }
     .vis-badge { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; margin-left: 6px; background: #f1f2f6; color: var(--muted); }
     .vis-badge.friends { background: #e6fcf5; color: var(--success); }
+    .vis-badge.leader { background: #fff3bf; color: #d9480f; }
     .rooms-bar { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border); }
     .room-pill { padding: 7px 14px; border-radius: 99px; border: 1px solid var(--border); background: #fffcfa; color: var(--text); font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .room-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -51,8 +52,8 @@
     .msg.mine .msg-bubble { background: var(--primary); color: #fff; border-color: var(--primary); }
     .msg-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
     .chat-input-row { display: flex; gap: 8px; margin-top: 8px; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 0 calc(8px + env(safe-area-inset-bottom)); z-index: 60; }
-    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 14px; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); z-index: 60; }
+    .nav-btn { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 8px; flex: 1; }
     .nav-btn.active { color: var(--primary); }
     .nav-icon { font-size: 20px; }
     .pledge-card-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--border); background: #fffcfa; color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
@@ -106,7 +107,7 @@
         <div class="card">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
             <strong id="current-room-title" style="font-size:15px;">💬 公共大廳</strong>
-            <button class="btn btn-secondary btn-sm" id="open-new-room-btn">＋ 新增聊天室</button>
+            <button class="btn btn-secondary btn-sm hidden" id="open-new-room-btn">＋ 新增聊天室</button>
           </div>
           <div id="rooms-bar" class="rooms-bar"></div>
           <div id="chat-messages" class="chat-box"></div>
@@ -135,6 +136,15 @@
           <div id="members-list" style="margin-top:12px;"></div>
         </div>
       </section>
+      <section id="tab-groups" class="hidden">
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <h3 style="margin:0;font-size:16px;">🗂️ 我的群組</h3>
+            <button class="btn btn-primary btn-sm" id="open-new-group-btn">＋ 建立群組</button>
+          </div>
+          <div id="groups-list"></div>
+        </div>
+      </section>
       <section id="tab-profile" class="hidden">
         <div class="card" style="text-align:center;">
           <div id="profile-avatar" class="avatar" style="width:72px;height:72px;font-size:28px;margin:0 auto 12px;"></div>
@@ -150,10 +160,56 @@
       <button class="nav-btn active" data-tab="feed"><span class="nav-icon">🏠</span><span>動態</span></button>
       <button class="nav-btn" data-tab="chat"><span class="nav-icon">💬</span><span>大廳</span></button>
       <button class="nav-btn" data-tab="friends"><span class="nav-icon">👥</span><span>成員</span></button>
+      <button class="nav-btn" data-tab="groups"><span class="nav-icon">🗂️</span><span>群組</span></button>
       <button class="nav-btn" data-tab="profile"><span class="nav-icon">👤</span><span>我的</span></button>
     </nav>
   </div>
   <div id="new-room-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>＋ 新增聊天室</h3><button class="btn btn-secondary btn-sm" id="close-new-room-btn">取消</button></div><input type="text" id="new-room-name" placeholder="例如：週末出遊、美食交流..." /><button class="btn btn-primary" id="create-room-btn" style="width:100%;margin-top:12px;">建立聊天室</button></div></div>
+  <div id="new-group-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>＋ 建立新群組</h3><button class="btn btn-secondary btn-sm" id="close-new-group-btn">取消</button></div><input type="text" id="new-group-name" placeholder="例如：週末出遊團、電影討論..." /><button class="btn btn-primary" id="create-group-btn" style="width:100%;margin-top:12px;">建立群組（我當組長）</button></div></div>
+  <div id="group-chat-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="height:86vh;display:flex;flex-direction:column;">
+      <div class="modal-header">
+        <div style="min-width:0;">
+          <h3 id="group-chat-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🗂️ 群組</h3>
+          <div id="group-chat-subtitle" class="timestamp"></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button class="btn btn-secondary btn-sm" id="open-group-manage-btn">⚙️ 成員</button>
+          <button class="btn btn-secondary btn-sm" id="close-group-chat-btn">關閉</button>
+        </div>
+      </div>
+      <div id="group-messages" class="chat-box" style="flex:1;max-height:none;"></div>
+      <div id="group-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
+        <img id="group-img-preview" style="max-height:120px;border-radius:12px;border:1px solid var(--border);" />
+        <button id="clear-group-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;left:6px;padding:2px 8px;">✕</button>
+      </div>
+      <div class="chat-input-row" style="align-items:center;">
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer;padding:10px 12px;">
+          📷
+          <input type="file" id="group-img-input" accept="image/*" class="hidden" />
+        </label>
+        <input type="text" id="group-input" placeholder="在群組發言或貼上影片連結..." />
+        <button class="btn btn-primary" id="send-group-btn">送出</button>
+      </div>
+    </div>
+  </div>
+  <div id="group-manage-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="max-height:86vh;">
+      <div class="modal-header">
+        <h3 id="gm-title">⚙️ 群組成員管理</h3>
+        <button class="btn btn-secondary btn-sm" id="close-gm-btn">關閉</button>
+      </div>
+      <div id="gm-current-members" style="margin-bottom:16px;"></div>
+      <div id="gm-add-section" class="hidden" style="border-top:1px solid var(--border);padding-top:14px;margin-bottom:16px;">
+        <h4 style="margin:0 0 8px;font-size:14px;">＋ 新增成員到群組</h4>
+        <div id="gm-add-list"></div>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:14px;">
+        <button class="btn btn-danger hidden" id="gm-delete-group-btn" style="width:100%;">🗑️ 刪除整個群組（組長專用）</button>
+        <button class="btn btn-secondary hidden" id="gm-leave-group-btn" style="width:100%;">🚪 退出此群組</button>
+      </div>
+    </div>
+  </div>
   <div id="pledge-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🤝 KINF 安心公約</h3><button class="btn btn-secondary btn-sm" id="close-pledge-btn">關閉</button></div><div style="font-size:14px;line-height:1.7;"><ul><li>互相尊重，不張貼攻擊或騷擾內容。</li><li>保護隱私，未經同意不外傳對話與照片。</li><li>遇到不當內容請按 <strong>🚩 檢舉</strong> 交由管理員審核。</li></ul></div></div></div>
   <div id="report-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🚩 檢舉不當內容</h3><button class="btn btn-secondary btn-sm" id="close-report-btn">取消</button></div><select id="report-reason" style="margin-bottom:10px;"><option value="騷擾或攻擊言論">騷擾或攻擊言論</option><option value="垃圾訊息或廣告">垃圾訊息或廣告</option><option value="洩漏個人隱私">洩漏個人隱私</option><option value="其他不當內容">其他不當內容</option></select><textarea id="report-note" rows="3" placeholder="補充說明（選填）..."></textarea><button class="btn btn-danger" id="submit-report-btn" style="width:100%;margin-top:12px;">送出檢舉</button></div></div>
   <div id="admin-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🛡️ 管理員審核後台</h3><button class="btn btn-secondary btn-sm" id="close-admin-btn">關閉</button></div><div id="admin-reports-list"></div></div></div>
@@ -236,9 +292,11 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
     const provider = new GoogleAuthProvider();
+    let isAdmin = false;
     let allReports = [], allPosts = [], currentUser = null, pendingReportTarget = null, allMembers = [], allRooms = [], allMessages = [], activeRoomId = "general";
     let activeDmRoomId = "", selectedPostImg = "", selectedChatImg = "", selectedDmImg = "";
     let selectedActionMember = null, viewingProfileMember = null, myFriends = [], allFriendReqs = [];
+    let allGroups = [], activeGroupId = "", selectedGroupImg = "";
 
     const $ = id => document.getElementById(id);
     const showToast = msg => { const el = $("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add("hidden"), 2500); };
@@ -262,7 +320,9 @@
       currentUser = user;
       if (!user) { $("auth-screen").classList.remove("hidden"); $("app-shell").classList.add("hidden"); return; }
       $("auth-screen").classList.add("hidden"); $("app-shell").classList.remove("hidden");
+      isAdmin = false;
       $("open-admin-btn").style.display = "none";
+      $("open-new-room-btn").classList.add("hidden");
       $("profile-avatar").innerHTML = user.photoURL ? `<img src="${esc(user.photoURL)}" class="avatar" style="width:72px;height:72px;" />` : esc((user.displayName||"K")[0]);
       $("profile-name").textContent = user.displayName || "KINF 成員";
       $("profile-email").textContent = user.email || "";
@@ -273,7 +333,7 @@
     document.querySelectorAll(".nav-btn").forEach(btn => btn.onclick = () => {
       document.querySelectorAll(".nav-btn").forEach(b => b.classList.remove("active"));
       btn.classList.add("active");
-      ["feed","chat","friends","profile"].forEach(t => $(`tab-${t}`).classList.toggle("hidden", t !== btn.dataset.tab));
+      ["feed","chat","friends","groups","profile"].forEach(t => $(`tab-${t}`).classList.toggle("hidden", t !== btn.dataset.tab));
     });
 
     $("open-new-room-btn").onclick = () => { $("new-room-name").value = ""; $("new-room-modal").classList.remove("hidden"); };
@@ -285,7 +345,8 @@
     $("close-admin-btn").onclick = () => $("admin-modal").classList.add("hidden");
 
     $("create-room-btn").onclick = async () => {
-      const name = $("new-room-name").value.trim(); if (!name || !currentUser) return;
+      if (!isAdmin || !currentUser) return;
+      const name = $("new-room-name").value.trim(); if (!name) return;
       const ref = await addDoc(collection(db, "rooms"), { name, createdBy: currentUser.uid, createdAt: serverTimestamp() });
       activeRoomId = ref.id; $("new-room-modal").classList.add("hidden"); renderRooms(); renderMsgs(); showToast(`已建立「${name}」`);
     };
@@ -416,7 +477,7 @@
       const cur = list.find(r => r.id === activeRoomId) || list[0];
       activeRoomId = cur.id;
       $("current-room-title").textContent = `💬 ${cur.name}`;
-      const canDel = cur.id !== "general";
+      const canDel = isAdmin && cur.id !== "general";
       $("rooms-bar").innerHTML = list.map(r => `<button class="room-pill ${r.id===activeRoomId?"active":""}" data-rid="${esc(r.id)}">${esc(r.name)}</button>`).join("") + (canDel ? `<button class="btn btn-danger btn-sm" id="del-room-btn" style="flex-shrink:0;">🗑️ 刪除此房</button>` : "");
       $("rooms-bar").querySelectorAll(".room-pill").forEach(b => b.onclick = () => { activeRoomId = b.dataset.rid; renderRooms(); renderMsgs(); });
       const delBtn = $("del-room-btn");
@@ -482,6 +543,178 @@
       box.querySelectorAll("[data-ddm]").forEach(b => b.onclick = async () => { if (!confirm("確定刪除這則私訊嗎？")) return; await deleteDoc(doc(db, "messages", b.dataset.ddm)); showToast("已刪除私訊"); });
       box.querySelectorAll("[data-rdm]").forEach(b => b.onclick = () => { const m = msgs.find(x => x.id === b.dataset.rdm); if (m) openReport({ type: "message", id: m.id, content: m.text || "[圖片私訊]", author: m.authorName }); });
     }
+
+    // 群組功能
+    $("open-new-group-btn").onclick = () => { $("new-group-name").value = ""; $("new-group-modal").classList.remove("hidden"); };
+    $("close-new-group-btn").onclick = () => $("new-group-modal").classList.add("hidden");
+    $("create-group-btn").onclick = async () => {
+      const name = $("new-group-name").value.trim();
+      if (!name || !currentUser) return;
+      const ref = await addDoc(collection(db, "groups"), {
+        name,
+        ownerUid: currentUser.uid,
+        ownerName: currentUser.displayName || "KINF 成員",
+        members: [currentUser.uid],
+        createdAt: serverTimestamp()
+      });
+      $("new-group-modal").classList.add("hidden");
+      showToast(`已建立群組「${name}」`);
+      openGroupChat(ref.id);
+    };
+
+    function renderGroups() {
+      const el = $("groups-list");
+      const myGroups = allGroups.filter(g => Array.isArray(g.members) && g.members.includes(currentUser?.uid));
+      if (!myGroups.length) {
+        el.innerHTML = `<div class="empty-state">你還沒有任何群組，點右上角「＋ 建立群組」來揪團吧！</div>`;
+        return;
+      }
+      el.innerHTML = myGroups.map(g => {
+        const isOwner = g.ownerUid === currentUser?.uid;
+        const gRoomId = "group_" + g.id;
+        const gMsgs = allMessages.filter(m => m.roomId === gRoomId);
+        let preview = `共 ${g.members.length} 位成員`;
+        if (gMsgs.length) {
+          const last = gMsgs[gMsgs.length - 1];
+          preview = `${last.authorName || "成員"}：${last.text || "[圖片]"}`;
+        }
+        return `<div class="user-row" data-group-id="${esc(g.id)}" style="padding:12px 0;border-bottom:1px solid var(--border);justify-content:space-between;cursor:pointer;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            <div class="avatar" style="background:#e7f5ff;color:#1971c2;">🗂️</div>
+            <div style="min-width:0;">
+              <div class="user-name">${esc(g.name)}${isOwner ? `<span class="vis-badge leader">組長</span>` : ""}</div>
+              <div class="timestamp" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:210px;">${esc(preview)}</div>
+            </div>
+          </div>
+          <span style="color:var(--primary);font-size:13px;font-weight:700;flex-shrink:0;">進入 ›</span>
+        </div>`;
+      }).join("");
+      el.querySelectorAll("[data-group-id]").forEach(row => {
+        row.onclick = () => openGroupChat(row.dataset.groupId);
+      });
+    }
+
+    function openGroupChat(groupId) {
+      const g = allGroups.find(x => x.id === groupId);
+      if (!g) return;
+      activeGroupId = groupId;
+      $("group-chat-title").textContent = `🗂️ ${g.name}`;
+      $("group-chat-subtitle").textContent = `組長：${g.ownerName || "成員"} · 共 ${(g.members || []).length} 人`;
+      $("group-chat-modal").classList.remove("hidden");
+      renderGroupMsgs();
+    }
+    $("close-group-chat-btn").onclick = () => { $("group-chat-modal").classList.add("hidden"); activeGroupId = ""; };
+
+    $("group-img-input").onchange = async e => {
+      const file = e.target.files?.[0]; if (!file) return;
+      try { selectedGroupImg = await compressImg(file); $("group-img-preview").src = selectedGroupImg; $("group-img-preview-wrap").classList.remove("hidden"); }
+      catch { showToast("圖片讀取失敗，請換一張試試"); }
+    };
+    $("clear-group-img-btn").onclick = () => { selectedGroupImg = ""; $("group-img-input").value = ""; $("group-img-preview-wrap").classList.add("hidden"); };
+
+    const sendGroupMsg = async () => {
+      const text = $("group-input").value.trim();
+      if ((!text && !selectedGroupImg) || !currentUser || !activeGroupId) return;
+      await addDoc(collection(db, "messages"), { roomId: "group_" + activeGroupId, text, imageUrl: selectedGroupImg || "", authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", createdAt: serverTimestamp() });
+      $("group-input").value = ""; selectedGroupImg = ""; $("group-img-input").value = ""; $("group-img-preview-wrap").classList.add("hidden");
+    };
+    $("send-group-btn").onclick = sendGroupMsg;
+    $("group-input").onkeydown = e => { if (e.key === "Enter") sendGroupMsg(); };
+
+    function renderGroupMsgs() {
+      if (!activeGroupId) return;
+      const msgs = allMessages.filter(m => m.roomId === "group_" + activeGroupId);
+      const box = $("group-messages");
+      if (!msgs.length) { box.innerHTML = `<div class="empty-state">群組剛建立，來打個招呼吧！</div>`; return; }
+      box.innerHTML = msgs.map(m => {
+        const mine = m.authorUid === currentUser?.uid;
+        return `<div class="msg ${mine?"mine":""}"><div class="msg-meta"><span>${esc(m.authorName||"成員")} · ${fmtTime(m.createdAt)}</span>${mine?`<button style="background:none;border:none;cursor:pointer;font-size:11px;padding:0;color:var(--danger);" data-dg="${m.id}">刪除</button>`:`<button style="background:none;border:none;cursor:pointer;font-size:11px;padding:0;" data-rg="${m.id}">🚩</button>`}</div><div class="msg-bubble">${m.text ? esc(m.text) : ""}${m.imageUrl ? `<img src="${esc(m.imageUrl)}" style="display:block;max-width:100%;max-height:220px;border-radius:10px;margin-top:${m.text?"6px":"0"};" />` : ""}${getVideoEmbed(m.text)}</div></div>`;
+      }).join("");
+      box.scrollTop = box.scrollHeight;
+      box.querySelectorAll("[data-dg]").forEach(b => b.onclick = async () => { if (!confirm("確定刪除這則訊息嗎？")) return; await deleteDoc(doc(db, "messages", b.dataset.dg)); showToast("已刪除訊息"); });
+      box.querySelectorAll("[data-rg]").forEach(b => b.onclick = () => { const m = msgs.find(x => x.id === b.dataset.rg); if (m) openReport({ type: "message", id: m.id, content: m.text || "[圖片訊息]", author: m.authorName }); });
+    }
+
+    $("open-group-manage-btn").onclick = () => { if (activeGroupId) { renderGroupManage(); $("group-manage-modal").classList.remove("hidden"); } };
+    $("close-gm-btn").onclick = () => $("group-manage-modal").classList.add("hidden");
+
+    function renderGroupManage() {
+      const g = allGroups.find(x => x.id === activeGroupId);
+      if (!g) return;
+      const isOwner = g.ownerUid === currentUser?.uid;
+      $("gm-title").textContent = `⚙️ ${g.name} 成員 (${g.members.length})`;
+      $("gm-current-members").innerHTML = g.members.map(uid => {
+        const m = allMembers.find(x => x.uid === uid) || { uid, displayName: uid === g.ownerUid ? (g.ownerName || "組長") : "KINF 成員", photoURL: "" };
+        const isGroupOwner = uid === g.ownerUid;
+        return `<div class="user-row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:10px;">
+            ${m.photoURL ? `<img src="${esc(m.photoURL)}" class="avatar"/>` : `<div class="avatar">${esc((m.displayName||"K")[0])}</div>`}
+            <div class="user-name">${esc(m.displayName||"KINF 成員")}${isGroupOwner ? `<span class="vis-badge leader">組長</span>` : ""}</div>
+          </div>
+          ${(isOwner && !isGroupOwner) ? `<button class="btn btn-danger btn-sm" data-kick-uid="${esc(uid)}">移出</button>` : ""}
+        </div>`;
+      }).join("");
+
+      $("gm-current-members").querySelectorAll("[data-kick-uid]").forEach(b => {
+        b.onclick = async () => {
+          if (!confirm("確定要把這位成員移出群組嗎？")) return;
+          const next = g.members.filter(id => id !== b.dataset.kickUid);
+          await updateDoc(doc(db, "groups", g.id), { members: next });
+          showToast("已移出成員");
+        };
+      });
+
+      if (isOwner) {
+        $("gm-add-section").classList.remove("hidden");
+        $("gm-delete-group-btn").classList.remove("hidden");
+        $("gm-leave-group-btn").classList.add("hidden");
+        const candidates = allMembers.filter(m => m.uid !== currentUser?.uid && !g.members.includes(m.uid));
+        $("gm-add-list").innerHTML = candidates.length ? candidates.map(m => `
+          <div class="user-row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${m.photoURL ? `<img src="${esc(m.photoURL)}" class="avatar"/>` : `<div class="avatar">${esc((m.displayName||"K")[0])}</div>`}
+              <div class="user-name">${esc(m.displayName||"KINF 成員")}${myFriends.includes(m.uid) ? `<span class="vis-badge friends">好友</span>` : ""}</div>
+            </div>
+            <button class="btn btn-success btn-sm" data-add-uid="${esc(m.uid)}">＋ 加入</button>
+          </div>
+        `).join("") : `<div class="timestamp" style="padding:8px 0;">所有成員都已經在群組裡囉！</div>`;
+
+        $("gm-add-list").querySelectorAll("[data-add-uid]").forEach(b => {
+          b.onclick = async () => {
+            const next = Array.from(new Set([...g.members, b.dataset.addUid]));
+            await updateDoc(doc(db, "groups", g.id), { members: next });
+            showToast("已新增成員到群組！");
+          };
+        });
+      } else {
+        $("gm-add-section").classList.add("hidden");
+        $("gm-delete-group-btn").classList.add("hidden");
+        $("gm-leave-group-btn").classList.remove("hidden");
+      }
+    }
+
+    $("gm-delete-group-btn").onclick = async () => {
+      const g = allGroups.find(x => x.id === activeGroupId);
+      if (!g || g.ownerUid !== currentUser?.uid) return;
+      if (!confirm(`確定要刪除群組「${g.name}」嗎？此動作無法復原。`)) return;
+      await deleteDoc(doc(db, "groups", g.id));
+      $("group-manage-modal").classList.add("hidden");
+      $("group-chat-modal").classList.add("hidden");
+      activeGroupId = "";
+      showToast(`已刪除群組「${g.name}」`);
+    };
+
+    $("gm-leave-group-btn").onclick = async () => {
+      const g = allGroups.find(x => x.id === activeGroupId);
+      if (!g || !currentUser) return;
+      if (!confirm(`確定要退出群組「${g.name}」嗎？`)) return;
+      const next = g.members.filter(id => id !== currentUser.uid);
+      await updateDoc(doc(db, "groups", g.id), { members: next });
+      $("group-manage-modal").classList.add("hidden");
+      $("group-chat-modal").classList.add("hidden");
+      activeGroupId = "";
+      showToast(`已退出「${g.name}」`);
+    };
 
     function openMemberAction(member) {
       selectedActionMember = member;
@@ -666,7 +899,20 @@
     function initListeners() {
       onSnapshot(collection(db, "posts"), snap => { allPosts = []; snap.forEach(d => allPosts.push({ id: d.id, ...d.data() })); allPosts.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt)); renderPosts(); if (viewingProfileMember) renderUserProfileContent(); });
       onSnapshot(collection(db, "rooms"), snap => { allRooms = []; snap.forEach(d => allRooms.push({ id: d.id, ...d.data() })); allRooms.sort((a, b) => getMs(a.createdAt) - getMs(b.createdAt)); renderRooms(); });
-      onSnapshot(collection(db, "messages"), snap => { allMessages = []; snap.forEach(d => allMessages.push({ id: d.id, ...d.data() })); allMessages.sort((a, b) => getMs(a.createdAt) - getMs(b.createdAt)); renderMsgs(); renderDmMsgs(); renderMembers(); });
+      onSnapshot(collection(db, "messages"), snap => { allMessages = []; snap.forEach(d => allMessages.push({ id: d.id, ...d.data() })); allMessages.sort((a, b) => getMs(a.createdAt) - getMs(b.createdAt)); renderMsgs(); renderDmMsgs(); renderMembers(); renderGroups(); renderGroupMsgs(); });
+      onSnapshot(collection(db, "groups"), snap => {
+        allGroups = [];
+        snap.forEach(d => allGroups.push({ id: d.id, ...d.data() }));
+        allGroups.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt));
+        renderGroups();
+        if (activeGroupId) {
+          const cur = allGroups.find(x => x.id === activeGroupId);
+          if (cur) {
+            $("group-chat-subtitle").textContent = `組長：${cur.ownerName || "成員"} · 共 ${(cur.members || []).length} 人`;
+            if (!$("group-manage-modal").classList.contains("hidden")) renderGroupManage();
+          }
+        }
+      });
       onSnapshot(collection(db, "users"), snap => {
         allMembers = [];
         snap.forEach(d => {
@@ -678,6 +924,7 @@
         });
         renderMembers();
         renderPosts();
+        if (activeGroupId && !$("group-manage-modal").classList.contains("hidden")) renderGroupManage();
       });
       onSnapshot(collection(db, "friendRequests"), snap => {
         allFriendReqs = [];
@@ -687,7 +934,10 @@
       });
       checkIsAdmin(currentUser?.email).then(ok => {
         if (!ok) return;
+        isAdmin = true;
         $("open-admin-btn").style.display = "flex";
+        $("open-new-room-btn").classList.remove("hidden");
+        renderRooms();
         onSnapshot(collection(db, "reports"), snap => { allReports = []; snap.forEach(d => allReports.push({ id: d.id, ...d.data() })); allReports.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt)); renderAdmin(); });
       });
     }
