@@ -55,6 +55,17 @@
     .vis-badge { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; margin-left: 6px; background: #f1f2f6; color: var(--muted); }
     .vis-badge.friends { background: #e6fcf5; color: var(--success); }
     .vis-badge.leader { background: #fff3bf; color: #d9480f; }
+    .action-bar { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border); }
+    .act-btn { flex: 1; background: none; border: none; border-radius: 10px; padding: 7px 4px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; transition: 0.15s; }
+    .act-btn:active { background: #f5ebe6; transform: scale(0.96); }
+    .act-btn.liked { color: #e03131; }
+    .act-btn.saved { color: #f08c00; }
+    .pinned-card { border: 2px solid #ffd43b !important; background: #fffdf5 !important; position: relative; }
+    .pinned-banner { display: inline-flex; align-items: center; gap: 4px; background: #fff3bf; color: #7a4f01; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; margin-bottom: 8px; }
+    .comment-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
+    .comment-item:last-child { border-bottom: none; }
+    .comment-author { font-size: 13px; font-weight: 700; color: var(--text); }
+    .comment-text { font-size: 14px; line-height: 1.45; margin-top: 3px; word-break: break-word; }
     .rooms-bar { display: flex; align-items: center; gap: 8px; overflow-x: auto; padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1px solid var(--border); }
     .room-pill { padding: 7px 14px; border-radius: 99px; border: 1px solid var(--border); background: #fffcfa; color: var(--text); font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; }
     .room-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -209,6 +220,7 @@
           <p id="profile-email" style="margin:0 0 16px;color:var(--muted);font-size:13px;"></p>
           <div id="my-restriction-banner" class="hidden" style="text-align:left;background:#fff3bf;color:#7a4f01;border:1px solid #ffe066;border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.5;margin-bottom:12px;"></div>
           <button class="pledge-card-btn" id="open-feedback-btn"><span>💡 給管理員的建議</span><span id="my-fb-badge" class="timestamp">›</span></button>
+          <button class="pledge-card-btn" id="open-saved-btn"><span>⭐ 我的珍藏</span><span id="my-saved-badge" class="timestamp">›</span></button>
           <button class="pledge-card-btn" id="open-pledge-btn"><span>🤝 KINF 安心公約</span><span>›</span></button>
           <button class="admin-card-btn" id="open-admin-btn" style="display: none;"><span>🛡️ 管理員審核後台</span><span id="admin-pending-count">›</span></button>
           <button class="btn btn-secondary" id="logout-btn" style="width:100%;margin-top:14px;">登出帳號</button>
@@ -461,6 +473,37 @@
       <div id="mention-members-list"></div>
     </div>
   </div>
+
+  <!-- 留言互動彈窗（動態牆與市集共用） -->
+  <div id="comments-modal" class="modal-backdrop hidden" style="z-index:110;">
+    <div class="modal-sheet" style="height:78vh;display:flex;flex-direction:column;">
+      <div class="modal-header">
+        <h3 id="comments-modal-title">💬 留言</h3>
+        <button class="btn btn-secondary btn-sm" id="close-comments-btn">關閉</button>
+      </div>
+      <div id="comments-list" style="flex:1;overflow-y:auto;padding-bottom:10px;"></div>
+      <div class="chat-input-row">
+        <input type="text" id="comment-input" placeholder="寫下留言或回覆..." />
+        <button class="btn btn-primary" id="send-comment-btn">送出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 我的珍藏彈窗 -->
+  <div id="saved-modal" class="modal-backdrop hidden" style="z-index:110;">
+    <div class="modal-sheet" style="max-height:86vh;">
+      <div class="modal-header">
+        <h3>⭐ 我的珍藏</h3>
+        <button class="btn btn-secondary btn-sm" id="close-saved-btn">關閉</button>
+      </div>
+      <div class="sub-tabs" style="margin-bottom:12px;">
+        <button class="sub-tab-btn active" id="saved-tab-posts-btn">🏠 珍藏動態</button>
+        <button class="sub-tab-btn" id="saved-tab-market-btn">🛒 珍藏商品</button>
+      </div>
+      <div id="saved-list"></div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
     <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
@@ -497,6 +540,8 @@
     let allMarketItems = [], activeMarketCat = "all", selectedMkImg = "";
     let bannedUids = new Set(), allRestrictions = {}, myRestriction = null, punishingUser = null;
     let myFeedbacks = [], allFeedbacks = [], selectedFbImg = "";
+    let activeCommentTarget = null; // { col: "posts"|"market", id: "..." }
+    let activeSavedTab = "posts";
 
     const $ = id => document.getElementById(id);
     const showToast = msg => { const el = $("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add("hidden"), 2800); };
@@ -504,6 +549,128 @@
     const fmtTime = ts => { const ms = getMs(ts); if (!ms) return "剛剛"; const d = new Date(ms); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
     const getTodayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
     const esc = (s="") => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+
+    // 珍藏功能（存在 localStorage，免改 Firestore 規則）
+    const getSavedKey = type => `kinf_saved_${currentUser?.uid || "anon"}_${type}`;
+    const getSavedIds = type => { try { return JSON.parse(localStorage.getItem(getSavedKey(type)) || "[]"); } catch { return []; } };
+    const isSavedItem = (type, id) => getSavedIds(type).includes(id);
+    const toggleSaveItem = (type, id) => {
+      const list = getSavedIds(type);
+      const next = list.includes(id) ? list.filter(x => x !== id) : [id, ...list];
+      localStorage.setItem(getSavedKey(type), JSON.stringify(next));
+      updateSavedBadge();
+      showToast(list.includes(id) ? "已取消珍藏" : "已加入我的珍藏 ⭐");
+      if (type === "posts") renderPosts(); else renderMarket();
+    };
+    const updateSavedBadge = () => {
+      const total = getSavedIds("posts").length + getSavedIds("market").length;
+      const el = $("my-saved-badge");
+      if (el) el.textContent = total > 0 ? `${total} 則 ›` : "›";
+    };
+
+    // 分享功能（支援手機原生分享與複製剪貼簿）
+    const shareItem = async (title, text) => {
+      const shareText = `${title}\n${text || ""}\n\n— 來自 KINF 社群`;
+      if (navigator.share) {
+        try { await navigator.share({ title, text: shareText }); return; } catch {}
+      }
+      try { await navigator.clipboard.writeText(shareText); showToast("已複製內容，快去分享吧！"); }
+      catch { showToast("目前裝置不支援自動複製"); }
+    };
+
+    // 按讚功能
+    async function toggleLikeItem(colName, item) {
+      if (!currentUser) return;
+      const likes = Array.isArray(item.likes) ? item.likes : [];
+      const next = likes.includes(currentUser.uid) ? likes.filter(u => u !== currentUser.uid) : [...likes, currentUser.uid];
+      await updateDoc(doc(db, colName, item.id), { likes: next });
+    }
+
+    // 留言互動彈窗與自動置頂／取消置頂
+    async function openCommentsModal(colName, id) {
+      const list = colName === "posts" ? allPosts : allMarketItems;
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      activeCommentTarget = { col: colName, id };
+      $("comments-modal-title").textContent = colName === "posts" ? "💬 動態留言" : `💬 商品留言：${item.title || ""}`;
+      $("comment-input").value = "";
+      $("comments-modal").classList.remove("hidden");
+      renderCommentsList();
+      const authorUid = colName === "posts" ? item.authorUid : item.sellerUid;
+      if (authorUid === currentUser?.uid && item.hasUnreadComment) {
+        await updateDoc(doc(db, colName, id), { hasUnreadComment: false });
+      }
+    }
+    function renderCommentsList() {
+      if (!activeCommentTarget) return;
+      const { col, id } = activeCommentTarget;
+      const list = col === "posts" ? allPosts : allMarketItems;
+      const item = list.find(x => x.id === id);
+      const box = $("comments-list");
+      const comments = Array.isArray(item?.comments) ? item.comments : [];
+      if (!comments.length) { box.innerHTML = `<div class="empty-state">目前還沒有留言，快來搶頭香！</div>`; return; }
+      box.innerHTML = comments.map(c => `
+        <div class="comment-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="comment-author">${esc(c.authorName || "KINF 成員")}</span>
+            <span class="timestamp">${fmtTime(c.createdAt)}</span>
+          </div>
+          <div class="comment-text">${formatMsgText(c.text || "")}</div>
+        </div>
+      `).join("");
+      box.scrollTop = box.scrollHeight;
+    }
+    $("close-comments-btn").onclick = () => { $("comments-modal").classList.add("hidden"); activeCommentTarget = null; };
+    const sendComment = async () => {
+      if (!activeCommentTarget || !currentUser) return;
+      if (checkMyRestriction("noChatUntil", "留言")) return;
+      const text = $("comment-input").value.trim();
+      if (!text) return;
+      const { col, id } = activeCommentTarget;
+      const list = col === "posts" ? allPosts : allMarketItems;
+      const item = list.find(x => x.id === id);
+      if (!item) return;
+      const comments = Array.isArray(item.comments) ? item.comments : [];
+      const newComment = {
+        uid: currentUser.uid,
+        authorName: currentUser.displayName || "KINF 成員",
+        text,
+        createdAt: { seconds: Math.floor(Date.now() / 1000) }
+      };
+      const authorUid = col === "posts" ? item.authorUid : item.sellerUid;
+      const hasUnreadComment = authorUid !== currentUser.uid;
+      await updateDoc(doc(db, col, id), {
+        comments: [...comments, newComment],
+        hasUnreadComment
+      });
+      $("comment-input").value = "";
+      showToast(hasUnreadComment ? "已留言（已置頂提醒作者）" : "已回覆留言");
+    };
+    $("send-comment-btn").onclick = sendComment;
+    $("comment-input").onkeydown = e => { if (e.key === "Enter") sendComment(); };
+
+    // 我的珍藏彈窗
+    $("open-saved-btn").onclick = () => { updateSavedBadge(); renderSavedModal(); $("saved-modal").classList.remove("hidden"); };
+    $("close-saved-btn").onclick = () => $("saved-modal").classList.add("hidden");
+    $("saved-tab-posts-btn").onclick = () => { activeSavedTab = "posts"; $("saved-tab-posts-btn").classList.add("active"); $("saved-tab-market-btn").classList.remove("active"); renderSavedModal(); };
+    $("saved-tab-market-btn").onclick = () => { activeSavedTab = "market"; $("saved-tab-market-btn").classList.add("active"); $("saved-tab-posts-btn").classList.remove("active"); renderSavedModal(); };
+    function renderSavedModal() {
+      const el = $("saved-list");
+      const ids = getSavedIds(activeSavedTab);
+      const source = activeSavedTab === "posts" ? allPosts : allMarketItems;
+      const items = source.filter(x => ids.includes(x.id));
+      if (!items.length) { el.innerHTML = `<div class="empty-state">你還沒有珍藏任何${activeSavedTab === "posts" ? "動態" : "商品"}喔！</div>`; return; }
+      el.innerHTML = items.map(x => `
+        <div class="card" style="padding:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong style="font-size:14px;">${esc(activeSavedTab === "posts" ? (x.authorName || "動態") : (x.title || "商品"))}</strong>
+            <button class="btn btn-secondary btn-sm" data-unsaved-id="${esc(x.id)}">移除</button>
+          </div>
+          <div class="timestamp" style="margin-bottom:6px;">${esc(activeSavedTab === "posts" ? (x.text || "[圖片]") : (x.desc || (x.price > 0 ? "NT$ "+x.price : "免費/面議")))}</div>
+        </div>
+      `).join("");
+      el.querySelectorAll("[data-unsaved-id]").forEach(b => b.onclick = () => { toggleSaveItem(activeSavedTab, b.dataset.unsavedId); renderSavedModal(); });
+    }
 
     // 未讀訊息追蹤（使用 localStorage，免改 Firestore 規則）
     const getReadKey = roomId => `kinf_read_${currentUser?.uid || "anon"}_${roomId}`;
@@ -653,6 +820,7 @@
       $("profile-avatar").innerHTML = user.photoURL ? `<img src="${esc(user.photoURL)}" class="avatar" style="width:72px;height:72px;" />` : esc((user.displayName||"K")[0]);
       $("profile-name").textContent = user.displayName || "KINF 成員";
       $("profile-email").textContent = user.email || "";
+      updateSavedBadge();
       await setDoc(doc(db, "users", user.uid), { uid: user.uid, displayName: user.displayName || "KINF 成員", photoURL: user.photoURL || "", lastSeen: serverTimestamp() }, { merge: true });
       initListeners();
     });
@@ -665,6 +833,7 @@
         markRoomRead(activeRoomId);
         renderRooms();
       }
+      if (btn.dataset.tab === "profile") updateSavedBadge();
     });
 
     // 動態牆 / 市集 子分頁切換
@@ -885,7 +1054,7 @@
       const visibility = $("post-visibility").value || "public";
       if ((!text && !selectedPostImg) || !currentUser) return;
       try {
-        await addDoc(collection(db, "posts"), { text, imageUrl: selectedPostImg || "", visibility, authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", authorPhoto: currentUser.photoURL || "", createdAt: serverTimestamp() });
+        await addDoc(collection(db, "posts"), { text, imageUrl: selectedPostImg || "", visibility, authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", authorPhoto: currentUser.photoURL || "", likes: [], comments: [], hasUnreadComment: false, createdAt: serverTimestamp() });
         $("post-input").value = ""; selectedPostImg = ""; $("post-img-input").value = ""; $("img-preview-wrap").classList.add("hidden");
         showToast(visibility === "friends" ? "已發布僅限好友動態" : "已發布公開動態");
       } catch (e) {
@@ -935,6 +1104,7 @@
           sellerUid: currentUser.uid,
           sellerName: currentUser.displayName || "KINF 成員",
           sellerPhoto: currentUser.photoURL || "",
+          likes: [], comments: [], hasUnreadComment: false,
           createdAt: serverTimestamp()
         });
         $("new-market-modal").classList.add("hidden");
@@ -966,6 +1136,12 @@
         const text = `${item.title || ""} ${item.desc || ""} ${item.location || ""} ${item.sellerName || ""}`.toLowerCase();
         return text.includes(q);
       });
+      filtered.sort((a, b) => {
+        const aPin = (a.sellerUid === currentUser?.uid && a.hasUnreadComment) ? 1 : 0;
+        const bPin = (b.sellerUid === currentUser?.uid && b.hasUnreadComment) ? 1 : 0;
+        if (aPin !== bPin) return bPin - aPin;
+        return getMs(b.createdAt) - getMs(a.createdAt);
+      });
       if (!filtered.length) {
         el.innerHTML = `<div class="empty-state">目前沒有符合條件的商品，來刊登第一筆吧！</div>`;
         return;
@@ -977,9 +1153,15 @@
       };
       el.innerHTML = filtered.map(item => {
         const mine = item.sellerUid === currentUser?.uid;
+        const isPin = mine && item.hasUnreadComment;
         const st = statusMap[item.status] || statusMap.available;
         const priceText = item.price > 0 ? `NT$ ${Number(item.price).toLocaleString()}` : "免費 / 面議";
-        return `<div class="card">
+        const likes = Array.isArray(item.likes) ? item.likes : [];
+        const liked = likes.includes(currentUser?.uid);
+        const saved = isSavedItem("market", item.id);
+        const cCount = Array.isArray(item.comments) ? item.comments.length : 0;
+        return `<div class="card ${isPin ? "pinned-card" : ""}">
+          ${isPin ? `<div class="pinned-banner">📌 有新留言等待查看或回覆</div>` : ""}
           <div class="post-header">
             <div class="user-row" data-mk-avatar-uid="${esc(item.sellerUid)}" style="cursor:pointer;">
               ${item.sellerPhoto ? `<img src="${esc(item.sellerPhoto)}" class="avatar"/>` : `<div class="avatar">${esc((item.sellerName||"K")[0])}</div>`}
@@ -998,8 +1180,8 @@
             <strong style="font-size:16px;">${esc(item.title)}</strong>
             <span class="market-price" style="flex-shrink:0;">${priceText}</span>
           </div>
-          ${item.desc ? `<div class="post-content" style="margin:4px 0 12px;">${esc(item.desc)}</div>` : `<div style="margin-bottom:10px;"></div>`}
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);">
+          ${item.desc ? `<div class="post-content" style="margin:4px 0 10px;">${esc(item.desc)}</div>` : `<div style="margin-bottom:8px;"></div>`}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
             ${mine ? `
               <div style="display:flex;gap:6px;align-items:center;">
                 <select data-mk-status="${esc(item.id)}" style="width:auto;padding:6px 10px;font-size:12px;border-radius:10px;">
@@ -1013,6 +1195,12 @@
               <button class="btn btn-primary btn-sm" data-mk-dm="${esc(item.id)}">💬 私訊賣家</button>
               <button class="btn btn-danger btn-sm" data-mk-rp="${esc(item.id)}">🚩 檢舉</button>
             `}
+          </div>
+          <div class="action-bar">
+            <button class="act-btn ${liked ? "liked" : ""}" data-like-m="${esc(item.id)}">${liked ? "❤️" : "🤍"} ${likes.length || "讚"}</button>
+            <button class="act-btn" data-cmt-m="${esc(item.id)}">💬 ${cCount || "留言"}</button>
+            <button class="act-btn ${saved ? "saved" : ""}" data-save-m="${esc(item.id)}">${saved ? "⭐ 已珍藏" : "☆ 珍藏"}</button>
+            <button class="act-btn" data-share-m="${esc(item.id)}">🔗 分享</button>
           </div>
         </div>`;
       }).join("");
@@ -1043,6 +1231,10 @@
           if (item) openReport({ type: "market", id: item.id, content: `[${item.category}] ${item.title} (${item.price > 0 ? "NT$"+item.price : "免費/面議"})`, author: item.sellerName, authorUid: item.sellerUid });
         };
       });
+      el.querySelectorAll("[data-like-m]").forEach(b => b.onclick = () => { const item = allMarketItems.find(x => x.id === b.dataset.likeM); if (item) toggleLikeItem("market", item); });
+      el.querySelectorAll("[data-cmt-m]").forEach(b => b.onclick = () => openCommentsModal("market", b.dataset.cmtM));
+      el.querySelectorAll("[data-save-m]").forEach(b => b.onclick = () => toggleSaveItem("market", b.dataset.saveM));
+      el.querySelectorAll("[data-share-m]").forEach(b => b.onclick = () => { const item = allMarketItems.find(x => x.id === b.dataset.shareM); if (item) shareItem(`[市集] ${item.title}`, item.desc); });
       el.querySelectorAll("[data-mk-avatar-uid]").forEach(r => r.onclick = () => {
         const uid = r.dataset.mkAvatarUid;
         if (!uid || uid === currentUser?.uid) return;
@@ -1093,14 +1285,29 @@
     function renderPosts() {
       const el = $("posts-list");
       const visible = allPosts.filter(canViewPost);
+      visible.sort((a, b) => {
+        const aPin = (a.authorUid === currentUser?.uid && a.hasUnreadComment) ? 1 : 0;
+        const bPin = (b.authorUid === currentUser?.uid && b.hasUnreadComment) ? 1 : 0;
+        if (aPin !== bPin) return bPin - aPin;
+        return getMs(b.createdAt) - getMs(a.createdAt);
+      });
       if (!visible.length) { el.innerHTML = `<div class="empty-state">還沒有動態，來發第一篇吧！</div>`; return; }
       el.innerHTML = visible.map(p => {
         const mine = p.authorUid === currentUser?.uid;
+        const isPin = mine && p.hasUnreadComment;
         const badge = p.visibility === "friends" ? `<span class="vis-badge friends">👥 僅限好友</span>` : `<span class="vis-badge">🌐 公開</span>`;
-        return `<div class="card"><div class="post-header"><div class="user-row" data-avatar-uid="${esc(p.authorUid)}" style="cursor:pointer;">${p.authorPhoto?`<img src="${esc(p.authorPhoto)}" class="avatar"/>`:`<div class="avatar">${esc((p.authorName||"K")[0])}</div>`}<div><div class="user-name">${esc(p.authorName||"KINF 成員")}${badge}</div><div class="timestamp">${fmtTime(p.createdAt)}</div></div></div><div style="display:flex;gap:6px;">${mine?`<button class="btn btn-secondary btn-sm" data-dp="${p.id}">刪除</button>`:`<button class="btn btn-danger btn-sm" data-rp="${p.id}">🚩 檢舉</button>`}</div></div>${p.text ? `<div class="post-content">${formatMsgText(p.text)}</div>` : ""}${p.imageUrl ? `<img src="${esc(p.imageUrl)}" style="width:100%;max-height:360px;object-fit:cover;border-radius:14px;margin-top:6px;border:1px solid var(--border);" />` : ""}${getVideoEmbed(p.text)}</div>`;
+        const likes = Array.isArray(p.likes) ? p.likes : [];
+        const liked = likes.includes(currentUser?.uid);
+        const saved = isSavedItem("posts", p.id);
+        const cCount = Array.isArray(p.comments) ? p.comments.length : 0;
+        return `<div class="card ${isPin ? "pinned-card" : ""}">${isPin ? `<div class="pinned-banner">📌 有新留言等待查看或回覆</div>` : ""}<div class="post-header"><div class="user-row" data-avatar-uid="${esc(p.authorUid)}" style="cursor:pointer;">${p.authorPhoto?`<img src="${esc(p.authorPhoto)}" class="avatar"/>`:`<div class="avatar">${esc((p.authorName||"K")[0])}</div>`}<div><div class="user-name">${esc(p.authorName||"KINF 成員")}${badge}</div><div class="timestamp">${fmtTime(p.createdAt)}</div></div></div><div style="display:flex;gap:6px;">${mine?`<button class="btn btn-secondary btn-sm" data-dp="${p.id}">刪除</button>`:`<button class="btn btn-danger btn-sm" data-rp="${p.id}">🚩 檢舉</button>`}</div></div>${p.text ? `<div class="post-content">${formatMsgText(p.text)}</div>` : ""}${p.imageUrl ? `<img src="${esc(p.imageUrl)}" style="width:100%;max-height:360px;object-fit:cover;border-radius:14px;margin-top:6px;border:1px solid var(--border);" />` : ""}${getVideoEmbed(p.text)}<div class="action-bar"><button class="act-btn ${liked ? "liked" : ""}" data-like-p="${p.id}">${liked ? "❤️" : "🤍"} ${likes.length || "讚"}</button><button class="act-btn" data-cmt-p="${p.id}">💬 ${cCount || "留言"}</button><button class="act-btn ${saved ? "saved" : ""}" data-save-p="${p.id}">${saved ? "⭐ 已珍藏" : "☆ 珍藏"}</button><button class="act-btn" data-share-p="${p.id}">🔗 分享</button></div></div>`;
       }).join("");
       el.querySelectorAll("[data-dp]").forEach(b => b.onclick = async () => { if (!confirm("確定刪除這則動態嗎？")) return; await deleteDoc(doc(db, "posts", b.dataset.dp)); showToast("已刪除貼文"); });
       el.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { const p = allPosts.find(x => x.id === b.dataset.rp); if (p) openReport({ type: "post", id: p.id, content: p.text || "[圖片動態]", author: p.authorName, authorUid: p.authorUid }); });
+      el.querySelectorAll("[data-like-p]").forEach(b => b.onclick = () => { const p = allPosts.find(x => x.id === b.dataset.likeP); if (p) toggleLikeItem("posts", p); });
+      el.querySelectorAll("[data-cmt-p]").forEach(b => b.onclick = () => openCommentsModal("posts", b.dataset.cmtP));
+      el.querySelectorAll("[data-save-p]").forEach(b => b.onclick = () => toggleSaveItem("posts", b.dataset.saveP));
+      el.querySelectorAll("[data-share-p]").forEach(b => b.onclick = () => { const p = allPosts.find(x => x.id === b.dataset.shareP); if (p) shareItem(`${p.authorName || "成員"} 的動態`, p.text); });
       el.querySelectorAll("[data-avatar-uid]").forEach(r => r.onclick = () => {
         const uid = r.dataset.avatarUid;
         if (!uid || uid === currentUser?.uid) return;
@@ -1782,8 +1989,23 @@
         renderMyFeedbacks();
         if (!$("feedback-modal").classList.contains("hidden")) updateFbFormState();
       }, () => {});
-      onSnapshot(collection(db, "posts"), snap => { allPosts = []; snap.forEach(d => allPosts.push({ id: d.id, ...d.data() })); allPosts.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt)); renderPosts(); if (viewingProfileMember) renderUserProfileContent(); });
-      onSnapshot(collection(db, "market"), snap => { allMarketItems = []; snap.forEach(d => allMarketItems.push({ id: d.id, ...d.data() })); allMarketItems.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt)); renderMarket(); });
+      onSnapshot(collection(db, "posts"), snap => {
+        allPosts = [];
+        snap.forEach(d => allPosts.push({ id: d.id, ...d.data() }));
+        allPosts.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt));
+        renderPosts();
+        if (viewingProfileMember) renderUserProfileContent();
+        if (activeCommentTarget?.col === "posts") renderCommentsList();
+        if (!$("saved-modal").classList.contains("hidden") && activeSavedTab === "posts") renderSavedModal();
+      });
+      onSnapshot(collection(db, "market"), snap => {
+        allMarketItems = [];
+        snap.forEach(d => allMarketItems.push({ id: d.id, ...d.data() }));
+        allMarketItems.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt));
+        renderMarket();
+        if (activeCommentTarget?.col === "market") renderCommentsList();
+        if (!$("saved-modal").classList.contains("hidden") && activeSavedTab === "market") renderSavedModal();
+      });
       onSnapshot(collection(db, "rooms"), snap => { allRooms = []; snap.forEach(d => allRooms.push({ id: d.id, ...d.data() })); allRooms.sort((a, b) => getMs(a.createdAt) - getMs(b.createdAt)); renderRooms(); updateUnreadBadges(); });
       onSnapshot(collection(db, "messages"), snap => {
         allMessages = [];
