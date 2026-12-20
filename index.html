@@ -10,7 +10,7 @@
     :root {
       --primary: #ff6b6b; --bg: #fff9f5; --card: #ffffff;
       --text: #2d3436; --muted: #636e72; --border: #f1e6e0;
-      --success: #00b894; --danger: #d63031;
+      --success: #00b894; --danger: #d63031; --warn: #e17055;
       --shadow: 0 8px 24px rgba(255, 107, 107, 0.1);
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -26,13 +26,24 @@
     header h2 { margin: 0; font-size: 20px; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 6px; }
     .container { max-width: 600px; margin: 0 auto; padding: 16px; }
     .card { background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 14px; border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03); }
-    textarea, input[type="text"], input[type="search"], select { width: 100%; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font-size: 15px; font-family: inherit; background: #fffcfa; color: var(--text); outline: none; }
+    textarea, input[type="text"], input[type="search"], input[type="number"], select { width: 100%; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font-size: 15px; font-family: inherit; background: #fffcfa; color: var(--text); outline: none; }
     .btn { border: none; border-radius: 12px; padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
     .btn-primary { background: var(--primary); color: #fff; }
     .btn-secondary { background: #f5ebe6; color: var(--text); }
     .btn-danger { background: #ffe3e3; color: var(--danger); }
     .btn-success { background: #e6fcf5; color: var(--success); }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
+    .sub-tabs { display: flex; gap: 6px; background: #f5ebe6; padding: 4px; border-radius: 16px; margin-bottom: 14px; }
+    .sub-tab-btn { flex: 1; border: none; background: transparent; padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.2s; }
+    .sub-tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
+    .market-notice { background: #fff3bf; color: #7a4f01; border: 1px solid #ffe066; border-radius: 14px; padding: 10px 12px; font-size: 12px; line-height: 1.5; margin-bottom: 12px; }
+    .market-price { font-size: 18px; font-weight: 800; color: var(--primary); }
+    .status-badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
+    .status-available { background: #e6fcf5; color: var(--success); }
+    .status-reserved { background: #fff3bf; color: #d9480f; }
+    .status-sold { background: #f1f2f6; color: var(--muted); }
+    .cat-pill { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
+    .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
     .post-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .user-row { display: flex; align-items: center; gap: 10px; }
     .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #ffeaa7; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #d35400; flex-shrink: 0; cursor: pointer; }
@@ -81,28 +92,56 @@
     <header><h2>🧡 KINF</h2><span style="font-size:12px;color:var(--muted);font-weight:600;">安心社群</span></header>
     <div class="container">
       <section id="tab-feed">
-        <div class="card">
-          <textarea id="post-input" rows="3" placeholder="分享今天的心情、日常，或貼上 YouTube / MP4 影片連結..."></textarea>
-          <div id="img-preview-wrap" class="hidden" style="position:relative;margin-top:10px;">
-            <img id="img-preview" style="width:100%;max-height:260px;object-fit:cover;border-radius:14px;border:1px solid var(--border);" />
-            <button id="clear-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:8px;right:8px;">✕</button>
-          </div>
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
-            <div style="display:flex;align-items:center;gap:6px;">
-              <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
-                📷 圖片
-                <input type="file" id="post-img-input" accept="image/*" class="hidden" />
-              </label>
-              <select id="post-visibility" style="width:auto;padding:6px 10px;font-size:12px;border-radius:10px;">
-                <option value="public">🌐 公開</option>
-                <option value="friends">👥 僅限好友</option>
-              </select>
-            </div>
-            <button class="btn btn-primary" id="post-btn">發布動態</button>
-          </div>
+        <div class="sub-tabs">
+          <button class="sub-tab-btn active" id="subtab-posts-btn">🏠 動態牆</button>
+          <button class="sub-tab-btn" id="subtab-market-btn">🛒 市集交流</button>
         </div>
-        <div id="posts-list"></div>
+
+        <div id="feed-posts-view">
+          <div class="card">
+            <textarea id="post-input" rows="3" placeholder="分享今天的心情、日常，或貼上 YouTube / MP4 影片連結..."></textarea>
+            <div id="img-preview-wrap" class="hidden" style="position:relative;margin-top:10px;">
+              <img id="img-preview" style="width:100%;max-height:260px;object-fit:cover;border-radius:14px;border:1px solid var(--border);" />
+              <button id="clear-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:8px;right:8px;">✕</button>
+            </div>
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+                  📷 圖片
+                  <input type="file" id="post-img-input" accept="image/*" class="hidden" />
+                </label>
+                <select id="post-visibility" style="width:auto;padding:6px 10px;font-size:12px;border-radius:10px;">
+                  <option value="public">🌐 公開</option>
+                  <option value="friends">👥 僅限好友</option>
+                </select>
+              </div>
+              <button class="btn btn-primary" id="post-btn">發布動態</button>
+            </div>
+          </div>
+          <div id="posts-list"></div>
+        </div>
+
+        <div id="feed-market-view" class="hidden">
+          <div class="market-notice">
+            🛡️ <strong>交流提醒：</strong>KINF 市集僅提供成員資訊交流與私訊聯繫，<strong>不涉入任何金流與交易糾紛</strong>。請盡量選擇面交並留意自身安全，若遇可疑內容請點「🚩 檢舉」。
+          </div>
+          <div class="card" style="padding:12px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
+              <input type="search" id="market-search" placeholder="搜尋商品名稱或地區..." style="padding:9px 12px;font-size:14px;" />
+              <button class="btn btn-primary btn-sm" id="open-new-market-btn" style="flex-shrink:0;padding:10px 14px;">＋ 刊登商品</button>
+            </div>
+            <div id="market-cats-bar" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;">
+              <button class="cat-pill active" data-cat="all">全部</button>
+              <button class="cat-pill" data-cat="二手">二手</button>
+              <button class="cat-pill" data-cat="全新">全新</button>
+              <button class="cat-pill" data-cat="贈送">免費贈送</button>
+              <button class="cat-pill" data-cat="徵求">徵求</button>
+            </div>
+          </div>
+          <div id="market-list"></div>
+        </div>
       </section>
+
       <section id="tab-chat" class="hidden">
         <div class="card">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
@@ -125,6 +164,7 @@
           </div>
         </div>
       </section>
+
       <section id="tab-friends" class="hidden">
         <div id="friend-requests-box" class="hidden card" style="border-color:#ffd8a8;background:#fff9f0;">
           <h3 style="margin:0 0 10px;font-size:15px;">🔔 待處理的好友申請</h3>
@@ -136,6 +176,7 @@
           <div id="members-list" style="margin-top:12px;"></div>
         </div>
       </section>
+
       <section id="tab-groups" class="hidden">
         <div class="card">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
@@ -145,6 +186,7 @@
           <div id="groups-list"></div>
         </div>
       </section>
+
       <section id="tab-profile" class="hidden">
         <div class="card" style="text-align:center;">
           <div id="profile-avatar" class="avatar" style="width:72px;height:72px;font-size:28px;margin:0 auto 12px;"></div>
@@ -156,6 +198,7 @@
         </div>
       </section>
     </div>
+
     <nav class="bottom-nav">
       <button class="nav-btn active" data-tab="feed"><span class="nav-icon">🏠</span><span>動態</span></button>
       <button class="nav-btn" data-tab="chat"><span class="nav-icon">💬</span><span>大廳</span></button>
@@ -164,6 +207,40 @@
       <button class="nav-btn" data-tab="profile"><span class="nav-icon">👤</span><span>我的</span></button>
     </nav>
   </div>
+
+  <!-- 刊登市集商品彈窗 -->
+  <div id="new-market-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="max-height:88vh;">
+      <div class="modal-header">
+        <h3>🛒 刊登市集商品</h3>
+        <button class="btn btn-secondary btn-sm" id="close-new-market-btn">取消</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <input type="text" id="mk-title" placeholder="商品標題（必填，例如：九成新Switch）" />
+        <div style="display:flex;gap:8px;">
+          <input type="number" id="mk-price" placeholder="價格（0為免費/面議）" min="0" style="flex:1;" />
+          <select id="mk-category" style="flex:1;">
+            <option value="二手">二手</option>
+            <option value="全新">全新</option>
+            <option value="贈送">免費贈送</option>
+            <option value="徵求">徵求</option>
+          </select>
+        </div>
+        <input type="text" id="mk-location" placeholder="交易地區（選填，例如：台北市/捷運面交）" />
+        <textarea id="mk-desc" rows="3" placeholder="商品狀況、備註、期望交易方式..."></textarea>
+        <div id="mk-img-preview-wrap" class="hidden" style="position:relative;">
+          <img id="mk-img-preview" style="width:100%;max-height:200px;object-fit:cover;border-radius:14px;border:1px solid var(--border);" />
+          <button id="clear-mk-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:8px;right:8px;">✕</button>
+        </div>
+        <label class="btn btn-secondary" style="cursor:pointer;">
+          📷 上傳商品照片（選填）
+          <input type="file" id="mk-img-input" accept="image/*" class="hidden" />
+        </label>
+        <button class="btn btn-primary" id="submit-market-btn" style="padding:14px;margin-top:4px;">發布到市集</button>
+      </div>
+    </div>
+  </div>
+
   <div id="new-room-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>＋ 新增聊天室</h3><button class="btn btn-secondary btn-sm" id="close-new-room-btn">取消</button></div><input type="text" id="new-room-name" placeholder="例如：週末出遊、美食交流..." /><button class="btn btn-primary" id="create-room-btn" style="width:100%;margin-top:12px;">建立聊天室</button></div></div>
   <div id="new-group-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>＋ 建立新群組</h3><button class="btn btn-secondary btn-sm" id="close-new-group-btn">取消</button></div><input type="text" id="new-group-name" placeholder="例如：週末出遊團、電影討論..." /><button class="btn btn-primary" id="create-group-btn" style="width:100%;margin-top:12px;">建立群組（我當組長）</button></div></div>
   <div id="group-chat-modal" class="modal-backdrop hidden">
@@ -211,7 +288,7 @@
     </div>
   </div>
   <div id="pledge-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🤝 KINF 安心公約</h3><button class="btn btn-secondary btn-sm" id="close-pledge-btn">關閉</button></div><div style="font-size:14px;line-height:1.7;"><ul><li>互相尊重，不張貼攻擊或騷擾內容。</li><li>保護隱私，未經同意不外傳對話與照片。</li><li>遇到不當內容請按 <strong>🚩 檢舉</strong> 交由管理員審核。</li></ul></div></div></div>
-  <div id="report-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🚩 檢舉不當內容</h3><button class="btn btn-secondary btn-sm" id="close-report-btn">取消</button></div><select id="report-reason" style="margin-bottom:10px;"><option value="騷擾或攻擊言論">騷擾或攻擊言論</option><option value="垃圾訊息或廣告">垃圾訊息或廣告</option><option value="洩漏個人隱私">洩漏個人隱私</option><option value="其他不當內容">其他不當內容</option></select><textarea id="report-note" rows="3" placeholder="補充說明（選填）..."></textarea><button class="btn btn-danger" id="submit-report-btn" style="width:100%;margin-top:12px;">送出檢舉</button></div></div>
+  <div id="report-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🚩 檢舉不當內容</h3><button class="btn btn-secondary btn-sm" id="close-report-btn">取消</button></div><select id="report-reason" style="margin-bottom:10px;"><option value="騷擾或攻擊言論">騷擾或攻擊言論</option><option value="垃圾訊息或廣告">垃圾訊息或廣告</option><option value="洩漏個人隱私">洩漏個人隱私</option><option value="疑似詐騙或違禁品">疑似詐騙或違禁品</option><option value="其他不當內容">其他不當內容</option></select><textarea id="report-note" rows="3" placeholder="補充說明（選填）..."></textarea><button class="btn btn-danger" id="submit-report-btn" style="width:100%;margin-top:12px;">送出檢舉</button></div></div>
   <div id="admin-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🛡️ 管理員審核後台</h3><button class="btn btn-secondary btn-sm" id="close-admin-btn">關閉</button></div><div id="admin-reports-list"></div></div></div>
   <div id="dm-modal" class="modal-backdrop hidden">
     <div class="modal-sheet" style="height:82vh;display:flex;flex-direction:column;">
@@ -297,6 +374,7 @@
     let activeDmRoomId = "", selectedPostImg = "", selectedChatImg = "", selectedDmImg = "";
     let selectedActionMember = null, viewingProfileMember = null, myFriends = [], allFriendReqs = [];
     let allGroups = [], activeGroupId = "", selectedGroupImg = "";
+    let allMarketItems = [], activeMarketCat = "all", selectedMkImg = "";
 
     const $ = id => document.getElementById(id);
     const showToast = msg => { const el = $("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add("hidden"), 2500); };
@@ -335,6 +413,21 @@
       btn.classList.add("active");
       ["feed","chat","friends","groups","profile"].forEach(t => $(`tab-${t}`).classList.toggle("hidden", t !== btn.dataset.tab));
     });
+
+    // 動態牆 / 市集 子分頁切換
+    $("subtab-posts-btn").onclick = () => {
+      $("subtab-posts-btn").classList.add("active");
+      $("subtab-market-btn").classList.remove("active");
+      $("feed-posts-view").classList.remove("hidden");
+      $("feed-market-view").classList.add("hidden");
+    };
+    $("subtab-market-btn").onclick = () => {
+      $("subtab-market-btn").classList.add("active");
+      $("subtab-posts-btn").classList.remove("active");
+      $("feed-market-view").classList.remove("hidden");
+      $("feed-posts-view").classList.add("hidden");
+      renderMarket();
+    };
 
     $("open-new-room-btn").onclick = () => { $("new-room-name").value = ""; $("new-room-modal").classList.remove("hidden"); };
     $("close-new-room-btn").onclick = () => $("new-room-modal").classList.add("hidden");
@@ -419,6 +512,162 @@
       $("post-input").value = ""; selectedPostImg = ""; $("post-img-input").value = ""; $("img-preview-wrap").classList.add("hidden");
       showToast(visibility === "friends" ? "已發布僅限好友動態" : "已發布公開動態");
     };
+
+    // 市集功能
+    $("open-new-market-btn").onclick = () => {
+      $("mk-title").value = "";
+      $("mk-price").value = "";
+      $("mk-category").value = "二手";
+      $("mk-location").value = "";
+      $("mk-desc").value = "";
+      selectedMkImg = "";
+      $("mk-img-input").value = "";
+      $("mk-img-preview-wrap").classList.add("hidden");
+      $("new-market-modal").classList.remove("hidden");
+    };
+    $("close-new-market-btn").onclick = () => $("new-market-modal").classList.add("hidden");
+    $("mk-img-input").onchange = async e => {
+      const file = e.target.files?.[0]; if (!file) return;
+      try { selectedMkImg = await compressImg(file); $("mk-img-preview").src = selectedMkImg; $("mk-img-preview-wrap").classList.remove("hidden"); }
+      catch { showToast("圖片讀取失敗，請換一張試試"); }
+    };
+    $("clear-mk-img-btn").onclick = () => { selectedMkImg = ""; $("mk-img-input").value = ""; $("mk-img-preview-wrap").classList.add("hidden"); };
+
+    $("submit-market-btn").onclick = async () => {
+      if (!currentUser) return;
+      const title = $("mk-title").value.trim();
+      if (!title) { showToast("請輸入商品標題"); return; }
+      const rawPrice = $("mk-price").value.trim();
+      const price = rawPrice === "" ? 0 : Math.max(0, Number(rawPrice) || 0);
+      const category = $("mk-category").value || "二手";
+      const location = $("mk-location").value.trim();
+      const desc = $("mk-desc").value.trim();
+      const btn = $("submit-market-btn");
+      btn.disabled = true;
+      btn.textContent = "發布中...";
+      try {
+        await addDoc(collection(db, "market"), {
+          title, price, category, location, desc,
+          imageUrl: selectedMkImg || "",
+          status: "available",
+          sellerUid: currentUser.uid,
+          sellerName: currentUser.displayName || "KINF 成員",
+          sellerPhoto: currentUser.photoURL || "",
+          createdAt: serverTimestamp()
+        });
+        $("new-market-modal").classList.add("hidden");
+        showToast("已發布商品到市集！");
+      } catch (e) {
+        showToast("發布失敗：" + (e.message || e.code));
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "發布到市集";
+      }
+    };
+
+    $("market-search").oninput = renderMarket;
+    $("market-cats-bar").querySelectorAll(".cat-pill").forEach(btn => {
+      btn.onclick = () => {
+        $("market-cats-bar").querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        activeMarketCat = btn.dataset.cat;
+        renderMarket();
+      };
+    });
+
+    function renderMarket() {
+      const el = $("market-list");
+      const q = ($("market-search").value || "").trim().toLowerCase();
+      const filtered = allMarketItems.filter(item => {
+        if (activeMarketCat !== "all" && item.category !== activeMarketCat) return false;
+        if (!q) return true;
+        const text = `${item.title || ""} ${item.desc || ""} ${item.location || ""} ${item.sellerName || ""}`.toLowerCase();
+        return text.includes(q);
+      });
+      if (!filtered.length) {
+        el.innerHTML = `<div class="empty-state">目前沒有符合條件的商品，來刊登第一筆吧！</div>`;
+        return;
+      }
+      const statusMap = {
+        available: { label: "販售中", cls: "status-available" },
+        reserved: { label: "預訂中", cls: "status-reserved" },
+        sold: { label: "已售出", cls: "status-sold" }
+      };
+      el.innerHTML = filtered.map(item => {
+        const mine = item.sellerUid === currentUser?.uid;
+        const st = statusMap[item.status] || statusMap.available;
+        const priceText = item.price > 0 ? `NT$ ${Number(item.price).toLocaleString()}` : "免費 / 面議";
+        return `<div class="card">
+          <div class="post-header">
+            <div class="user-row" data-mk-avatar-uid="${esc(item.sellerUid)}" style="cursor:pointer;">
+              ${item.sellerPhoto ? `<img src="${esc(item.sellerPhoto)}" class="avatar"/>` : `<div class="avatar">${esc((item.sellerName||"K")[0])}</div>`}
+              <div>
+                <div class="user-name">${esc(item.sellerName||"KINF 成員")}</div>
+                <div class="timestamp">${fmtTime(item.createdAt)}${item.location ? ` · 📍 ${esc(item.location)}` : ""}</div>
+              </div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;">
+              <span class="vis-badge">${esc(item.category||"二手")}</span>
+              <span class="status-badge ${st.cls}">${st.label}</span>
+            </div>
+          </div>
+          ${item.imageUrl ? `<img src="${esc(item.imageUrl)}" style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;margin-bottom:10px;border:1px solid var(--border);" />` : ""}
+          <div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:6px;">
+            <strong style="font-size:16px;">${esc(item.title)}</strong>
+            <span class="market-price" style="flex-shrink:0;">${priceText}</span>
+          </div>
+          ${item.desc ? `<div class="post-content" style="margin:4px 0 12px;">${esc(item.desc)}</div>` : `<div style="margin-bottom:10px;"></div>`}
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding-top:10px;border-top:1px solid var(--border);">
+            ${mine ? `
+              <div style="display:flex;gap:6px;align-items:center;">
+                <select data-mk-status="${esc(item.id)}" style="width:auto;padding:6px 10px;font-size:12px;border-radius:10px;">
+                  <option value="available" ${item.status==="available"?"selected":""}>販售中</option>
+                  <option value="reserved" ${item.status==="reserved"?"selected":""}>預訂中</option>
+                  <option value="sold" ${item.status==="sold"?"selected":""}>已售出</option>
+                </select>
+                <button class="btn btn-danger btn-sm" data-mk-del="${esc(item.id)}">刪除</button>
+              </div>
+            ` : `
+              <button class="btn btn-primary btn-sm" data-mk-dm="${esc(item.id)}">💬 私訊賣家</button>
+              <button class="btn btn-danger btn-sm" data-mk-rp="${esc(item.id)}">🚩 檢舉</button>
+            `}
+          </div>
+        </div>`;
+      }).join("");
+
+      el.querySelectorAll("[data-mk-status]").forEach(sel => {
+        sel.onchange = async () => {
+          await updateDoc(doc(db, "market", sel.dataset.mkStatus), { status: sel.value });
+          showToast("已更新商品狀態");
+        };
+      });
+      el.querySelectorAll("[data-mk-del]").forEach(btn => {
+        btn.onclick = async () => {
+          if (!confirm("確定要刪除這筆市集商品嗎？")) return;
+          await deleteDoc(doc(db, "market", btn.dataset.mkDel));
+          showToast("已刪除商品");
+        };
+      });
+      el.querySelectorAll("[data-mk-dm]").forEach(btn => {
+        btn.onclick = () => {
+          const item = allMarketItems.find(x => x.id === btn.dataset.mkDm);
+          if (!item) return;
+          openDm({ uid: item.sellerUid, displayName: item.sellerName || "賣家", photoURL: item.sellerPhoto || "" });
+        };
+      });
+      el.querySelectorAll("[data-mk-rp]").forEach(btn => {
+        btn.onclick = () => {
+          const item = allMarketItems.find(x => x.id === btn.dataset.mkRp);
+          if (item) openReport({ type: "market", id: item.id, content: `[${item.category}] ${item.title} (${item.price > 0 ? "NT$"+item.price : "免費/面議"})`, author: item.sellerName });
+        };
+      });
+      el.querySelectorAll("[data-mk-avatar-uid]").forEach(r => r.onclick = () => {
+        const uid = r.dataset.mkAvatarUid;
+        if (!uid || uid === currentUser?.uid) return;
+        const m = allMembers.find(x => x.uid === uid) || { uid, displayName: allMarketItems.find(i => i.sellerUid === uid)?.sellerName || "KINF 成員", photoURL: allMarketItems.find(i => i.sellerUid === uid)?.sellerPhoto || "" };
+        openMemberAction(m);
+      });
+    }
 
     $("chat-img-input").onchange = async e => {
       const file = e.target.files?.[0]; if (!file) return;
@@ -888,9 +1137,15 @@
       $("admin-pending-count").textContent = pending > 0 ? `${pending} 件待審 ›` : "›";
       const el = $("admin-reports-list");
       if (!allReports.length) { el.innerHTML = `<div class="empty-state">目前沒有檢舉案件 🎉</div>`; return; }
-      el.innerHTML = allReports.map(r => `<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span class="report-badge ${r.status==="resolved"?"resolved":""}">${r.status==="resolved"?"已處理":"待審核"}</span><span class="timestamp">${fmtTime(r.createdAt)}</span></div><div style="font-size:13px;"><strong>類型：</strong>${r.targetType==="post"?"動態":"訊息"} ｜ <strong>原因：</strong>${esc(r.reason)}</div>${r.note?`<div style="font-size:13px;"><strong>說明：</strong>${esc(r.note)}</div>`:""}<div style="background:#fff5f5;padding:8px;border-radius:8px;font-size:13px;margin:8px 0;"><strong>${esc(r.targetAuthor)}：</strong>${esc(r.targetContent)}</div><div style="display:flex;gap:8px;">${r.status!=="resolved"?`<button class="btn btn-danger btn-sm" data-act="del" data-id="${r.id}" data-t="${r.targetType}" data-tid="${r.targetId}">刪除內容</button><button class="btn btn-secondary btn-sm" data-act="ok" data-id="${r.id}">保留結案</button>`:`<button class="btn btn-secondary btn-sm" data-act="rm" data-id="${r.id}">移除紀錄</button>`}</div></div>`).join("");
+      const typeLabel = t => t === "post" ? "動態" : (t === "market" ? "市集" : "訊息");
+      el.innerHTML = allReports.map(r => `<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span class="report-badge ${r.status==="resolved"?"resolved":""}">${r.status==="resolved"?"已處理":"待審核"}</span><span class="timestamp">${fmtTime(r.createdAt)}</span></div><div style="font-size:13px;"><strong>類型：</strong>${typeLabel(r.targetType)} ｜ <strong>原因：</strong>${esc(r.reason)}</div>${r.note?`<div style="font-size:13px;"><strong>說明：</strong>${esc(r.note)}</div>`:""}<div style="background:#fff5f5;padding:8px;border-radius:8px;font-size:13px;margin:8px 0;"><strong>${esc(r.targetAuthor)}：</strong>${esc(r.targetContent)}</div><div style="display:flex;gap:8px;">${r.status!=="resolved"?`<button class="btn btn-danger btn-sm" data-act="del" data-id="${r.id}" data-t="${r.targetType}" data-tid="${r.targetId}">刪除內容</button><button class="btn btn-secondary btn-sm" data-act="ok" data-id="${r.id}">保留結案</button>`:`<button class="btn btn-secondary btn-sm" data-act="rm" data-id="${r.id}">移除紀錄</button>`}</div></div>`).join("");
       el.querySelectorAll("button[data-act]").forEach(b => b.onclick = async () => {
-        if (b.dataset.act === "del") { try { await deleteDoc(doc(db, b.dataset.t==="post"?"posts":"messages", b.dataset.tid)); } catch(e){} await updateDoc(doc(db, "reports", b.dataset.id), { status: "resolved" }); showToast("已刪除並結案"); }
+        if (b.dataset.act === "del") {
+          const col = b.dataset.t === "post" ? "posts" : (b.dataset.t === "market" ? "market" : "messages");
+          try { await deleteDoc(doc(db, col, b.dataset.tid)); } catch(e){}
+          await updateDoc(doc(db, "reports", b.dataset.id), { status: "resolved" });
+          showToast("已刪除並結案");
+        }
         else if (b.dataset.act === "ok") { await updateDoc(doc(db, "reports", b.dataset.id), { status: "resolved" }); showToast("已保留並結案"); }
         else { await deleteDoc(doc(db, "reports", b.dataset.id)); showToast("已移除紀錄"); }
       });
@@ -898,6 +1153,7 @@
 
     function initListeners() {
       onSnapshot(collection(db, "posts"), snap => { allPosts = []; snap.forEach(d => allPosts.push({ id: d.id, ...d.data() })); allPosts.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt)); renderPosts(); if (viewingProfileMember) renderUserProfileContent(); });
+      onSnapshot(collection(db, "market"), snap => { allMarketItems = []; snap.forEach(d => allMarketItems.push({ id: d.id, ...d.data() })); allMarketItems.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt)); renderMarket(); });
       onSnapshot(collection(db, "rooms"), snap => { allRooms = []; snap.forEach(d => allRooms.push({ id: d.id, ...d.data() })); allRooms.sort((a, b) => getMs(a.createdAt) - getMs(b.createdAt)); renderRooms(); });
       onSnapshot(collection(db, "messages"), snap => { allMessages = []; snap.forEach(d => allMessages.push({ id: d.id, ...d.data() })); allMessages.sort((a, b) => getMs(a.createdAt) - getMs(b.createdAt)); renderMsgs(); renderDmMsgs(); renderMembers(); renderGroups(); renderGroupMsgs(); });
       onSnapshot(collection(db, "groups"), snap => {
