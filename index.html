@@ -32,6 +32,7 @@
     .btn-secondary { background: #f5ebe6; color: var(--text); }
     .btn-danger { background: #ffe3e3; color: var(--danger); }
     .btn-success { background: #e6fcf5; color: var(--success); }
+    .btn-warn { background: #fff3bf; color: #d9480f; }
     .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
     .sub-tabs { display: flex; gap: 6px; background: #f5ebe6; padding: 4px; border-radius: 16px; margin-bottom: 14px; }
     .sub-tab-btn { flex: 1; border: none; background: transparent; padding: 10px 12px; border-radius: 12px; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.2s; }
@@ -70,13 +71,16 @@
     .pledge-card-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--border); background: #fffcfa; color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
     .admin-card-btn { width: 100%; display: none; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 16px; border: 1px solid #ffc9c9; background: #fff5f5; color: var(--danger); font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
-    .modal-sheet { width: 100%; max-width: 600px; max-height: 85vh; overflow-y: auto; background: #fff; border-radius: 24px 24px 0 0; padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); }
+    .modal-sheet { width: 100%; max-width: 600px; max-height: 86vh; overflow-y: auto; background: #fff; border-radius: 24px 24px 0 0; padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); }
     .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .modal-header h3 { margin: 0; font-size: 18px; }
     .report-badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #ffe3e3; color: var(--danger); }
     .report-badge.resolved { background: #e6fcf5; color: var(--success); }
+    .report-badge.warn { background: #fff3bf; color: #d9480f; }
+    .check-row { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: #fffcfa; font-size: 14px; font-weight: 700; cursor: pointer; }
+    .check-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
     .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px; }
-    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #2d3436; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 600; z-index: 200; }
+    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #2d3436; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 600; z-index: 200; text-align: center; max-width: 90vw; }
   </style>
 </head>
 <body>
@@ -192,6 +196,7 @@
           <div id="profile-avatar" class="avatar" style="width:72px;height:72px;font-size:28px;margin:0 auto 12px;"></div>
           <h3 id="profile-name" style="margin:0 0 4px;"></h3>
           <p id="profile-email" style="margin:0 0 16px;color:var(--muted);font-size:13px;"></p>
+          <div id="my-restriction-banner" class="hidden" style="text-align:left;background:#fff3bf;color:#7a4f01;border:1px solid #ffe066;border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.5;margin-bottom:12px;"></div>
           <button class="pledge-card-btn" id="open-pledge-btn"><span>🤝 KINF 安心公約</span><span>›</span></button>
           <button class="admin-card-btn" id="open-admin-btn" style="display: none;"><span>🛡️ 管理員審核後台</span><span id="admin-pending-count">›</span></button>
           <button class="btn btn-secondary" id="logout-btn" style="width:100%;margin-top:14px;">登出帳號</button>
@@ -237,6 +242,60 @@
           <input type="file" id="mk-img-input" accept="image/*" class="hidden" />
         </label>
         <button class="btn btn-primary" id="submit-market-btn" style="padding:14px;margin-top:4px;">發布到市集</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 管理員審核後台 -->
+  <div id="admin-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="max-height:88vh;">
+      <div class="modal-header">
+        <h3>🛡️ 管理員審核後台</h3>
+        <button class="btn btn-secondary btn-sm" id="close-admin-btn">關閉</button>
+      </div>
+      <div class="sub-tabs" style="margin-bottom:12px;">
+        <button class="sub-tab-btn active" id="admin-tab-reports-btn">📋 檢舉案件</button>
+        <button class="sub-tab-btn" id="admin-tab-members-btn">👥 成員與黑名單</button>
+      </div>
+      <div id="admin-reports-view">
+        <div id="admin-reports-list"></div>
+      </div>
+      <div id="admin-members-view" class="hidden">
+        <input type="search" id="admin-member-search" placeholder="輸入成員名稱或 UID 搜尋..." style="margin-bottom:12px;" />
+        <div id="admin-members-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分級處罰彈窗 -->
+  <div id="punish-modal" class="modal-backdrop hidden" style="z-index:120;">
+    <div class="modal-sheet" style="max-height:88vh;">
+      <div class="modal-header">
+        <h3 id="punish-title">⚙️ 分級處罰設定</h3>
+        <button class="btn btn-secondary btn-sm" id="close-punish-btn">取消</button>
+      </div>
+      <div id="punish-current-status" class="timestamp" style="margin-bottom:12px;"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+        <label class="check-row"><input type="checkbox" id="pk-no-post" /> 暫時禁止發布動態（含公開與好友貼文）</label>
+        <label class="check-row"><input type="checkbox" id="pk-no-chat" /> 暫時禁止發言（大廳、私訊、群組）</label>
+        <label class="check-row"><input type="checkbox" id="pk-no-market" /> 暫時禁止上架市集商品</label>
+      </div>
+      <div style="margin-bottom:14px;">
+        <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">限制期限（到期自動解封）</label>
+        <select id="pk-days">
+          <option value="1">1 天</option>
+          <option value="3" selected>3 天</option>
+          <option value="7">7 天</option>
+          <option value="30">30 天</option>
+        </select>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-primary" id="pk-save-btn" style="padding:13px;">套用功能限制</button>
+        <button class="btn btn-success hidden" id="pk-clear-btn" style="padding:12px;">✅ 全部解除功能限制</button>
+        <div style="border-top:1px solid var(--border);margin:6px 0;padding-top:10px;">
+          <button class="btn btn-danger" id="pk-ban-btn" style="width:100%;padding:12px;">🚫 永久停權此帳號</button>
+          <button class="btn btn-success hidden" id="pk-unban-btn" style="width:100%;padding:12px;">✅ 解除永久停權</button>
+        </div>
       </div>
     </div>
   </div>
@@ -289,7 +348,6 @@
   </div>
   <div id="pledge-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🤝 KINF 安心公約</h3><button class="btn btn-secondary btn-sm" id="close-pledge-btn">關閉</button></div><div style="font-size:14px;line-height:1.7;"><ul><li>互相尊重，不張貼攻擊或騷擾內容。</li><li>保護隱私，未經同意不外傳對話與照片。</li><li>遇到不當內容請按 <strong>🚩 檢舉</strong> 交由管理員審核。</li></ul></div></div></div>
   <div id="report-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🚩 檢舉不當內容</h3><button class="btn btn-secondary btn-sm" id="close-report-btn">取消</button></div><select id="report-reason" style="margin-bottom:10px;"><option value="騷擾或攻擊言論">騷擾或攻擊言論</option><option value="垃圾訊息或廣告">垃圾訊息或廣告</option><option value="洩漏個人隱私">洩漏個人隱私</option><option value="疑似詐騙或違禁品">疑似詐騙或違禁品</option><option value="其他不當內容">其他不當內容</option></select><textarea id="report-note" rows="3" placeholder="補充說明（選填）..."></textarea><button class="btn btn-danger" id="submit-report-btn" style="width:100%;margin-top:12px;">送出檢舉</button></div></div>
-  <div id="admin-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🛡️ 管理員審核後台</h3><button class="btn btn-secondary btn-sm" id="close-admin-btn">關閉</button></div><div id="admin-reports-list"></div></div></div>
   <div id="dm-modal" class="modal-backdrop hidden">
     <div class="modal-sheet" style="height:82vh;display:flex;flex-direction:column;">
       <div class="modal-header">
@@ -346,7 +404,7 @@
     <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import { getFirestore, collection, addDoc, setDoc, doc, deleteDoc, updateDoc, onSnapshot, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import { getFirestore, collection, addDoc, setDoc, doc, deleteDoc, updateDoc, onSnapshot, serverTimestamp, Timestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAdlHOuENjJJP83i5kPyy8Fv4at88dfoc8",
@@ -375,12 +433,37 @@
     let selectedActionMember = null, viewingProfileMember = null, myFriends = [], allFriendReqs = [];
     let allGroups = [], activeGroupId = "", selectedGroupImg = "";
     let allMarketItems = [], activeMarketCat = "all", selectedMkImg = "";
+    let bannedUids = new Set(), allRestrictions = {}, myRestriction = null, punishingUser = null;
 
     const $ = id => document.getElementById(id);
-    const showToast = msg => { const el = $("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add("hidden"), 2500); };
+    const showToast = msg => { const el = $("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add("hidden"), 2800); };
     const getMs = ts => ts?.toMillis ? ts.toMillis() : (ts?.seconds ? ts.seconds * 1000 : 0);
     const fmtTime = ts => { const ms = getMs(ts); if (!ms) return "剛剛"; const d = new Date(ms); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
     const esc = (s="") => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+
+    // 檢查目前登入者是否被限制某項功能
+    function checkMyRestriction(field, label) {
+      if (!myRestriction) return false;
+      const ms = getMs(myRestriction[field]);
+      if (ms > Date.now()) {
+        showToast(`你目前被限制${label}，預計 ${fmtTime(myRestriction[field])} 自動解除`);
+        return true;
+      }
+      return false;
+    }
+
+    function renderMyRestrictionBanner() {
+      const el = $("my-restriction-banner");
+      if (!el || !myRestriction) { if (el) el.classList.add("hidden"); return; }
+      const now = Date.now();
+      const items = [];
+      if (getMs(myRestriction.noPostUntil) > now) items.push(`禁發文（至 ${fmtTime(myRestriction.noPostUntil)}）`);
+      if (getMs(myRestriction.noChatUntil) > now) items.push(`禁發言（至 ${fmtTime(myRestriction.noChatUntil)}）`);
+      if (getMs(myRestriction.noMarketUntil) > now) items.push(`禁上架市集（至 ${fmtTime(myRestriction.noMarketUntil)}）`);
+      if (!items.length) { el.classList.add("hidden"); return; }
+      el.innerHTML = `⏳ <strong>帳號部分功能限制中：</strong>${items.join("、")}。到期後將自動解除。`;
+      el.classList.remove("hidden");
+    }
 
     $("login-btn").onclick = async () => {
       try {
@@ -457,6 +540,7 @@
           targetId: pendingReportTarget.id,
           targetContent: pendingReportTarget.content || "",
           targetAuthor: pendingReportTarget.author || "成員",
+          targetAuthorUid: pendingReportTarget.authorUid || "",
           reporterUid: currentUser.uid,
           reporterName: currentUser.displayName || "成員",
           reason: $("report-reason").value || "其他不當內容",
@@ -505,16 +589,22 @@
     $("clear-img-btn").onclick = () => { selectedPostImg = ""; $("post-img-input").value = ""; $("img-preview-wrap").classList.add("hidden"); };
 
     $("post-btn").onclick = async () => {
+      if (checkMyRestriction("noPostUntil", "發布動態")) return;
       const text = $("post-input").value.trim();
       const visibility = $("post-visibility").value || "public";
       if ((!text && !selectedPostImg) || !currentUser) return;
-      await addDoc(collection(db, "posts"), { text, imageUrl: selectedPostImg || "", visibility, authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", authorPhoto: currentUser.photoURL || "", createdAt: serverTimestamp() });
-      $("post-input").value = ""; selectedPostImg = ""; $("post-img-input").value = ""; $("img-preview-wrap").classList.add("hidden");
-      showToast(visibility === "friends" ? "已發布僅限好友動態" : "已發布公開動態");
+      try {
+        await addDoc(collection(db, "posts"), { text, imageUrl: selectedPostImg || "", visibility, authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", authorPhoto: currentUser.photoURL || "", createdAt: serverTimestamp() });
+        $("post-input").value = ""; selectedPostImg = ""; $("post-img-input").value = ""; $("img-preview-wrap").classList.add("hidden");
+        showToast(visibility === "friends" ? "已發布僅限好友動態" : "已發布公開動態");
+      } catch (e) {
+        showToast("發布失敗：可能處於功能限制或權限不足");
+      }
     };
 
     // 市集功能
     $("open-new-market-btn").onclick = () => {
+      if (checkMyRestriction("noMarketUntil", "上架市集商品")) return;
       $("mk-title").value = "";
       $("mk-price").value = "";
       $("mk-category").value = "二手";
@@ -535,6 +625,7 @@
 
     $("submit-market-btn").onclick = async () => {
       if (!currentUser) return;
+      if (checkMyRestriction("noMarketUntil", "上架市集商品")) return;
       const title = $("mk-title").value.trim();
       if (!title) { showToast("請輸入商品標題"); return; }
       const rawPrice = $("mk-price").value.trim();
@@ -558,7 +649,7 @@
         $("new-market-modal").classList.add("hidden");
         showToast("已發布商品到市集！");
       } catch (e) {
-        showToast("發布失敗：" + (e.message || e.code));
+        showToast("發布失敗：可能處於功能限制或權限不足");
       } finally {
         btn.disabled = false;
         btn.textContent = "發布到市集";
@@ -658,7 +749,7 @@
       el.querySelectorAll("[data-mk-rp]").forEach(btn => {
         btn.onclick = () => {
           const item = allMarketItems.find(x => x.id === btn.dataset.mkRp);
-          if (item) openReport({ type: "market", id: item.id, content: `[${item.category}] ${item.title} (${item.price > 0 ? "NT$"+item.price : "免費/面議"})`, author: item.sellerName });
+          if (item) openReport({ type: "market", id: item.id, content: `[${item.category}] ${item.title} (${item.price > 0 ? "NT$"+item.price : "免費/面議"})`, author: item.sellerName, authorUid: item.sellerUid });
         };
       });
       el.querySelectorAll("[data-mk-avatar-uid]").forEach(r => r.onclick = () => {
@@ -677,10 +768,15 @@
     $("clear-chat-img-btn").onclick = () => { selectedChatImg = ""; $("chat-img-input").value = ""; $("chat-img-preview-wrap").classList.add("hidden"); };
 
     const sendChat = async () => {
+      if (checkMyRestriction("noChatUntil", "發言")) return;
       const text = $("chat-input").value.trim();
       if ((!text && !selectedChatImg) || !currentUser) return;
-      await addDoc(collection(db, "messages"), { roomId: activeRoomId, text, imageUrl: selectedChatImg || "", authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", createdAt: serverTimestamp() });
-      $("chat-input").value = ""; selectedChatImg = ""; $("chat-img-input").value = ""; $("chat-img-preview-wrap").classList.add("hidden");
+      try {
+        await addDoc(collection(db, "messages"), { roomId: activeRoomId, text, imageUrl: selectedChatImg || "", authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", createdAt: serverTimestamp() });
+        $("chat-input").value = ""; selectedChatImg = ""; $("chat-img-input").value = ""; $("chat-img-preview-wrap").classList.add("hidden");
+      } catch (e) {
+        showToast("送出失敗：可能處於禁言限制中");
+      }
     };
     $("send-chat-btn").onclick = sendChat;
     $("chat-input").onkeydown = e => { if (e.key === "Enter") sendChat(); };
@@ -712,7 +808,7 @@
         return `<div class="card"><div class="post-header"><div class="user-row" data-avatar-uid="${esc(p.authorUid)}" style="cursor:pointer;">${p.authorPhoto?`<img src="${esc(p.authorPhoto)}" class="avatar"/>`:`<div class="avatar">${esc((p.authorName||"K")[0])}</div>`}<div><div class="user-name">${esc(p.authorName||"KINF 成員")}${badge}</div><div class="timestamp">${fmtTime(p.createdAt)}</div></div></div><div style="display:flex;gap:6px;">${mine?`<button class="btn btn-secondary btn-sm" data-dp="${p.id}">刪除</button>`:`<button class="btn btn-danger btn-sm" data-rp="${p.id}">🚩 檢舉</button>`}</div></div>${p.text ? `<div class="post-content">${esc(p.text)}</div>` : ""}${p.imageUrl ? `<img src="${esc(p.imageUrl)}" style="width:100%;max-height:360px;object-fit:cover;border-radius:14px;margin-top:6px;border:1px solid var(--border);" />` : ""}${getVideoEmbed(p.text)}</div>`;
       }).join("");
       el.querySelectorAll("[data-dp]").forEach(b => b.onclick = async () => { if (!confirm("確定刪除這則動態嗎？")) return; await deleteDoc(doc(db, "posts", b.dataset.dp)); showToast("已刪除貼文"); });
-      el.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { const p = allPosts.find(x => x.id === b.dataset.rp); if (p) openReport({ type: "post", id: p.id, content: p.text || "[圖片動態]", author: p.authorName }); });
+      el.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { const p = allPosts.find(x => x.id === b.dataset.rp); if (p) openReport({ type: "post", id: p.id, content: p.text || "[圖片動態]", author: p.authorName, authorUid: p.authorUid }); });
       el.querySelectorAll("[data-avatar-uid]").forEach(r => r.onclick = () => {
         const uid = r.dataset.avatarUid;
         if (!uid || uid === currentUser?.uid) return;
@@ -748,7 +844,7 @@
       }).join("");
       box.scrollTop = box.scrollHeight;
       box.querySelectorAll("[data-dm]").forEach(b => b.onclick = async () => { if (!confirm("確定刪除這則訊息嗎？")) return; await deleteDoc(doc(db, "messages", b.dataset.dm)); showToast("已刪除訊息"); });
-      box.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const m = msgs.find(x => x.id === b.dataset.rm); if (m) openReport({ type: "message", id: m.id, content: m.text || "[圖片訊息]", author: m.authorName }); });
+      box.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const m = msgs.find(x => x.id === b.dataset.rm); if (m) openReport({ type: "message", id: m.id, content: m.text || "[圖片訊息]", author: m.authorName, authorUid: m.authorUid }); });
     }
 
     function getDmRoomId(uid1, uid2) { return "dm_" + [uid1, uid2].sort().join("_"); }
@@ -771,10 +867,15 @@
     $("clear-dm-img-btn").onclick = () => { selectedDmImg = ""; $("dm-img-input").value = ""; $("dm-img-preview-wrap").classList.add("hidden"); };
 
     const sendDm = async () => {
+      if (checkMyRestriction("noChatUntil", "發言")) return;
       const text = $("dm-input").value.trim();
       if ((!text && !selectedDmImg) || !currentUser || !activeDmRoomId) return;
-      await addDoc(collection(db, "messages"), { roomId: activeDmRoomId, text, imageUrl: selectedDmImg || "", authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", createdAt: serverTimestamp() });
-      $("dm-input").value = ""; selectedDmImg = ""; $("dm-img-input").value = ""; $("dm-img-preview-wrap").classList.add("hidden");
+      try {
+        await addDoc(collection(db, "messages"), { roomId: activeDmRoomId, text, imageUrl: selectedDmImg || "", authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", createdAt: serverTimestamp() });
+        $("dm-input").value = ""; selectedDmImg = ""; $("dm-img-input").value = ""; $("dm-img-preview-wrap").classList.add("hidden");
+      } catch (e) {
+        showToast("送出失敗：可能處於禁言限制中");
+      }
     };
     $("send-dm-btn").onclick = sendDm;
     $("dm-input").onkeydown = e => { if (e.key === "Enter") sendDm(); };
@@ -790,7 +891,7 @@
       }).join("");
       box.scrollTop = box.scrollHeight;
       box.querySelectorAll("[data-ddm]").forEach(b => b.onclick = async () => { if (!confirm("確定刪除這則私訊嗎？")) return; await deleteDoc(doc(db, "messages", b.dataset.ddm)); showToast("已刪除私訊"); });
-      box.querySelectorAll("[data-rdm]").forEach(b => b.onclick = () => { const m = msgs.find(x => x.id === b.dataset.rdm); if (m) openReport({ type: "message", id: m.id, content: m.text || "[圖片私訊]", author: m.authorName }); });
+      box.querySelectorAll("[data-rdm]").forEach(b => b.onclick = () => { const m = msgs.find(x => x.id === b.dataset.rdm); if (m) openReport({ type: "message", id: m.id, content: m.text || "[圖片私訊]", author: m.authorName, authorUid: m.authorUid }); });
     }
 
     // 群組功能
@@ -862,10 +963,15 @@
     $("clear-group-img-btn").onclick = () => { selectedGroupImg = ""; $("group-img-input").value = ""; $("group-img-preview-wrap").classList.add("hidden"); };
 
     const sendGroupMsg = async () => {
+      if (checkMyRestriction("noChatUntil", "發言")) return;
       const text = $("group-input").value.trim();
       if ((!text && !selectedGroupImg) || !currentUser || !activeGroupId) return;
-      await addDoc(collection(db, "messages"), { roomId: "group_" + activeGroupId, text, imageUrl: selectedGroupImg || "", authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", createdAt: serverTimestamp() });
-      $("group-input").value = ""; selectedGroupImg = ""; $("group-img-input").value = ""; $("group-img-preview-wrap").classList.add("hidden");
+      try {
+        await addDoc(collection(db, "messages"), { roomId: "group_" + activeGroupId, text, imageUrl: selectedGroupImg || "", authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", createdAt: serverTimestamp() });
+        $("group-input").value = ""; selectedGroupImg = ""; $("group-img-input").value = ""; $("group-img-preview-wrap").classList.add("hidden");
+      } catch (e) {
+        showToast("送出失敗：可能處於禁言限制中");
+      }
     };
     $("send-group-btn").onclick = sendGroupMsg;
     $("group-input").onkeydown = e => { if (e.key === "Enter") sendGroupMsg(); };
@@ -881,7 +987,7 @@
       }).join("");
       box.scrollTop = box.scrollHeight;
       box.querySelectorAll("[data-dg]").forEach(b => b.onclick = async () => { if (!confirm("確定刪除這則訊息嗎？")) return; await deleteDoc(doc(db, "messages", b.dataset.dg)); showToast("已刪除訊息"); });
-      box.querySelectorAll("[data-rg]").forEach(b => b.onclick = () => { const m = msgs.find(x => x.id === b.dataset.rg); if (m) openReport({ type: "message", id: m.id, content: m.text || "[圖片訊息]", author: m.authorName }); });
+      box.querySelectorAll("[data-rg]").forEach(b => b.onclick = () => { const m = msgs.find(x => x.id === b.dataset.rg); if (m) openReport({ type: "message", id: m.id, content: m.text || "[圖片訊息]", author: m.authorName, authorUid: m.authorUid }); });
     }
 
     $("open-group-manage-btn").onclick = () => { if (activeGroupId) { renderGroupManage(); $("group-manage-modal").classList.remove("hidden"); } };
@@ -1132,13 +1238,162 @@
       });
     }
 
+    // 管理員分頁與分級處罰功能
+    $("admin-tab-reports-btn").onclick = () => {
+      $("admin-tab-reports-btn").classList.add("active");
+      $("admin-tab-members-btn").classList.remove("active");
+      $("admin-reports-view").classList.remove("hidden");
+      $("admin-members-view").classList.add("hidden");
+      renderAdmin();
+    };
+    $("admin-tab-members-btn").onclick = () => {
+      $("admin-tab-members-btn").classList.add("active");
+      $("admin-tab-reports-btn").classList.remove("active");
+      $("admin-members-view").classList.remove("hidden");
+      $("admin-reports-view").classList.add("hidden");
+      renderAdminMembers();
+    };
+    $("admin-member-search").oninput = renderAdminMembers;
+
+    function getActiveRestrictionLabels(r) {
+      if (!r) return [];
+      const now = Date.now(), list = [];
+      if (getMs(r.noPostUntil) > now) list.push("禁發文");
+      if (getMs(r.noChatUntil) > now) list.push("禁發言");
+      if (getMs(r.noMarketUntil) > now) list.push("禁市集");
+      return list;
+    }
+
+    function openPunishModal(uid, name = "該成員") {
+      if (!isAdmin || !uid) return;
+      if (uid === currentUser?.uid) { showToast("不能處罰自己喔！"); return; }
+      punishingUser = { uid, name };
+      const r = allRestrictions[uid] || {};
+      const isBanned = bannedUids.has(uid);
+      const now = Date.now();
+      $("punish-title").textContent = `⚙️ 處罰：${name}`;
+      const active = getActiveRestrictionLabels(r);
+      $("punish-current-status").textContent = isBanned
+        ? "目前狀態：🚫 已永久停權"
+        : (active.length ? `目前限制中：${active.join("、")}` : "目前狀態：✅ 正常無限制");
+      $("pk-no-post").checked = getMs(r.noPostUntil) > now;
+      $("pk-no-chat").checked = getMs(r.noChatUntil) > now;
+      $("pk-no-market").checked = getMs(r.noMarketUntil) > now;
+      $("pk-clear-btn").classList.toggle("hidden", !active.length);
+      $("pk-ban-btn").classList.toggle("hidden", isBanned);
+      $("pk-unban-btn").classList.toggle("hidden", !isBanned);
+      $("punish-modal").classList.remove("hidden");
+    }
+    $("close-punish-btn").onclick = () => { $("punish-modal").classList.add("hidden"); punishingUser = null; };
+
+    $("pk-save-btn").onclick = async () => {
+      if (!isAdmin || !punishingUser) return;
+      const days = Number($("pk-days").value) || 3;
+      const until = Timestamp.fromMillis(Date.now() + days * 24 * 60 * 60 * 1000);
+      const expired = Timestamp.fromMillis(0);
+      const noPost = $("pk-no-post").checked;
+      const noChat = $("pk-no-chat").checked;
+      const noMarket = $("pk-no-market").checked;
+      if (!noPost && !noChat && !noMarket) {
+        await deleteDoc(doc(db, "restrictions", punishingUser.uid)).catch(() => {});
+        showToast(`已清除「${punishingUser.name}」的限制`);
+      } else {
+        await setDoc(doc(db, "restrictions", punishingUser.uid), {
+          noPostUntil: noPost ? until : expired,
+          noChatUntil: noChat ? until : expired,
+          noMarketUntil: noMarket ? until : expired,
+          updatedAt: serverTimestamp(),
+          updatedBy: currentUser.uid
+        }, { merge: true });
+        showToast(`已對「${punishingUser.name}」套用 ${days} 天限制`);
+      }
+      $("punish-modal").classList.add("hidden");
+      punishingUser = null;
+    };
+
+    $("pk-clear-btn").onclick = async () => {
+      if (!isAdmin || !punishingUser) return;
+      await deleteDoc(doc(db, "restrictions", punishingUser.uid)).catch(() => {});
+      showToast(`已解除「${punishingUser.name}」的所有限制`);
+      $("punish-modal").classList.add("hidden");
+      punishingUser = null;
+    };
+
+    $("pk-ban-btn").onclick = async () => {
+      if (!isAdmin || !punishingUser) return;
+      await banUser(punishingUser.uid, punishingUser.name, "管理員後台停權");
+      $("punish-modal").classList.add("hidden");
+      punishingUser = null;
+    };
+
+    $("pk-unban-btn").onclick = async () => {
+      if (!isAdmin || !punishingUser) return;
+      await unbanUser(punishingUser.uid, punishingUser.name);
+      $("punish-modal").classList.add("hidden");
+      punishingUser = null;
+    };
+
+    async function banUser(uid, name = "該成員", reason = "管理員後台停權") {
+      if (!isAdmin || !uid) return;
+      if (uid === currentUser?.uid) { showToast("不能停權自己喔！"); return; }
+      if (!confirm(`確定要永久停權「${name}」嗎？\n停權後對方將無法發文、傳訊、上架市集或讀取資料。`)) return;
+      await setDoc(doc(db, "banned", uid), {
+        uid, name, reason,
+        bannedAt: serverTimestamp(),
+        bannedBy: currentUser.uid
+      });
+      showToast(`已停權「${name}」`);
+    }
+
+    async function unbanUser(uid, name = "該成員") {
+      if (!isAdmin || !uid) return;
+      if (!confirm(`確定要解除「${name}」的停權嗎？`)) return;
+      await deleteDoc(doc(db, "banned", uid));
+      showToast(`已解除「${name}」的停權`);
+    }
+
+    function renderAdminMembers() {
+      const el = $("admin-members-list");
+      const q = ($("admin-member-search").value || "").trim().toLowerCase();
+      const filtered = allMembers.filter(m => {
+        if (!q) return true;
+        return (m.displayName || "").toLowerCase().includes(q) || (m.uid || "").toLowerCase().includes(q);
+      });
+      if (!filtered.length) {
+        el.innerHTML = `<div class="empty-state">找不到符合的成員</div>`;
+        return;
+      }
+      el.innerHTML = filtered.map(m => {
+        const isMe = m.uid === currentUser?.uid;
+        const isBanned = bannedUids.has(m.uid);
+        const activeRes = getActiveRestrictionLabels(allRestrictions[m.uid]);
+        let badge = `<span class="vis-badge friends">正常</span>`;
+        if (isBanned) badge = `<span class="report-badge" style="margin-left:6px;">已停權</span>`;
+        else if (activeRes.length) badge = `<span class="report-badge warn" style="margin-left:6px;">${activeRes.join("·")}</span>`;
+        return `<div class="user-row" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);gap:8px;">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            ${m.photoURL ? `<img src="${esc(m.photoURL)}" class="avatar"/>` : `<div class="avatar">${esc((m.displayName||"K")[0])}</div>`}
+            <div style="min-width:0;">
+              <div class="user-name">${esc(m.displayName||"KINF 成員")}${badge}</div>
+              <div class="timestamp" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;">UID: ${esc(m.uid)}</div>
+            </div>
+          </div>
+          ${isMe ? `<span class="timestamp">管理員</span>` : `<button class="btn btn-warn btn-sm" data-punish-uid="${esc(m.uid)}" data-punish-name="${esc(m.displayName||"成員")}">⚙️ 處罰</button>`}
+        </div>`;
+      }).join("");
+
+      el.querySelectorAll("[data-punish-uid]").forEach(b => b.onclick = () => openPunishModal(b.dataset.punishUid, b.dataset.punishName));
+    }
+
     function renderAdmin() {
       const pending = allReports.filter(r => r.status === "pending").length;
       $("admin-pending-count").textContent = pending > 0 ? `${pending} 件待審 ›` : "›";
       const el = $("admin-reports-list");
       if (!allReports.length) { el.innerHTML = `<div class="empty-state">目前沒有檢舉案件 🎉</div>`; return; }
       const typeLabel = t => t === "post" ? "動態" : (t === "market" ? "市集" : "訊息");
-      el.innerHTML = allReports.map(r => `<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span class="report-badge ${r.status==="resolved"?"resolved":""}">${r.status==="resolved"?"已處理":"待審核"}</span><span class="timestamp">${fmtTime(r.createdAt)}</span></div><div style="font-size:13px;"><strong>類型：</strong>${typeLabel(r.targetType)} ｜ <strong>原因：</strong>${esc(r.reason)}</div>${r.note?`<div style="font-size:13px;"><strong>說明：</strong>${esc(r.note)}</div>`:""}<div style="background:#fff5f5;padding:8px;border-radius:8px;font-size:13px;margin:8px 0;"><strong>${esc(r.targetAuthor)}：</strong>${esc(r.targetContent)}</div><div style="display:flex;gap:8px;">${r.status!=="resolved"?`<button class="btn btn-danger btn-sm" data-act="del" data-id="${r.id}" data-t="${r.targetType}" data-tid="${r.targetId}">刪除內容</button><button class="btn btn-secondary btn-sm" data-act="ok" data-id="${r.id}">保留結案</button>`:`<button class="btn btn-secondary btn-sm" data-act="rm" data-id="${r.id}">移除紀錄</button>`}</div></div>`).join("");
+      el.innerHTML = allReports.map(r => {
+        return `<div class="card"><div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span class="report-badge ${r.status==="resolved"?"resolved":""}">${r.status==="resolved"?"已處理":"待審核"}</span><span class="timestamp">${fmtTime(r.createdAt)}</span></div><div style="font-size:13px;"><strong>類型：</strong>${typeLabel(r.targetType)} ｜ <strong>原因：</strong>${esc(r.reason)}</div>${r.note?`<div style="font-size:13px;"><strong>說明：</strong>${esc(r.note)}</div>`:""}<div style="background:#fff5f5;padding:8px;border-radius:8px;font-size:13px;margin:8px 0;"><strong>${esc(r.targetAuthor)}：</strong>${esc(r.targetContent)}</div><div style="display:flex;gap:6px;flex-wrap:wrap;">${r.status!=="resolved"?`<button class="btn btn-danger btn-sm" data-act="del" data-id="${r.id}" data-t="${r.targetType}" data-tid="${r.targetId}">刪除內容</button><button class="btn btn-secondary btn-sm" data-act="ok" data-id="${r.id}">保留結案</button>`:`<button class="btn btn-secondary btn-sm" data-act="rm" data-id="${r.id}">移除紀錄</button>`}${r.targetAuthorUid ? `<button class="btn btn-warn btn-sm" data-rp-punish="${esc(r.targetAuthorUid)}" data-rp-name="${esc(r.targetAuthor||"成員")}">⚙️ 處罰此帳號</button>` : ""}</div></div>`;
+      }).join("");
       el.querySelectorAll("button[data-act]").forEach(b => b.onclick = async () => {
         if (b.dataset.act === "del") {
           const col = b.dataset.t === "post" ? "posts" : (b.dataset.t === "market" ? "market" : "messages");
@@ -1149,9 +1404,14 @@
         else if (b.dataset.act === "ok") { await updateDoc(doc(db, "reports", b.dataset.id), { status: "resolved" }); showToast("已保留並結案"); }
         else { await deleteDoc(doc(db, "reports", b.dataset.id)); showToast("已移除紀錄"); }
       });
+      el.querySelectorAll("[data-rp-punish]").forEach(b => b.onclick = () => openPunishModal(b.dataset.rpPunish, b.dataset.rpName));
     }
 
     function initListeners() {
+      onSnapshot(doc(db, "restrictions", currentUser.uid), snap => {
+        myRestriction = snap.exists() ? snap.data() : null;
+        renderMyRestrictionBanner();
+      }, () => {});
       onSnapshot(collection(db, "posts"), snap => { allPosts = []; snap.forEach(d => allPosts.push({ id: d.id, ...d.data() })); allPosts.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt)); renderPosts(); if (viewingProfileMember) renderUserProfileContent(); });
       onSnapshot(collection(db, "market"), snap => { allMarketItems = []; snap.forEach(d => allMarketItems.push({ id: d.id, ...d.data() })); allMarketItems.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt)); renderMarket(); });
       onSnapshot(collection(db, "rooms"), snap => { allRooms = []; snap.forEach(d => allRooms.push({ id: d.id, ...d.data() })); allRooms.sort((a, b) => getMs(a.createdAt) - getMs(b.createdAt)); renderRooms(); });
@@ -1181,6 +1441,7 @@
         renderMembers();
         renderPosts();
         if (activeGroupId && !$("group-manage-modal").classList.contains("hidden")) renderGroupManage();
+        if (!$("admin-members-view").classList.contains("hidden")) renderAdminMembers();
       });
       onSnapshot(collection(db, "friendRequests"), snap => {
         allFriendReqs = [];
@@ -1195,6 +1456,17 @@
         $("open-new-room-btn").classList.remove("hidden");
         renderRooms();
         onSnapshot(collection(db, "reports"), snap => { allReports = []; snap.forEach(d => allReports.push({ id: d.id, ...d.data() })); allReports.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt)); renderAdmin(); });
+        onSnapshot(collection(db, "banned"), snap => {
+          bannedUids = new Set();
+          snap.forEach(d => bannedUids.add(d.id));
+          renderAdmin();
+          if (!$("admin-members-view").classList.contains("hidden")) renderAdminMembers();
+        });
+        onSnapshot(collection(db, "restrictions"), snap => {
+          allRestrictions = {};
+          snap.forEach(d => { allRestrictions[d.id] = d.data(); });
+          if (!$("admin-members-view").classList.contains("hidden")) renderAdminMembers();
+        });
       });
     }
   </script>
