@@ -270,227 +270,8 @@
       </div>
     </div>
   </div>
-
-  <!-- 刊登市集商品彈窗 -->
-  <div id="new-market-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:88vh;">
-      <div class="modal-header">
-        <h3>🛒 刊登市集商品</h3>
-        <button class="btn btn-secondary btn-sm" id="close-new-market-btn">取消</button>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <input type="text" id="mk-title" placeholder="商品標題（必填，例如：九成新Switch）" />
-        <div style="display:flex;gap:8px;">
-          <input type="number" id="mk-price" placeholder="價格（0為免費/面議）" min="0" style="flex:1;" />
-          <select id="mk-category" style="flex:1;">
-            <option value="二手">二手</option>
-            <option value="全新">全新</option>
-            <option value="贈送">免費贈送</option>
-            <option value="徵求">徵求</option>
-          </select>
-        </div>
-        <input type="text" id="mk-location" placeholder="交易地區（選填，例如：台北市/捷運面交）" />
-        <textarea id="mk-desc" rows="3" placeholder="商品狀況、備註、期望交易方式..."></textarea>
-        <div id="mk-img-preview-wrap" class="hidden" style="position:relative;">
-          <img id="mk-img-preview" style="width:100%;max-height:200px;object-fit:cover;border-radius:14px;border:1px solid var(--border);" />
-          <button id="clear-mk-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:8px;right:8px;">✕</button>
-        </div>
-        <label class="btn btn-secondary" style="cursor:pointer;">
-          📷 上傳商品照片（選填）
-          <input type="file" id="mk-img-input" accept="image/*" class="hidden" />
-        </label>
-        <button class="btn btn-primary" id="submit-market-btn" style="padding:14px;margin-top:4px;">發布到市集</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 管理員審核後台 -->
-  <div id="admin-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:88vh;">
-      <div class="modal-header">
-        <h3>🛡️ 管理員審核後台</h3>
-        <button class="btn btn-secondary btn-sm" id="close-admin-btn">關閉</button>
-      </div>
-      <div class="sub-tabs" style="margin-bottom:12px;">
-        <button class="sub-tab-btn active" id="admin-tab-reports-btn">📋 檢舉</button>
-        <button class="sub-tab-btn" id="admin-tab-feedbacks-btn">💡 建議箱</button>
-        <button class="sub-tab-btn" id="admin-tab-members-btn">👥 成員與停權</button>
-      </div>
-      <div id="admin-reports-view">
-        <div id="admin-reports-list"></div>
-      </div>
-      <div id="admin-feedbacks-view" class="hidden">
-        <div id="admin-feedbacks-list"></div>
-      </div>
-      <div id="admin-members-view" class="hidden">
-        <input type="search" id="admin-member-search" placeholder="輸入成員名稱或 UID 搜尋..." style="margin-bottom:12px;" />
-        <div id="admin-members-list"></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 分級處罰彈窗 -->
-  <div id="punish-modal" class="modal-backdrop hidden" style="z-index:120;">
-    <div class="modal-sheet" style="max-height:88vh;">
-      <div class="modal-header">
-        <h3 id="punish-title">⚙️ 分級處罰設定</h3>
-        <button class="btn btn-secondary btn-sm" id="close-punish-btn">取消</button>
-      </div>
-      <div id="punish-current-status" class="timestamp" style="margin-bottom:12px;"></div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
-        <label class="check-row"><input type="checkbox" id="pk-no-post" /> 暫時禁止發布動態（含公開與好友貼文）</label>
-        <label class="check-row"><input type="checkbox" id="pk-no-chat" /> 暫時禁止發言（大廳、私訊、群組）</label>
-        <label class="check-row"><input type="checkbox" id="pk-no-market" /> 暫時禁止上架市集商品</label>
-      </div>
-      <div style="margin-bottom:14px;">
-        <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">限制期限（到期自動解封）</label>
-        <select id="pk-days">
-          <option value="1">1 天</option>
-          <option value="3" selected>3 天</option>
-          <option value="7">7 天</option>
-          <option value="30">30 天</option>
-        </select>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:8px;">
-        <button class="btn btn-primary" id="pk-save-btn" style="padding:13px;">套用功能限制</button>
-        <button class="btn btn-success hidden" id="pk-clear-btn" style="padding:12px;">✅ 全部解除功能限制</button>
-        <div style="border-top:1px solid var(--border);margin:6px 0;padding-top:10px;">
-          <button class="btn btn-danger" id="pk-ban-btn" style="width:100%;padding:12px;">🚫 永久停權此帳號</button>
-          <button class="btn btn-success hidden" id="pk-unban-btn" style="width:100%;padding:12px;">✅ 解除永久停權</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <div id="new-room-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>＋ 新增聊天室</h3><button class="btn btn-secondary btn-sm" id="close-new-room-btn">取消</button></div><input type="text" id="new-room-name" placeholder="例如：週末出遊、美食交流..." /><button class="btn btn-primary" id="create-room-btn" style="width:100%;margin-top:12px;">建立聊天室</button></div></div>
-  <div id="new-group-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>＋ 建立新群組</h3><button class="btn btn-secondary btn-sm" id="close-new-group-btn">取消</button></div><input type="text" id="new-group-name" placeholder="例如：週末出遊團、電影討論..." /><button class="btn btn-primary" id="create-group-btn" style="width:100%;margin-top:12px;">建立群組（我當組長）</button></div></div>
-  <div id="group-chat-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="height:86vh;display:flex;flex-direction:column;">
-      <div class="modal-header">
-        <div style="min-width:0;">
-          <h3 id="group-chat-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">🗂️ 群組</h3>
-          <div id="group-chat-subtitle" class="timestamp"></div>
-        </div>
-        <div style="display:flex;gap:6px;flex-shrink:0;">
-          <button class="btn btn-secondary btn-sm" id="open-group-manage-btn">⚙️ 成員</button>
-          <button class="btn btn-secondary btn-sm" id="close-group-chat-btn">關閉</button>
-        </div>
-      </div>
-      <div id="group-messages" class="chat-box" style="flex:1;max-height:none;"></div>
-      <div id="group-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
-        <img id="group-img-preview" style="max-height:120px;border-radius:12px;border:1px solid var(--border);" />
-        <button id="clear-group-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;left:6px;padding:2px 8px;">✕</button>
-      </div>
-      <div class="chat-input-row" style="align-items:center;">
-        <label class="btn btn-secondary btn-sm" style="cursor:pointer;padding:10px 12px;">
-          📷
-          <input type="file" id="group-img-input" accept="image/*" class="hidden" />
-        </label>
-        <button type="button" class="btn btn-secondary btn-sm mention-btn" data-mention-target="group-input">@</button>
-        <input type="text" id="group-input" placeholder="在群組發言或貼上影片連結..." />
-        <button class="btn btn-primary" id="send-group-btn">送出</button>
-      </div>
-    </div>
-  </div>
-  <div id="group-manage-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:86vh;">
-      <div class="modal-header">
-        <h3 id="gm-title">⚙️ 群組成員管理</h3>
-        <button class="btn btn-secondary btn-sm" id="close-gm-btn">關閉</button>
-      </div>
-      <div id="gm-current-members" style="margin-bottom:16px;"></div>
-      <div id="gm-add-section" class="hidden" style="border-top:1px solid var(--border);padding-top:14px;margin-bottom:16px;">
-        <h4 style="margin:0 0 8px;font-size:14px;">＋ 新增成員到群組</h4>
-        <div id="gm-add-list"></div>
-      </div>
-      <div style="border-top:1px solid var(--border);padding-top:14px;">
-        <button class="btn btn-danger hidden" id="gm-delete-group-btn" style="width:100%;">🗑️ 刪除整個群組（組長專用）</button>
-        <button class="btn btn-secondary hidden" id="gm-leave-group-btn" style="width:100%;">🚪 退出此群組</button>
-      </div>
-    </div>
-  </div>
-  <div id="pledge-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🤝 KINF 安心公約</h3><button class="btn btn-secondary btn-sm" id="close-pledge-btn">關閉</button></div><div style="font-size:14px;line-height:1.7;"><ul><li>互相尊重，不張貼攻擊或騷擾內容。</li><li>保護隱私，未經同意不外傳對話與照片。</li><li>遇到不當內容請按 <strong>🚩 檢舉</strong> 交由管理員審核。</li></ul></div></div></div>
-  <div id="report-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🚩 檢舉不當內容</h3><button class="btn btn-secondary btn-sm" id="close-report-btn">取消</button></div><select id="report-reason" style="margin-bottom:10px;"><option value="騷擾或攻擊言論">騷擾或攻擊言論</option><option value="垃圾訊息或廣告">垃圾訊息或廣告</option><option value="洩漏個人隱私">洩漏個人隱私</option><option value="疑似詐騙或違禁品">疑似詐騙或違禁品</option><option value="其他不當內容">其他不當內容</option></select><textarea id="report-note" rows="3" placeholder="補充說明（選填）..."></textarea><button class="btn btn-danger" id="submit-report-btn" style="width:100%;margin-top:12px;">送出檢舉</button></div></div>
-  <div id="dm-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="height:82vh;display:flex;flex-direction:column;">
-      <div class="modal-header">
-        <h3 id="dm-modal-title">🔒 私訊</h3>
-        <button class="btn btn-secondary btn-sm" id="close-dm-btn">關閉</button>
-      </div>
-      <div id="dm-messages" class="chat-box" style="flex:1;max-height:none;"></div>
-      <div id="dm-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
-        <img id="dm-img-preview" style="max-height:120px;border-radius:12px;border:1px solid var(--border);" />
-        <button id="clear-dm-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;left:6px;padding:2px 8px;">✕</button>
-      </div>
-      <div class="chat-input-row" style="align-items:center;">
-        <label class="btn btn-secondary btn-sm" style="cursor:pointer;padding:10px 12px;">
-          📷
-          <input type="file" id="dm-img-input" accept="image/*" class="hidden" />
-        </label>
-        <button type="button" class="btn btn-secondary btn-sm mention-btn" data-mention-target="dm-input">@</button>
-        <input type="text" id="dm-input" placeholder="私訊對方（不會傳到大廳）..." />
-        <button class="btn btn-primary" id="send-dm-btn">送出</button>
-      </div>
-    </div>
-  </div>
-  <div id="member-action-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet">
-      <div class="modal-header">
-        <h3 id="member-action-name">成員</h3>
-        <button class="btn btn-secondary btn-sm" id="close-member-action-btn">關閉</button>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <button class="btn btn-primary" id="action-dm-btn" style="width:100%;padding:14px;">💬 傳送私訊</button>
-        <button class="btn btn-secondary" id="action-profile-btn" style="width:100%;padding:14px;">👤 查看個人資料</button>
-      </div>
-    </div>
-  </div>
-  <div id="user-profile-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:86vh;">
-      <div class="modal-header">
-        <h3>👤 個人資料</h3>
-        <button class="btn btn-secondary btn-sm" id="close-user-profile-btn">關閉</button>
-      </div>
-      <div style="text-align:center;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:14px;">
-        <div id="up-avatar" class="avatar" style="width:72px;height:72px;font-size:28px;margin:0 auto 10px;"></div>
-        <h3 id="up-name" style="margin:0 0 6px;"></h3>
-        <div id="up-friend-badge" class="timestamp" style="margin-bottom:12px;"></div>
-        <div style="display:flex;gap:8px;justify-content:center;">
-          <button class="btn btn-secondary btn-sm" id="up-toggle-friend-btn">➕ 加為好友</button>
-          <button class="btn btn-primary btn-sm" id="up-dm-btn">💬 傳送私訊</button>
-        </div>
-      </div>
-      <h4 style="margin:0 0 10px;font-size:14px;color:var(--muted);">他的貼文</h4>
-      <div id="up-posts-list"></div>
-    </div>
-  </div>
-  <div id="mention-modal" class="modal-backdrop hidden" style="z-index:130;">
-    <div class="modal-sheet" style="max-height:60vh;">
-      <div class="modal-header">
-        <h3>@ 標註成員</h3>
-        <button class="btn btn-secondary btn-sm" id="close-mention-btn">取消</button>
-      </div>
-      <div id="mention-members-list"></div>
-    </div>
-  </div>
-
-  <!-- 留言互動彈窗（動態牆與市集共用） -->
-  <div id="comments-modal" class="modal-backdrop hidden" style="z-index:110;">
-    <div class="modal-sheet" style="height:78vh;display:flex;flex-direction:column;">
-      <div class="modal-header">
-        <h3 id="comments-modal-title">💬 留言</h3>
-        <button class="btn btn-secondary btn-sm" id="close-comments-btn">關閉</button>
-      </div>
-      <div id="comments-list" style="flex:1;overflow-y:auto;padding-bottom:10px;"></div>
-      <div class="chat-input-row">
-        <input type="text" id="comment-input" placeholder="寫下留言或回覆..." />
-        <button class="btn btn-primary" id="send-comment-btn">送出</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 我的珍藏彈窗 -->
-  <div id="saved-modal" class="modal-backdrop hidden" style="z-index:110;">
+    <!-- 我的珍藏彈窗 -->
+  <div id="saved-modal" class="modal-backdrop hidden">
     <div class="modal-sheet" style="max-height:86vh;">
       <div class="modal-header">
         <h3>⭐ 我的珍藏</h3>
@@ -504,10 +285,281 @@
     </div>
   </div>
 
+  <!-- 留言互動彈窗 -->
+  <div id="comments-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="max-height:86vh;display:flex;flex-direction:column;">
+      <div class="modal-header">
+        <h3 id="comments-modal-title">💬 留言</h3>
+        <button class="btn btn-secondary btn-sm" id="close-comments-btn">關閉</button>
+      </div>
+      <div id="comments-list" style="flex:1;overflow-y:auto;max-height:52vh;padding-bottom:8px;"></div>
+      <div class="chat-input-row" style="align-items:center;border-top:1px solid var(--border);padding-top:10px;">
+        <input type="text" id="comment-input" placeholder="寫下你的留言或回覆..." />
+        <button class="btn btn-primary" id="send-comment-btn">送出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 市集刊登商品彈窗 -->
+  <div id="new-market-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>🛒 刊登市集商品</h3>
+        <button class="btn btn-secondary btn-sm" id="close-new-market-btn">關閉</button>
+      </div>
+      <input type="text" id="mk-title" placeholder="商品標題（必填，例如：九成新鍵盤）" style="margin-bottom:10px;" />
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <input type="number" id="mk-price" placeholder="價格（留空為免費/面議）" min="0" style="flex:1;" />
+        <select id="mk-category" style="width:120px;">
+          <option value="二手">二手</option>
+          <option value="全新">全新</option>
+          <option value="贈送">免費贈送</option>
+          <option value="徵求">徵求</option>
+        </select>
+      </div>
+      <input type="text" id="mk-location" placeholder="面交地區 / 交易方式（選填，例如：台北捷運站）" style="margin-bottom:10px;" />
+      <textarea id="mk-desc" rows="3" placeholder="補充說明商品狀況、使用多久等..."></textarea>
+      <div id="mk-img-preview-wrap" class="hidden" style="position:relative;margin-top:10px;">
+        <img id="mk-img-preview" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;border:1px solid var(--border);" />
+        <button id="clear-mk-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:8px;right:8px;">✕</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+          📷 上傳商品照
+          <input type="file" id="mk-img-input" accept="image/*" class="hidden" />
+        </label>
+        <button class="btn btn-primary" id="submit-market-btn">發布到市集</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- @ 標註選擇彈窗 -->
+  <div id="mention-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="max-height:60vh;">
+      <div class="modal-header">
+        <h3>@ 選擇要標註的成員</h3>
+        <button class="btn btn-secondary btn-sm" id="close-mention-btn">關閉</button>
+      </div>
+      <div id="mention-members-list"></div>
+    </div>
+  </div>
+
+  <!-- 建立群組彈窗 -->
+  <div id="new-group-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>建立新群組</h3>
+        <button class="btn btn-secondary btn-sm" id="close-new-group-btn">關閉</button>
+      </div>
+      <input type="text" id="new-group-name" placeholder="輸入群組名稱（例如：週末出遊團）" />
+      <button class="btn btn-primary" id="create-group-btn" style="width:100%;margin-top:12px;">確認建立</button>
+    </div>
+  </div>
+
+  <!-- 群組聊天室彈窗 -->
+  <div id="group-chat-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="max-height:88vh;">
+      <div class="modal-header">
+        <div style="min-width:0;">
+          <h3 id="group-chat-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">群組</h3>
+          <div id="group-chat-subtitle" class="timestamp"></div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button class="btn btn-secondary btn-sm" id="open-group-manage-btn">⚙️ 成員</button>
+          <button class="btn btn-secondary btn-sm" id="close-group-chat-btn">關閉</button>
+        </div>
+      </div>
+      <div id="group-messages" class="chat-box" style="max-height:56vh;"></div>
+      <div id="group-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
+        <img id="group-img-preview" style="max-height:140px;border-radius:12px;border:1px solid var(--border);" />
+        <button id="clear-group-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;left:6px;padding:2px 8px;">✕</button>
+      </div>
+      <div class="chat-input-row" style="align-items:center;">
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer;padding:10px 12px;">
+          📷
+          <input type="file" id="group-img-input" accept="image/*" class="hidden" />
+        </label>
+        <button type="button" class="btn btn-secondary btn-sm mention-btn" data-mention-target="group-input">@</button>
+        <input type="text" id="group-input" placeholder="在群組裡說點什麼..." />
+        <button class="btn btn-primary" id="send-group-btn">送出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 群組成員管理彈窗 -->
+  <div id="group-manage-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="gm-title">⚙️ 群組成員</h3>
+        <button class="btn btn-secondary btn-sm" id="close-gm-btn">關閉</button>
+      </div>
+      <div style="font-size:13px;font-weight:700;margin-bottom:8px;">目前成員</div>
+      <div id="gm-current-members" style="margin-bottom:14px;"></div>
+      <div id="gm-add-section" class="hidden">
+        <div style="font-size:13px;font-weight:700;margin-bottom:8px;padding-top:10px;border-top:1px solid var(--border);">➕ 新增成員（限組長）</div>
+        <div id="gm-add-list" style="margin-bottom:14px;"></div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;">
+        <button class="btn btn-danger hidden" id="gm-delete-group-btn" style="width:100%;">🗑️ 刪除整個群組（限組長）</button>
+        <button class="btn btn-secondary hidden" id="gm-leave-group-btn" style="width:100%;">退出群組</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 點頭像選擇彈窗 -->
+  <div id="member-action-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="member-action-name">選擇操作</h3>
+        <button class="btn btn-secondary btn-sm" id="close-member-action-btn">關閉</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-primary" id="action-dm-btn" style="width:100%;padding:14px;">💬 開啟獨立私訊</button>
+        <button class="btn btn-secondary" id="action-profile-btn" style="width:100%;padding:14px;">👤 查看個人檔案</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 查看他人個人檔案彈窗 -->
+  <div id="user-profile-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="max-height:86vh;">
+      <div class="modal-header">
+        <h3>👤 個人檔案</h3>
+        <button class="btn btn-secondary btn-sm" id="close-user-profile-btn">關閉</button>
+      </div>
+      <div style="text-align:center;margin-bottom:14px;">
+        <div id="up-avatar" class="avatar" style="width:72px;height:72px;font-size:28px;margin:0 auto 10px;"></div>
+        <h3 id="up-name" style="margin:0 0 4px;"></h3>
+        <p id="up-friend-badge" class="timestamp" style="margin:0 0 12px;"></p>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button class="btn btn-primary btn-sm" id="up-dm-btn">💬 獨立私訊</button>
+          <button class="btn btn-secondary btn-sm" id="up-toggle-friend-btn">➕ 加為好友</button>
+        </div>
+      </div>
+      <div style="border-top:1px solid var(--border);padding-top:12px;">
+        <h4 style="margin:0 0 10px;font-size:14px;color:var(--muted);">TA 的動態</h4>
+        <div id="up-posts-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 獨立私訊彈窗 -->
+  <div id="dm-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="max-height:88vh;">
+      <div class="modal-header">
+        <h3 id="dm-modal-title">私訊</h3>
+        <button class="btn btn-secondary btn-sm" id="close-dm-btn">關閉</button>
+      </div>
+      <div id="dm-messages" class="chat-box" style="max-height:56vh;"></div>
+      <div id="dm-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
+        <img id="dm-img-preview" style="max-height:140px;border-radius:12px;border:1px solid var(--border);" />
+        <button id="clear-dm-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;left:6px;padding:2px 8px;">✕</button>
+      </div>
+      <div class="chat-input-row" style="align-items:center;">
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer;padding:10px 12px;">
+          📷
+          <input type="file" id="dm-img-input" accept="image/*" class="hidden" />
+        </label>
+        <button type="button" class="btn btn-secondary btn-sm mention-btn" data-mention-target="dm-input">@</button>
+        <input type="text" id="dm-input" placeholder="傳送私訊或貼上影片連結..." />
+        <button class="btn btn-primary" id="send-dm-btn">送出</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="new-room-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header"><h3>新增大廳聊天室</h3><button class="btn btn-secondary btn-sm" id="close-new-room-btn">關閉</button></div>
+      <input type="text" id="new-room-name" placeholder="例如：讀書角、美食分享" />
+      <button class="btn btn-primary" id="create-room-btn" style="width:100%;margin-top:12px;">確認建立</button>
+    </div>
+  </div>
+  <div id="pledge-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header"><h3>🤝 KINF 安心公約</h3><button class="btn btn-secondary btn-sm" id="close-pledge-btn">關閉</button></div>
+      <ul style="line-height:1.8;font-size:14px;padding-left:20px;margin:0;">
+        <li><strong>互相尊重：</strong>嚴禁辱罵、騷擾、霸凌與惡意攻擊。</li>
+        <li><strong>保護隱私：</strong>未經同意切勿公開他人真實個資或截圖。</li>
+        <li><strong>市集安全：</strong>市集僅供交流，不涉入任何金流與交易糾紛，請留意面交安全。</li>
+        <li><strong>反詐提醒：</strong>遇到可疑訊息或誘導轉帳，請立刻點擊「🚩 檢舉」。</li>
+      </ul>
+    </div>
+  </div>
+  <div id="report-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header"><h3>🚩 檢舉內容</h3><button class="btn btn-secondary btn-sm" id="close-report-btn">取消</button></div>
+      <select id="report-reason" style="margin-bottom:10px;">
+        <option value="垃圾訊息或廣告">垃圾訊息或廣告</option>
+        <option value="騷擾或不友善言論">騷擾或不友善言論</option>
+        <option value="市集詐騙或可疑交易">市集詐騙或可疑交易</option>
+        <option value="侵犯隱私 / 個資">侵犯隱私 / 個資</option>
+        <option value="其他不當內容">其他不當內容</option>
+      </select>
+      <textarea id="report-note" rows="3" placeholder="補充說明（選填）"></textarea>
+      <button class="btn btn-danger" id="submit-report-btn" style="width:100%;margin-top:12px;">送出檢舉</button>
+    </div>
+  </div>
+
+  <!-- 管理員審核後台彈窗 -->
+  <div id="admin-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header"><h3>🛡️ 管理員審核後台</h3><button class="btn btn-secondary btn-sm" id="close-admin-btn">關閉</button></div>
+      <div class="sub-tabs" style="margin-bottom:12px;">
+        <button class="sub-tab-btn active" id="admin-tab-reports-btn">🚩 檢舉</button>
+        <button class="sub-tab-btn" id="admin-tab-feedbacks-btn">💡 建議</button>
+        <button class="sub-tab-btn" id="admin-tab-members-btn">👥 成員</button>
+      </div>
+      <div id="admin-reports-view">
+        <div id="admin-reports-list"></div>
+      </div>
+      <div id="admin-feedbacks-view" class="hidden">
+        <div id="admin-feedbacks-list"></div>
+      </div>
+      <div id="admin-members-view" class="hidden">
+        <input type="search" id="admin-member-search" placeholder="搜尋成員名稱或 UID..." style="margin-bottom:12px;" />
+        <div id="admin-members-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 分級處罰設定彈窗 -->
+  <div id="punish-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="punish-title">⚙️ 設定帳號限制</h3>
+        <button class="btn btn-secondary btn-sm" id="close-punish-btn">關閉</button>
+      </div>
+      <div id="punish-current-status" class="timestamp" style="margin-bottom:12px;"></div>
+      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
+        <label class="check-row"><input type="checkbox" id="pk-no-post" /> 📝 禁止發布動態</label>
+        <label class="check-row"><input type="checkbox" id="pk-no-chat" /> 💬 禁止大廳、私訊、群組發言與留言</label>
+        <label class="check-row"><input type="checkbox" id="pk-no-market" /> 🛒 禁止在市集上架商品</label>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:700;margin-bottom:6px;">限制天數</div>
+        <select id="pk-days">
+          <option value="1">1 天</option>
+          <option value="3" selected>3 天</option>
+          <option value="7">7 天</option>
+          <option value="30">30 天</option>
+          <option value="365">365 天（長期）</option>
+        </select>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:8px;">
+        <button class="btn btn-primary" id="pk-save-btn" style="width:100%;">套用以上限制</button>
+        <button class="btn btn-success hidden" id="pk-clear-btn" style="width:100%;">✅ 解除所有部分限制</button>
+        <div style="border-top:1px solid var(--border);margin:4px 0;"></div>
+        <button class="btn btn-danger" id="pk-ban-btn" style="width:100%;">🚫 永久停權（完全封鎖）</button>
+        <button class="btn btn-success hidden" id="pk-unban-btn" style="width:100%;">✅ 解除永久停權</button>
+      </div>
+    </div>
+  </div>
+
   <div id="toast" class="toast hidden"></div>
-    <script type="module">
+
+  <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getAuth, GoogleAuthProvider, signInWithRedirect, signInWithPopup, getRedirectResult, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, setDoc, doc, deleteDoc, updateDoc, onSnapshot, serverTimestamp, Timestamp, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
 
     const firebaseConfig = {
@@ -540,7 +592,7 @@
     let allMarketItems = [], activeMarketCat = "all", selectedMkImg = "";
     let bannedUids = new Set(), allRestrictions = {}, myRestriction = null, punishingUser = null;
     let myFeedbacks = [], allFeedbacks = [], selectedFbImg = "";
-    let activeCommentTarget = null; // { col: "posts"|"market", id: "..." }
+    let activeCommentTarget = null;
     let activeSavedTab = "posts";
     let handledDeepLink = false;
 
@@ -551,7 +603,7 @@
     const getTodayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
     const esc = (s="") => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
 
-    // 珍藏功能（存在 localStorage，免改 Firestore 規則）
+    // 珍藏功能
     const getSavedKey = type => `kinf_saved_${currentUser?.uid || "anon"}_${type}`;
     const getSavedIds = type => { try { return JSON.parse(localStorage.getItem(getSavedKey(type)) || "[]"); } catch { return []; } };
     const isSavedItem = (type, id) => getSavedIds(type).includes(id);
@@ -569,7 +621,7 @@
       if (el) el.textContent = total > 0 ? `${total} 則 ›` : "›";
     };
 
-    // 分享功能：產生專屬連結並直接複製到剪貼簿（含 iOS Safari / 主畫面備援）
+    // 分享功能：產生專屬連結並直接複製到剪貼簿
     const shareItem = async (type, id) => {
       const baseUrl = window.location.origin + window.location.pathname;
       const param = type === "market" ? `market=${encodeURIComponent(id)}` : `post=${encodeURIComponent(id)}`;
@@ -712,7 +764,7 @@
       el.querySelectorAll("[data-unsaved-id]").forEach(b => b.onclick = () => { toggleSaveItem(activeSavedTab, b.dataset.unsavedId); renderSavedModal(); });
     }
 
-    // 未讀訊息追蹤（使用 localStorage，免改 Firestore 規則）
+    // 未讀訊息追蹤
     const getReadKey = roomId => `kinf_read_${currentUser?.uid || "anon"}_${roomId}`;
     const getLastRead = roomId => Number(localStorage.getItem(getReadKey(roomId)) || 0);
     const markRoomRead = roomId => {
@@ -769,7 +821,7 @@
       bGrp.classList.toggle("hidden", grpTotal === 0);
     }
 
-    // 輕量版 @ 標註高亮與快選彈窗
+    // @ 標註高亮與快選彈窗
     function formatMsgText(text = "") {
       const safe = esc(text);
       const myName = (currentUser?.displayName || "").trim();
@@ -807,7 +859,6 @@
     });
     $("close-mention-btn").onclick = () => $("mention-modal").classList.add("hidden");
 
-    // 檢查目前登入者是否被限制某項功能
     function checkMyRestriction(field, label) {
       if (!myRestriction) return false;
       const ms = getMs(myRestriction[field]);
@@ -831,26 +882,21 @@
       el.classList.remove("hidden");
     }
 
-    // 登入按鈕：iOS 主畫面（Standalone 模式）改用 Popup 避免跳轉循環
+    // 登入按鈕：統一改用 Popup 彈窗登入，避免手機瀏覽器重導向循環
     $("login-btn").onclick = async () => {
-      const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
       try {
         await setPersistence(auth, browserLocalPersistence);
-        if (isStandalone) {
-          await signInWithPopup(auth, provider);
-        } else {
-          await signInWithRedirect(auth, provider);
-        }
+        await signInWithPopup(auth, provider);
       } catch (e) {
-        showToast("登入失敗：" + (e.message || e.code));
+        if (e.code === "auth/popup-blocked") {
+          showToast("彈出視窗被瀏覽器攔截了，請允許彈出視窗後再試一次");
+        } else {
+          showToast("登入失敗：" + (e.message || e.code));
+        }
       }
     };
-    getRedirectResult(auth).catch(e => {
-      if (e) showToast("登入失敗：" + (e.message || e.code));
-    });
     $("logout-btn").onclick = async () => { await signOut(auth); location.reload(); };
-
-    onAuthStateChanged(auth, async user => {
+        onAuthStateChanged(auth, async user => {
       currentUser = user;
       if (!user) { $("auth-screen").classList.remove("hidden"); $("app-shell").classList.add("hidden"); return; }
       $("auth-screen").classList.add("hidden"); $("app-shell").classList.remove("hidden");
