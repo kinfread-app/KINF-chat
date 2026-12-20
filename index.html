@@ -542,6 +542,7 @@
     let myFeedbacks = [], allFeedbacks = [], selectedFbImg = "";
     let activeCommentTarget = null; // { col: "posts"|"market", id: "..." }
     let activeSavedTab = "posts";
+    let handledDeepLink = false;
 
     const $ = id => document.getElementById(id);
     const showToast = msg => { const el = $("toast"); el.textContent = msg; el.classList.remove("hidden"); clearTimeout(el._t); el._t = setTimeout(() => el.classList.add("hidden"), 2800); };
@@ -568,15 +569,54 @@
       if (el) el.textContent = total > 0 ? `${total} 則 ›` : "›";
     };
 
-    // 分享功能（支援手機原生分享與複製剪貼簿）
-    const shareItem = async (title, text) => {
-      const shareText = `${title}\n${text || ""}\n\n— 來自 KINF 社群`;
-      if (navigator.share) {
-        try { await navigator.share({ title, text: shareText }); return; } catch {}
+    // 分享功能：產生專屬連結並直接複製到剪貼簿（含 iOS Safari / 主畫面備援）
+    const shareItem = async (type, id) => {
+      const baseUrl = window.location.origin + window.location.pathname;
+      const param = type === "market" ? `market=${encodeURIComponent(id)}` : `post=${encodeURIComponent(id)}`;
+      const shareUrl = `${baseUrl}?${param}`;
+      if (navigator.clipboard && window.isSecureContext) {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast("已複製分享連結！📋");
+          return;
+        } catch {}
       }
-      try { await navigator.clipboard.writeText(shareText); showToast("已複製內容，快去分享吧！"); }
-      catch { showToast("目前裝置不支援自動複製"); }
+      try {
+        const ta = document.createElement("textarea");
+        ta.value = shareUrl;
+        ta.setAttribute("readonly", "");
+        ta.style.position = "fixed";
+        ta.style.top = "-9999px";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.focus();
+        ta.select();
+        ta.setSelectionRange(0, ta.value.length);
+        const ok = document.execCommand("copy");
+        document.body.removeChild(ta);
+        if (ok) {
+          showToast("已複製分享連結！📋");
+          return;
+        }
+      } catch {}
+      showToast("複製失敗，請手動複製網址");
     };
+
+    // 深層連結：點開 ?post=xxx 或 ?market=xxx 自動跳轉並打開留言視窗
+    function checkDeepLink() {
+      if (handledDeepLink || !currentUser) return;
+      const params = new URLSearchParams(window.location.search);
+      const postId = params.get("post");
+      const marketId = params.get("market");
+      if (postId && allPosts.some(p => p.id === postId)) {
+        handledDeepLink = true;
+        openCommentsModal("posts", postId);
+      } else if (marketId && allMarketItems.some(m => m.id === marketId)) {
+        handledDeepLink = true;
+        $("subtab-market-btn").click();
+        openCommentsModal("market", marketId);
+      }
+    }
 
     // 按讚功能
     async function toggleLikeItem(colName, item) {
@@ -1234,7 +1274,7 @@
       el.querySelectorAll("[data-like-m]").forEach(b => b.onclick = () => { const item = allMarketItems.find(x => x.id === b.dataset.likeM); if (item) toggleLikeItem("market", item); });
       el.querySelectorAll("[data-cmt-m]").forEach(b => b.onclick = () => openCommentsModal("market", b.dataset.cmtM));
       el.querySelectorAll("[data-save-m]").forEach(b => b.onclick = () => toggleSaveItem("market", b.dataset.saveM));
-      el.querySelectorAll("[data-share-m]").forEach(b => b.onclick = () => { const item = allMarketItems.find(x => x.id === b.dataset.shareM); if (item) shareItem(`[市集] ${item.title}`, item.desc); });
+      el.querySelectorAll("[data-share-m]").forEach(b => b.onclick = () => { const item = allMarketItems.find(x => x.id === b.dataset.shareM); if (item) shareItem("market", item.id); });
       el.querySelectorAll("[data-mk-avatar-uid]").forEach(r => r.onclick = () => {
         const uid = r.dataset.mkAvatarUid;
         if (!uid || uid === currentUser?.uid) return;
@@ -1307,7 +1347,7 @@
       el.querySelectorAll("[data-like-p]").forEach(b => b.onclick = () => { const p = allPosts.find(x => x.id === b.dataset.likeP); if (p) toggleLikeItem("posts", p); });
       el.querySelectorAll("[data-cmt-p]").forEach(b => b.onclick = () => openCommentsModal("posts", b.dataset.cmtP));
       el.querySelectorAll("[data-save-p]").forEach(b => b.onclick = () => toggleSaveItem("posts", b.dataset.saveP));
-      el.querySelectorAll("[data-share-p]").forEach(b => b.onclick = () => { const p = allPosts.find(x => x.id === b.dataset.shareP); if (p) shareItem(`${p.authorName || "成員"} 的動態`, p.text); });
+      el.querySelectorAll("[data-share-p]").forEach(b => b.onclick = () => { const p = allPosts.find(x => x.id === b.dataset.shareP); if (p) shareItem("posts", p.id); });
       el.querySelectorAll("[data-avatar-uid]").forEach(r => r.onclick = () => {
         const uid = r.dataset.avatarUid;
         if (!uid || uid === currentUser?.uid) return;
@@ -1994,6 +2034,7 @@
         snap.forEach(d => allPosts.push({ id: d.id, ...d.data() }));
         allPosts.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt));
         renderPosts();
+        checkDeepLink();
         if (viewingProfileMember) renderUserProfileContent();
         if (activeCommentTarget?.col === "posts") renderCommentsList();
         if (!$("saved-modal").classList.contains("hidden") && activeSavedTab === "posts") renderSavedModal();
@@ -2003,6 +2044,7 @@
         snap.forEach(d => allMarketItems.push({ id: d.id, ...d.data() }));
         allMarketItems.sort((a, b) => getMs(b.createdAt) - getMs(a.createdAt));
         renderMarket();
+        checkDeepLink();
         if (activeCommentTarget?.col === "market") renderCommentsList();
         if (!$("saved-modal").classList.contains("hidden") && activeSavedTab === "market") renderSavedModal();
       });
