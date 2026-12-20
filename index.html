@@ -397,7 +397,71 @@
       </div>
     </div>
   </div>
-  <div id="pledge-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🤝 KINF 安心公約</h3><button class="btn btn-secondary btn-sm" id="close-
+  <div id="pledge-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🤝 KINF 安心公約</h3><button class="btn btn-secondary btn-sm" id="close-pledge-btn">關閉</button></div><div style="font-size:14px;line-height:1.7;"><ul><li>互相尊重，不張貼攻擊或騷擾內容。</li><li>保護隱私，未經同意不外傳對話與照片。</li><li>遇到不當內容請按 <strong>🚩 檢舉</strong> 交由管理員審核。</li></ul></div></div></div>
+  <div id="report-modal" class="modal-backdrop hidden"><div class="modal-sheet"><div class="modal-header"><h3>🚩 檢舉不當內容</h3><button class="btn btn-secondary btn-sm" id="close-report-btn">取消</button></div><select id="report-reason" style="margin-bottom:10px;"><option value="騷擾或攻擊言論">騷擾或攻擊言論</option><option value="垃圾訊息或廣告">垃圾訊息或廣告</option><option value="洩漏個人隱私">洩漏個人隱私</option><option value="疑似詐騙或違禁品">疑似詐騙或違禁品</option><option value="其他不當內容">其他不當內容</option></select><textarea id="report-note" rows="3" placeholder="補充說明（選填）..."></textarea><button class="btn btn-danger" id="submit-report-btn" style="width:100%;margin-top:12px;">送出檢舉</button></div></div>
+  <div id="dm-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="height:82vh;display:flex;flex-direction:column;">
+      <div class="modal-header">
+        <h3 id="dm-modal-title">🔒 私訊</h3>
+        <button class="btn btn-secondary btn-sm" id="close-dm-btn">關閉</button>
+      </div>
+      <div id="dm-messages" class="chat-box" style="flex:1;max-height:none;"></div>
+      <div id="dm-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
+        <img id="dm-img-preview" style="max-height:120px;border-radius:12px;border:1px solid var(--border);" />
+        <button id="clear-dm-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;left:6px;padding:2px 8px;">✕</button>
+      </div>
+      <div class="chat-input-row" style="align-items:center;">
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer;padding:10px 12px;">
+          📷
+          <input type="file" id="dm-img-input" accept="image/*" class="hidden" />
+        </label>
+        <button type="button" class="btn btn-secondary btn-sm mention-btn" data-mention-target="dm-input">@</button>
+        <input type="text" id="dm-input" placeholder="私訊對方（不會傳到大廳）..." />
+        <button class="btn btn-primary" id="send-dm-btn">送出</button>
+      </div>
+    </div>
+  </div>
+  <div id="member-action-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="member-action-name">成員</h3>
+        <button class="btn btn-secondary btn-sm" id="close-member-action-btn">關閉</button>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <button class="btn btn-primary" id="action-dm-btn" style="width:100%;padding:14px;">💬 傳送私訊</button>
+        <button class="btn btn-secondary" id="action-profile-btn" style="width:100%;padding:14px;">👤 查看個人資料</button>
+      </div>
+    </div>
+  </div>
+  <div id="user-profile-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="max-height:86vh;">
+      <div class="modal-header">
+        <h3>👤 個人資料</h3>
+        <button class="btn btn-secondary btn-sm" id="close-user-profile-btn">關閉</button>
+      </div>
+      <div style="text-align:center;padding-bottom:14px;border-bottom:1px solid var(--border);margin-bottom:14px;">
+        <div id="up-avatar" class="avatar" style="width:72px;height:72px;font-size:28px;margin:0 auto 10px;"></div>
+        <h3 id="up-name" style="margin:0 0 6px;"></h3>
+        <div id="up-friend-badge" class="timestamp" style="margin-bottom:12px;"></div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button class="btn btn-secondary btn-sm" id="up-toggle-friend-btn">➕ 加為好友</button>
+          <button class="btn btn-primary btn-sm" id="up-dm-btn">💬 傳送私訊</button>
+        </div>
+      </div>
+      <h4 style="margin:0 0 10px;font-size:14px;color:var(--muted);">他的貼文</h4>
+      <div id="up-posts-list"></div>
+    </div>
+  </div>
+  <div id="mention-modal" class="modal-backdrop hidden" style="z-index:130;">
+    <div class="modal-sheet" style="max-height:60vh;">
+      <div class="modal-header">
+        <h3>@ 標註成員</h3>
+        <button class="btn btn-secondary btn-sm" id="close-mention-btn">取消</button>
+      </div>
+      <div id="mention-members-list"></div>
+    </div>
+  </div>
+  <div id="toast" class="toast hidden"></div>
     <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithRedirect, getRedirectResult, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
