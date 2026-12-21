@@ -603,7 +603,7 @@
     let selectedActionMember = null, viewingProfileMember = null, myFriends = [], allFriendReqs = [];
     let allGroups = [], activeGroupId = "", selectedGroupImg = "";
     let allMarketItems = [], activeMarketCat = "all", selectedMkImg = "";
-    let bannedUids = new Set(), allRestrictions = {}, myRestriction = null, punishingUser = null;
+    let bannedUids = new Set(), approvedUids = new Set(), allRestrictions = {}, myRestriction = null, punishingUser = null;
     let myFeedbacks = [], allFeedbacks = [], selectedFbImg = "";
     let activeCommentTarget = null;
     let activeSavedTab = "posts";
@@ -2084,22 +2084,36 @@
       el.innerHTML = filtered.map(m => {
         const isMe = m.uid === currentUser?.uid;
         const isBanned = bannedUids.has(m.uid);
+        const isApp = approvedUids.has(m.uid);
         const activeRes = getActiveRestrictionLabels(allRestrictions[m.uid]);
-        let badge = `<span class="vis-badge friends">正常</span>`;
+        let badge = `<span class="report-badge warn" style="margin-left:6px;">待審核</span>`;
         if (isBanned) badge = `<span class="report-badge" style="margin-left:6px;">已停權</span>`;
         else if (activeRes.length) badge = `<span class="report-badge warn" style="margin-left:6px;">${activeRes.join("·")}</span>`;
+        else if (isApp) badge = `<span class="vis-badge friends">已核准</span>`;
         return `<div class="user-row" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);gap:8px;">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             ${m.photoURL ? `<img src="${esc(m.photoURL)}" class="avatar"/>` : `<div class="avatar">${esc((m.displayName||"K")[0])}</div>`}
             <div style="min-width:0;">
-              <div class="user-name">${esc(m.displayName||"KINF 成員")}${badge}</div>
-              <div class="timestamp" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;">UID: ${esc(m.uid)}</div>
+              <div class="user-name">${esc(m.displayName||"KINF 成員")}${isMe ? "" : badge}</div>
+              <div class="timestamp" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;">UID: ${esc(m.uid)}</div>
             </div>
           </div>
-          ${isMe ? `<span class="timestamp">管理員</span>` : `<button class="btn btn-warn btn-sm" data-punish-uid="${esc(m.uid)}" data-punish-name="${esc(m.displayName||"成員")}">⚙️ 處罰</button>`}
+          ${isMe ? `<span class="timestamp">管理員</span>` : `<div style="display:flex;gap:4px;flex-shrink:0;">
+            ${!isApp && !isBanned ? `<button class="btn btn-success btn-sm" data-approve-uid="${esc(m.uid)}" data-approve-name="${esc(m.displayName||"成員")}">✅ 核准</button>` : ""}
+            <button class="btn btn-warn btn-sm" data-punish-uid="${esc(m.uid)}" data-punish-name="${esc(m.displayName||"成員")}">⚙️ 處罰</button>
+          </div>`}
         </div>`;
       }).join("");
 
+      el.querySelectorAll("[data-approve-uid]").forEach(b => b.onclick = async () => {
+        await setDoc(doc(db, "approved", b.dataset.approveUid), {
+          ok: true,
+          name: b.dataset.approveName,
+          approvedAt: serverTimestamp(),
+          approvedBy: currentUser.uid
+        });
+        showToast(`已核准「${b.dataset.approveName}」加入！`);
+      });
       el.querySelectorAll("[data-punish-uid]").forEach(b => b.onclick = () => openPunishModal(b.dataset.punishUid, b.dataset.punishName));
     }
 
@@ -2277,6 +2291,11 @@
           bannedUids = new Set();
           snap.forEach(d => bannedUids.add(d.id));
           renderAdmin();
+          if (!$("admin-members-view").classList.contains("hidden")) renderAdminMembers();
+        });
+        onSnapshot(collection(db, "approved"), snap => {
+          approvedUids = new Set();
+          snap.forEach(d => approvedUids.add(d.id));
           if (!$("admin-members-view").classList.contains("hidden")) renderAdminMembers();
         });
         onSnapshot(collection(db, "restrictions"), snap => {
