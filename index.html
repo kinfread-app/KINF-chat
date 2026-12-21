@@ -113,6 +113,18 @@
       <button class="google-btn" id="login-btn"><span>🔑</span> 使用 Google 帳號登入</button>
     </div>
   </div>
+
+  <!-- 帳號審核中畫面 -->
+  <div id="pending-screen" class="hidden" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:linear-gradient(160deg,#fff5f5 0%,#fff9f5 100%);">
+    <div class="auth-card">
+      <div class="brand-logo" style="background:linear-gradient(135deg,#ffd43b,#ff9f43);">⏳</div>
+      <h1 style="font-size:22px;">帳號審核中</h1>
+      <p>嗨！我們已經收到你的加入申請囉。<br>為了維護社群安全，請等待管理員審核通過後即可進入 KINF。</p>
+      <div id="pending-uid-text" class="timestamp" style="font-size:11px;margin-bottom:14px;word-break:break-all;"></div>
+      <button class="btn btn-secondary" id="pending-logout-btn" style="width:100%;">登出帳號</button>
+    </div>
+  </div>
+
   <div id="app-shell" class="hidden">
     <header><h2>🧡 KINF</h2><span style="font-size:12px;color:var(--muted);font-weight:600;">安心社群</span></header>
     <div class="container">
@@ -916,11 +928,24 @@
 
     onAuthStateChanged(auth, async user => {
       currentUser = user;
-      if (!user) { $("auth-screen").classList.remove("hidden"); $("app-shell").classList.add("hidden"); return; }
-      $("auth-screen").classList.add("hidden"); $("app-shell").classList.remove("hidden");
-      isAdmin = false;
-      $("open-admin-btn").style.display = "none";
-      $("open-new-room-btn").classList.add("hidden");
+      if (!user) {
+        $("auth-screen").classList.remove("hidden");
+        $("app-shell").classList.add("hidden");
+        $("pending-screen").classList.add("hidden");
+        return;
+      }
+      $("auth-screen").classList.add("hidden");
+      $("pending-logout-btn").onclick = async () => { await signOut(auth); location.reload(); };
+      $("pending-uid-text").textContent = `你的 ID: ${user.uid}`;
+
+      // 只要登入，就自動寫入 users 集合（確保管理員後台看得到申請者）
+      await setDoc(doc(db, "users", user.uid), {
+        uid: user.uid,
+        displayName: user.displayName || "KINF 成員",
+        photoURL: user.photoURL || "",
+        lastSeen: serverTimestamp()
+      }, { merge: true }).catch(() => {});
+
       $("profile-avatar").innerHTML = user.photoURL ? `<img src="${esc(user.photoURL)}" class="avatar" style="width:72px;height:72px;" />` : esc((user.displayName||"K")[0]);
       $("profile-name").textContent = user.displayName || "KINF 成員";
       $("profile-email").textContent = user.email || "";
@@ -942,8 +967,32 @@
         }
       };
       updateSavedBadge();
-      await setDoc(doc(db, "users", user.uid), { uid: user.uid, displayName: user.displayName || "KINF 成員", photoURL: user.photoURL || "", lastSeen: serverTimestamp() }, { merge: true });
-      initListeners();
+
+      // 判斷是否為管理員
+      const isAdminUser = await checkIsAdmin(user.email);
+      if (isAdminUser) {
+        isAdmin = true;
+        $("pending-screen").classList.add("hidden");
+        $("app-shell").classList.remove("hidden");
+        initListeners();
+        return;
+      }
+
+      // 一般成員：即時監聽是否已被管理員核准
+      let listenersStarted = false;
+      onSnapshot(doc(db, "approved", user.uid), snap => {
+        if (snap.exists()) {
+          $("pending-screen").classList.add("hidden");
+          $("app-shell").classList.remove("hidden");
+          if (!listenersStarted) {
+            listenersStarted = true;
+            initListeners();
+          }
+        } else {
+          $("app-shell").classList.add("hidden");
+          $("pending-screen").classList.remove("hidden");
+        }
+      });
     });
 
     document.querySelectorAll(".nav-btn").forEach(btn => btn.onclick = () => {
@@ -2081,26 +2130,32 @@
         el.innerHTML = `<div class="empty-state">找不到符合的成員</div>`;
         return;
       }
+      // 待審核的新申請排在最上面，方便管理員一眼看到
+      filtered.sort((a, b) => {
+        const aPending = (!approvedUids.has(a.uid) && !bannedUids.has(a.uid) && a.uid !== currentUser?.uid) ? 1 : 0;
+        const bPending = (!approvedUids.has(b.uid) && !bannedUids.has(b.uid) && b.uid !== currentUser?.uid) ? 1 : 0;
+        return bPending - aPending;
+      });
       el.innerHTML = filtered.map(m => {
         const isMe = m.uid === currentUser?.uid;
         const isBanned = bannedUids.has(m.uid);
         const isApp = approvedUids.has(m.uid);
         const activeRes = getActiveRestrictionLabels(allRestrictions[m.uid]);
-        let badge = `<span class="report-badge warn" style="margin-left:6px;">待審核</span>`;
+        let badge = `<span class="report-badge warn" style="margin-left:6px;">⏳ 待審核</span>`;
         if (isBanned) badge = `<span class="report-badge" style="margin-left:6px;">已停權</span>`;
         else if (activeRes.length) badge = `<span class="report-badge warn" style="margin-left:6px;">${activeRes.join("·")}</span>`;
         else if (isApp) badge = `<span class="vis-badge friends">已核准</span>`;
+        const isPending = !isMe && !isApp && !isBanned;
         return `<div class="user-row" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);gap:8px;">
           <div style="display:flex;align-items:center;gap:10px;min-width:0;">
             ${m.photoURL ? `<img src="${esc(m.photoURL)}" class="avatar"/>` : `<div class="avatar">${esc((m.displayName||"K")[0])}</div>`}
             <div style="min-width:0;">
               <div class="user-name">${esc(m.displayName||"KINF 成員")}${isMe ? "" : badge}</div>
-              <div class="timestamp" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;">UID: ${esc(m.uid)}</div>
+              <div class="timestamp" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:150px;">UID: ${esc(m.uid)}</div>
             </div>
           </div>
           ${isMe ? `<span class="timestamp">管理員</span>` : `<div style="display:flex;gap:4px;flex-shrink:0;">
-            ${!isApp && !isBanned ? `<button class="btn btn-success btn-sm" data-approve-uid="${esc(m.uid)}" data-approve-name="${esc(m.displayName||"成員")}">✅ 核准</button>` : ""}
-            <button class="btn btn-warn btn-sm" data-punish-uid="${esc(m.uid)}" data-punish-name="${esc(m.displayName||"成員")}">⚙️ 處罰</button>
+            ${isPending ? `<button class="btn btn-success btn-sm" data-approve-uid="${esc(m.uid)}" data-approve-name="${esc(m.displayName||"成員")}">✅ 通過</button><button class="btn btn-danger btn-sm" data-reject-uid="${esc(m.uid)}" data-reject-name="${esc(m.displayName||"成員")}">❌ 拒絕</button>` : `<button class="btn btn-warn btn-sm" data-punish-uid="${esc(m.uid)}" data-punish-name="${esc(m.displayName||"成員")}">⚙️ 處罰</button>`}
           </div>`}
         </div>`;
       }).join("");
@@ -2112,7 +2167,12 @@
           approvedAt: serverTimestamp(),
           approvedBy: currentUser.uid
         });
-        showToast(`已核准「${b.dataset.approveName}」加入！`);
+        showToast(`已通過「${b.dataset.approveName}」的申請！`);
+      });
+      el.querySelectorAll("[data-reject-uid]").forEach(b => b.onclick = async () => {
+        if (!confirm(`確定要拒絕「${b.dataset.rejectName}」的加入申請嗎？\n（拒絕後將從審核名單移除）`)) return;
+        await deleteDoc(doc(db, "users", b.dataset.rejectUid));
+        showToast(`已拒絕「${b.dataset.rejectName}」`);
       });
       el.querySelectorAll("[data-punish-uid]").forEach(b => b.onclick = () => openPunishModal(b.dataset.punishUid, b.dataset.punishName));
     }
