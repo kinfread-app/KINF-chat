@@ -138,6 +138,7 @@
                 <select id="post-visibility" style="width:auto;padding:6px 10px;font-size:12px;border-radius:10px;">
                   <option value="public">🌐 公開</option>
                   <option value="friends">👥 僅限好友</option>
+                  <option value="anonymous">🍃 匿名發布</option>
                 </select>
               </div>
               <button class="btn btn-primary" id="post-btn">發布動態</button>
@@ -192,6 +193,14 @@
       </section>
 
       <section id="tab-friends" class="hidden">
+        <div class="card">
+          <h3 style="margin:0 0 10px;font-size:16px;">➕ 新增好友</h3>
+          <div style="display:flex;gap:8px;">
+            <input type="search" id="add-friend-input" placeholder="輸入對方名字或 UID 搜尋..." style="flex:1;" />
+            <button class="btn btn-primary btn-sm" id="add-friend-search-btn" style="flex-shrink:0;padding:0 16px;">搜尋</button>
+          </div>
+          <div id="add-friend-results" style="margin-top:10px;"></div>
+        </div>
         <div id="friend-requests-box" class="hidden card" style="border-color:#ffd8a8;background:#fff9f0;">
           <h3 style="margin:0 0 10px;font-size:15px;">🔔 待處理的好友申請</h3>
           <div id="friend-requests-list"></div>
@@ -218,6 +227,10 @@
           <div id="profile-avatar" class="avatar" style="width:72px;height:72px;font-size:28px;margin:0 auto 12px;"></div>
           <h3 id="profile-name" style="margin:0 0 4px;"></h3>
           <p id="profile-email" style="margin:0 0 16px;color:var(--muted);font-size:13px;"></p>
+          <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:-10px 0 14px;">
+            <span id="profile-uid-text" class="timestamp" style="font-size:11px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
+            <button type="button" class="btn btn-secondary btn-sm" id="copy-my-uid-btn" style="padding:4px 8px;font-size:11px;">📋 複製 ID</button>
+          </div>
           <div id="my-restriction-banner" class="hidden" style="text-align:left;background:#fff3bf;color:#7a4f01;border:1px solid #ffe066;border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.5;margin-bottom:12px;"></div>
           <button class="pledge-card-btn" id="open-feedback-btn"><span>💡 給管理員的建議</span><span id="my-fb-badge" class="timestamp">›</span></button>
           <button class="pledge-card-btn" id="open-saved-btn"><span>⭐ 我的珍藏</span><span id="my-saved-badge" class="timestamp">›</span></button>
@@ -755,7 +768,7 @@
       el.innerHTML = items.map(x => `
         <div class="card" style="padding:12px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
-            <strong style="font-size:14px;">${esc(activeSavedTab === "posts" ? (x.authorName || "動態") : (x.title || "商品"))}</strong>
+            <strong style="font-size:14px;">${esc(activeSavedTab === "posts" ? (x.isAnonymous && !isAdmin ? "匿名小紙條" : (x.authorName || "動態")) : (x.title || "商品"))}</strong>
             <button class="btn btn-secondary btn-sm" data-unsaved-id="${esc(x.id)}">移除</button>
           </div>
           <div class="timestamp" style="margin-bottom:6px;">${esc(activeSavedTab === "posts" ? (x.text || "[圖片]") : (x.desc || (x.price > 0 ? "NT$ "+x.price : "免費/面議")))}</div>
@@ -911,6 +924,23 @@
       $("profile-avatar").innerHTML = user.photoURL ? `<img src="${esc(user.photoURL)}" class="avatar" style="width:72px;height:72px;" />` : esc((user.displayName||"K")[0]);
       $("profile-name").textContent = user.displayName || "KINF 成員";
       $("profile-email").textContent = user.email || "";
+      $("profile-uid-text").textContent = `ID: ${user.uid}`;
+      $("copy-my-uid-btn").onclick = async () => {
+        try {
+          await navigator.clipboard.writeText(user.uid);
+          showToast("已複製你的 ID！📋");
+        } catch {
+          const ta = document.createElement("textarea");
+          ta.value = user.uid;
+          ta.style.position = "fixed";
+          ta.style.opacity = "0";
+          document.body.appendChild(ta);
+          ta.select();
+          document.execCommand("copy");
+          document.body.removeChild(ta);
+          showToast("已複製你的 ID！📋");
+        }
+      };
       updateSavedBadge();
       await setDoc(doc(db, "users", user.uid), { uid: user.uid, displayName: user.displayName || "KINF 成員", photoURL: user.photoURL || "", lastSeen: serverTimestamp() }, { merge: true });
       initListeners();
@@ -1142,12 +1172,14 @@
     $("post-btn").onclick = async () => {
       if (checkMyRestriction("noPostUntil", "發布動態")) return;
       const text = $("post-input").value.trim();
-      const visibility = $("post-visibility").value || "public";
+      const rawVis = $("post-visibility").value || "public";
+      const isAnonymous = rawVis === "anonymous";
+      const visibility = isAnonymous ? "public" : rawVis;
       if ((!text && !selectedPostImg) || !currentUser) return;
       try {
-        await addDoc(collection(db, "posts"), { text, imageUrl: selectedPostImg || "", visibility, authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", authorPhoto: currentUser.photoURL || "", likes: [], comments: [], hasUnreadComment: false, createdAt: serverTimestamp() });
+        await addDoc(collection(db, "posts"), { text, imageUrl: selectedPostImg || "", visibility, isAnonymous, authorUid: currentUser.uid, authorName: currentUser.displayName || "KINF 成員", authorPhoto: currentUser.photoURL || "", likes: [], comments: [], hasUnreadComment: false, createdAt: serverTimestamp() });
         $("post-input").value = ""; selectedPostImg = ""; $("post-img-input").value = ""; $("img-preview-wrap").classList.add("hidden");
-        showToast(visibility === "friends" ? "已發布僅限好友動態" : "已發布公開動態");
+        showToast(isAnonymous ? "已發布匿名小紙條 🍃" : (visibility === "friends" ? "已發布僅限好友動態" : "已發布公開動態"));
       } catch (e) {
         showToast("發布失敗：可能處於功能限制或權限不足");
       }
@@ -1357,6 +1389,65 @@
     $("chat-input").onkeydown = e => { if (e.key === "Enter") sendChat(); };
     $("member-search").oninput = renderMembers;
 
+    // 新增好友：依名字或 UID 搜尋並直接送出申請
+    function renderAddFriendResults() {
+      const q = ($("add-friend-input").value || "").trim().toLowerCase();
+      const box = $("add-friend-results");
+      if (!q) { box.innerHTML = ""; return; }
+      const matches = allMembers.filter(m =>
+        m.uid !== currentUser?.uid &&
+        ((m.displayName || "").toLowerCase().includes(q) || (m.uid || "").toLowerCase().includes(q))
+      );
+      if (!matches.length) {
+        box.innerHTML = `<div class="timestamp" style="padding:8px 0;">找不到符合「${esc(q)}」的成員</div>`;
+        return;
+      }
+      box.innerHTML = matches.map(m => {
+        const isFriend = myFriends.includes(m.uid);
+        const sentReq = allFriendReqs.find(r => r.fromUid === currentUser?.uid && r.toUid === m.uid && r.status === "pending");
+        const recvReq = allFriendReqs.find(r => r.fromUid === m.uid && r.toUid === currentUser?.uid && r.status === "pending");
+        let btnHtml = `<button class="btn btn-primary btn-sm" data-af-add="${esc(m.uid)}">➕ 加好友</button>`;
+        if (isFriend) btnHtml = `<span class="vis-badge friends">✓ 已是好友</span>`;
+        else if (sentReq) btnHtml = `<button class="btn btn-secondary btn-sm" data-af-cancel="${esc(sentReq.id)}">⏳ 已申請</button>`;
+        else if (recvReq) btnHtml = `<button class="btn btn-success btn-sm" data-af-accept="${esc(recvReq.id)}">✅ 同意</button>`;
+        return `<div class="user-row" style="justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--border);">
+          <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+            ${m.photoURL ? `<img src="${esc(m.photoURL)}" class="avatar"/>` : `<div class="avatar">${esc((m.displayName||"K")[0])}</div>`}
+            <div style="min-width:0;">
+              <div class="user-name">${esc(m.displayName||"KINF 成員")}</div>
+              <div class="timestamp" style="font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:170px;">ID: ${esc(m.uid)}</div>
+            </div>
+          </div>
+          ${btnHtml}
+        </div>`;
+      }).join("");
+      box.querySelectorAll("[data-af-add]").forEach(b => b.onclick = async () => {
+        await addDoc(collection(db, "friendRequests"), {
+          fromUid: currentUser.uid,
+          fromName: currentUser.displayName || "KINF 成員",
+          fromPhoto: currentUser.photoURL || "",
+          toUid: b.dataset.afAdd,
+          status: "pending",
+          createdAt: serverTimestamp()
+        });
+        showToast("已送出好友申請！");
+        renderAddFriendResults();
+      });
+      box.querySelectorAll("[data-af-cancel]").forEach(b => b.onclick = async () => {
+        await deleteDoc(doc(db, "friendRequests", b.dataset.afCancel));
+        showToast("已取消好友申請");
+        renderAddFriendResults();
+      });
+      box.querySelectorAll("[data-af-accept]").forEach(b => b.onclick = async () => {
+        const req = allFriendReqs.find(r => r.id === b.dataset.afAccept);
+        if (req) await acceptFriendReq(req);
+        renderAddFriendResults();
+      });
+    }
+    $("add-friend-search-btn").onclick = renderAddFriendResults;
+    $("add-friend-input").onkeydown = e => { if (e.key === "Enter") renderAddFriendResults(); };
+    $("add-friend-input").oninput = () => { if (!$("add-friend-input").value.trim()) $("add-friend-results").innerHTML = ""; };
+
     function getVideoEmbed(text = "") {
       const yt = text.match(/(?:https?:\/\/)?(?:(?:www|m|music)\.)?(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|embed\/|live\/)|youtu\.be\/)([A-Za-z0-9_-]{11})/);
       if (yt) {
@@ -1386,12 +1477,19 @@
       el.innerHTML = visible.map(p => {
         const mine = p.authorUid === currentUser?.uid;
         const isPin = mine && p.hasUnreadComment;
-        const badge = p.visibility === "friends" ? `<span class="vis-badge friends">👥 僅限好友</span>` : `<span class="vis-badge">🌐 公開</span>`;
+        const hideAuthor = p.isAnonymous && !isAdmin;
+        const showName = hideAuthor ? "匿名小紙條" : (p.authorName || "KINF 成員");
+        const showAvatar = hideAuthor
+          ? `<div class="avatar" style="background:#e6fcf5;color:#087f5b;cursor:default;">🍃</div>`
+          : (p.authorPhoto ? `<img src="${esc(p.authorPhoto)}" class="avatar"/>` : `<div class="avatar">${esc((p.authorName||"K")[0])}</div>`);
+        const badge = p.isAnonymous
+          ? `<span class="vis-badge" style="background:#e6fcf5;color:#087f5b;">🍃 匿名</span>`
+          : (p.visibility === "friends" ? `<span class="vis-badge friends">👥 僅限好友</span>` : `<span class="vis-badge">🌐 公開</span>`);
         const likes = Array.isArray(p.likes) ? p.likes : [];
         const liked = likes.includes(currentUser?.uid);
         const saved = isSavedItem("posts", p.id);
         const cCount = Array.isArray(p.comments) ? p.comments.length : 0;
-        return `<div class="card ${isPin ? "pinned-card" : ""}">${isPin ? `<div class="pinned-banner">📌 有新留言等待查看或回覆</div>` : ""}<div class="post-header"><div class="user-row" data-avatar-uid="${esc(p.authorUid)}" style="cursor:pointer;">${p.authorPhoto?`<img src="${esc(p.authorPhoto)}" class="avatar"/>`:`<div class="avatar">${esc((p.authorName||"K")[0])}</div>`}<div><div class="user-name">${esc(p.authorName||"KINF 成員")}${badge}</div><div class="timestamp">${fmtTime(p.createdAt)}</div></div></div><div style="display:flex;gap:6px;">${mine?`<button class="btn btn-secondary btn-sm" data-dp="${p.id}">刪除</button>`:`<button class="btn btn-danger btn-sm" data-rp="${p.id}">🚩 檢舉</button>`}</div></div>${p.text ? `<div class="post-content">${formatMsgText(p.text)}</div>` : ""}${p.imageUrl ? `<img src="${esc(p.imageUrl)}" style="width:100%;max-height:360px;object-fit:cover;border-radius:14px;margin-top:6px;border:1px solid var(--border);" />` : ""}${getVideoEmbed(p.text)}<div class="action-bar"><button class="act-btn ${liked ? "liked" : ""}" data-like-p="${p.id}">${liked ? "❤️" : "🤍"} ${likes.length || "讚"}</button><button class="act-btn" data-cmt-p="${p.id}">💬 ${cCount || "留言"}</button><button class="act-btn ${saved ? "saved" : ""}" data-save-p="${p.id}">${saved ? "⭐ 已珍藏" : "☆ 珍藏"}</button><button class="act-btn" data-share-p="${p.id}">🔗 分享</button></div></div>`;
+        return `<div class="card ${isPin ? "pinned-card" : ""}">${isPin ? `<div class="pinned-banner">📌 有新留言等待查看或回覆</div>` : ""}<div class="post-header"><div class="user-row" ${hideAuthor ? "" : `data-avatar-uid="${esc(p.authorUid)}" style="cursor:pointer;"`}>${showAvatar}<div><div class="user-name">${esc(showName)}${badge}</div><div class="timestamp">${fmtTime(p.createdAt)}</div></div></div><div style="display:flex;gap:6px;">${mine?`<button class="btn btn-secondary btn-sm" data-dp="${p.id}">刪除</button>`:`<button class="btn btn-danger btn-sm" data-rp="${p.id}">🚩 檢舉</button>`}</div></div>${p.text ? `<div class="post-content">${formatMsgText(p.text)}</div>` : ""}${p.imageUrl ? `<img src="${esc(p.imageUrl)}" style="width:100%;max-height:360px;object-fit:cover;border-radius:14px;margin-top:6px;border:1px solid var(--border);" />` : ""}${getVideoEmbed(p.text)}<div class="action-bar"><button class="act-btn ${liked ? "liked" : ""}" data-like-p="${p.id}">${liked ? "❤️" : "🤍"} ${likes.length || "讚"}</button><button class="act-btn" data-cmt-p="${p.id}">💬 ${cCount || "留言"}</button><button class="act-btn ${saved ? "saved" : ""}" data-save-p="${p.id}">${saved ? "⭐ 已珍藏" : "☆ 珍藏"}</button><button class="act-btn" data-share-p="${p.id}">🔗 分享</button></div></div>`;
       }).join("");
       el.querySelectorAll("[data-dp]").forEach(b => b.onclick = async () => { if (!confirm("確定刪除這則動態嗎？")) return; await deleteDoc(doc(db, "posts", b.dataset.dp)); showToast("已刪除貼文"); });
       el.querySelectorAll("[data-rp]").forEach(b => b.onclick = () => { const p = allPosts.find(x => x.id === b.dataset.rp); if (p) openReport({ type: "post", id: p.id, content: p.text || "[圖片動態]", author: p.authorName, authorUid: p.authorUid }); });
@@ -1439,9 +1537,18 @@
       if (!msgs.length) { box.innerHTML = `<div class="empty-state">這個聊天室還沒有訊息</div>`; return; }
       box.innerHTML = msgs.map(m => {
         const mine = m.authorUid === currentUser?.uid;
-        return `<div class="msg ${mine?"mine":""}"><div class="msg-meta"><span>${esc(m.authorName||"成員")} · ${fmtTime(m.createdAt)}</span>${mine?`<button style="background:none;border:none;cursor:pointer;font-size:11px;padding:0;color:var(--danger);" data-dm="${m.id}">刪除</button>`:`<button style="background:none;border:none;cursor:pointer;font-size:11px;padding:0;" data-rm="${m.id}">🚩</button>`}</div><div class="msg-bubble">${m.text ? formatMsgText(m.text) : ""}${m.imageUrl ? `<img src="${esc(m.imageUrl)}" style="display:block;max-width:100%;max-height:220px;border-radius:10px;margin-top:${m.text?"6px":"0"};" />` : ""}${getVideoEmbed(m.text)}</div></div>`;
+        const nameHtml = mine
+          ? `<span>${esc(m.authorName||"成員")} · ${fmtTime(m.createdAt)}</span>`
+          : `<span data-msg-uid="${esc(m.authorUid)}" style="cursor:pointer;font-weight:700;color:var(--primary);text-decoration:underline;">${esc(m.authorName||"成員")}</span><span> · ${fmtTime(m.createdAt)}</span>`;
+        return `<div class="msg ${mine?"mine":""}"><div class="msg-meta">${nameHtml}${mine?`<button style="background:none;border:none;cursor:pointer;font-size:11px;padding:0;color:var(--danger);" data-dm="${m.id}">刪除</button>`:`<button style="background:none;border:none;cursor:pointer;font-size:11px;padding:0;" data-rm="${m.id}">🚩</button>`}</div><div class="msg-bubble">${m.text ? formatMsgText(m.text) : ""}${m.imageUrl ? `<img src="${esc(m.imageUrl)}" style="display:block;max-width:100%;max-height:220px;border-radius:10px;margin-top:${m.text?"6px":"0"};" />` : ""}${getVideoEmbed(m.text)}</div></div>`;
       }).join("");
       box.scrollTop = box.scrollHeight;
+      box.querySelectorAll("[data-msg-uid]").forEach(el => el.onclick = () => {
+        const uid = el.dataset.msgUid;
+        if (!uid || uid === currentUser?.uid) return;
+        const member = allMembers.find(x => x.uid === uid) || { uid, displayName: el.textContent || "KINF 成員", photoURL: "" };
+        openMemberAction(member);
+      });
       box.querySelectorAll("[data-dm]").forEach(b => b.onclick = async () => { if (!confirm("確定刪除這則訊息嗎？")) return; await deleteDoc(doc(db, "messages", b.dataset.dm)); showToast("已刪除訊息"); });
       box.querySelectorAll("[data-rm]").forEach(b => b.onclick = () => { const m = msgs.find(x => x.id === b.dataset.rm); if (m) openReport({ type: "message", id: m.id, content: m.text || "[圖片訊息]", author: m.authorName, authorUid: m.authorUid }); });
     }
@@ -1803,7 +1910,7 @@
         $("up-toggle-friend-btn").className = "btn btn-secondary btn-sm";
       }
 
-      const list = allPosts.filter(p => p.authorUid === targetUid && (isFriend || !p.visibility || p.visibility === "public"));
+      const list = allPosts.filter(p => p.authorUid === targetUid && !p.isAnonymous && (isFriend || !p.visibility || p.visibility === "public"));
       const el = $("up-posts-list");
       if (!list.length) { el.innerHTML = `<div class="empty-state">目前沒有可查看的貼文</div>`; return; }
       el.innerHTML = list.map(p => {
@@ -2140,6 +2247,7 @@
         });
         renderMembers();
         renderPosts();
+        renderAddFriendResults();
         updateUnreadBadges();
         if (activeGroupId && !$("group-manage-modal").classList.contains("hidden")) renderGroupManage();
         if (!$("admin-members-view").classList.contains("hidden")) renderAdminMembers();
@@ -2148,6 +2256,7 @@
         allFriendReqs = [];
         snap.forEach(d => allFriendReqs.push({ id: d.id, ...d.data() }));
         renderFriendRequests();
+        renderAddFriendResults();
         if (viewingProfileMember) renderUserProfileContent();
       });
       checkIsAdmin(currentUser?.email).then(ok => {
