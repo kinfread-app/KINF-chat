@@ -198,6 +198,7 @@
               <input type="file" id="chat-img-input" accept="image/*" class="hidden" />
             </label>
             <button type="button" class="btn btn-secondary btn-sm mention-btn" data-mention-target="chat-input">@</button>
+            <button type="button" class="btn btn-secondary btn-sm emoji-btn" data-emoji-target="chat-input" style="padding:10px 10px;">😊</button>
             <input type="text" id="chat-input" placeholder="在大廳發言或貼上影片連結..." />
             <button class="btn btn-primary" id="send-chat-btn">送出</button>
           </div>
@@ -262,7 +263,8 @@
       <button class="nav-btn" data-tab="profile"><span class="nav-icon">👤</span><span>我的</span></button>
     </nav>
   </div>
-    <!-- 編輯個人檔案彈窗 -->
+
+  <!-- 編輯個人檔案彈窗 -->
   <div id="edit-profile-modal" class="modal-backdrop hidden">
     <div class="modal-sheet" style="max-height:88vh;">
       <div class="modal-header">
@@ -328,6 +330,17 @@
     </div>
   </div>
 
+  <!-- Emoji 表情符號快選彈窗（純 Unicode 標準字元） -->
+  <div id="emoji-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet" style="max-height:55vh;">
+      <div class="modal-header">
+        <h3>😊 選擇表情符號</h3>
+        <button class="btn btn-secondary btn-sm" id="close-emoji-btn">關閉</button>
+      </div>
+      <div id="emoji-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;text-align:center;"></div>
+    </div>
+  </div>
+
   <!-- 給管理員的建議彈窗 -->
   <div id="feedback-modal" class="modal-backdrop hidden">
     <div class="modal-sheet" style="max-height:88vh;">
@@ -386,6 +399,7 @@
       </div>
       <div id="comments-list" style="flex:1;overflow-y:auto;max-height:52vh;padding-bottom:8px;"></div>
       <div class="chat-input-row" style="align-items:center;border-top:1px solid var(--border);padding-top:10px;">
+        <button type="button" class="btn btn-secondary btn-sm emoji-btn" data-emoji-target="comment-input" style="padding:10px 10px;">😊</button>
         <input type="text" id="comment-input" placeholder="寫下你的留言或回覆..." />
         <button class="btn btn-primary" id="send-comment-btn">送出</button>
       </div>
@@ -472,6 +486,7 @@
           <input type="file" id="group-img-input" accept="image/*" class="hidden" />
         </label>
         <button type="button" class="btn btn-secondary btn-sm mention-btn" data-mention-target="group-input">@</button>
+        <button type="button" class="btn btn-secondary btn-sm emoji-btn" data-emoji-target="group-input" style="padding:10px 10px;">😊</button>
         <input type="text" id="group-input" placeholder="在群組裡說點什麼..." />
         <button class="btn btn-primary" id="send-group-btn">送出</button>
       </div>
@@ -554,6 +569,7 @@
           <input type="file" id="dm-img-input" accept="image/*" class="hidden" />
         </label>
         <button type="button" class="btn btn-secondary btn-sm mention-btn" data-mention-target="dm-input">@</button>
+        <button type="button" class="btn btn-secondary btn-sm emoji-btn" data-emoji-target="dm-input" style="padding:10px 10px;">😊</button>
         <input type="text" id="dm-input" placeholder="傳送私訊或貼上影片連結..." />
         <button class="btn btn-primary" id="send-dm-btn">送出</button>
       </div>
@@ -771,13 +787,13 @@
       await updateDoc(doc(db, colName, item.id), { likes: next });
     }
 
-    // 留言互動彈窗與自動置頂／取消置頂
+    // 留言互動彈窗（匿名貼文自動連帶匿名留言）與置頂提醒
     async function openCommentsModal(colName, id) {
       const list = colName === "posts" ? allPosts : allMarketItems;
       const item = list.find(x => x.id === id);
       if (!item) return;
       activeCommentTarget = { col: colName, id };
-      $("comments-modal-title").textContent = colName === "posts" ? "💬 動態留言" : `💬 商品留言：${item.title || ""}`;
+      $("comments-modal-title").textContent = colName === "posts" ? (item.isAnonymous ? "🍃 匿名留言" : "💬 動態留言") : `💬 商品留言：${item.title || ""}`;
       $("comment-input").value = "";
       $("comments-modal").classList.remove("hidden");
       renderCommentsList();
@@ -797,7 +813,7 @@
       box.innerHTML = comments.map(c => `
         <div class="comment-item">
           <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="comment-author">${esc(c.authorName || "KINF 成員")}</span>
+            <span class="comment-author">${esc((col === "posts" && item?.isAnonymous && !isAdmin) ? "匿名回應" : (c.authorName || "KINF 成員"))}</span>
             <span class="timestamp">${fmtTime(c.createdAt)}</span>
           </div>
           <div class="comment-text">${formatMsgText(c.text || "")}</div>
@@ -818,7 +834,7 @@
       const comments = Array.isArray(item.comments) ? item.comments : [];
       const newComment = {
         uid: currentUser.uid,
-        authorName: myProfileData?.displayName || currentUser.displayName || "KINF 成員",
+        authorName: (col === "posts" && item?.isAnonymous) ? "匿名回應" : (myProfileData?.displayName || currentUser.displayName || "KINF 成員"),
         text,
         createdAt: { seconds: Math.floor(Date.now() / 1000) }
       };
@@ -952,6 +968,40 @@
     });
     $("close-mention-btn").onclick = () => $("mention-modal").classList.add("hidden");
 
+    // Emoji 快選彈窗（純 Unicode 國際標準字元，無任何第三方圖檔）
+    const SAFE_EMOJIS = [
+      "😂","🤣","😊","😍","🥰","😘","😎","🥳","🤩","😭","🥺","😱",
+      "😅","🤔","🙄","😤","😡","😴","🤯","🫠","🫡","🤝","👍","👎",
+      "👏","🙌","🙏","💪","❤️","🧡","💛","💚","💙","💜","💔","🔥",
+      "✨","🎉","💯","👀","🐶","🐱","☕","🧋","🍜","🍰","🌟","🍃"
+    ];
+    let activeEmojiTargetId = "";
+    function renderEmojiGrid() {
+      const grid = $("emoji-grid");
+      if (!grid) return;
+      grid.innerHTML = SAFE_EMOJIS.map(em =>
+        `<button type="button" data-pick-emoji="${em}" style="font-size:26px;padding:8px 4px;border:1px solid var(--border);border-radius:12px;background:#fffcfa;cursor:pointer;">${em}</button>`
+      ).join("");
+      grid.querySelectorAll("[data-pick-emoji]").forEach(btn => {
+        btn.onclick = () => {
+          const inp = $(activeEmojiTargetId);
+          if (inp) {
+            inp.value += btn.dataset.pickEmoji;
+            inp.focus();
+          }
+          $("emoji-modal").classList.add("hidden");
+        };
+      });
+    }
+    document.querySelectorAll(".emoji-btn").forEach(btn => {
+      btn.onclick = () => {
+        activeEmojiTargetId = btn.dataset.emojiTarget;
+        renderEmojiGrid();
+        $("emoji-modal").classList.remove("hidden");
+      };
+    });
+    $("close-emoji-btn").onclick = () => $("emoji-modal").classList.add("hidden");
+
     function checkMyRestriction(field, label) {
       if (!myRestriction) return false;
       const ms = getMs(myRestriction[field]);
@@ -1006,7 +1056,6 @@
       $("pending-logout-btn").onclick = async () => { await signOut(auth); location.reload(); };
       $("pending-uid-text").textContent = `你的 ID: ${user.uid}`;
 
-      // 只更新 uid 與 lastSeen，不覆蓋已自訂的暱稱與大頭貼
       await setDoc(doc(db, "users", user.uid), {
         uid: user.uid,
         lastSeen: serverTimestamp()
@@ -1730,22 +1779,30 @@
       }).join("");
     }
 
+    // 成員清單：預設只顯示「好友」或「有私訊紀錄的人」，搜尋時可搜全站
     function renderMembers() {
       const q = $("member-search").value.trim().toLowerCase();
-      const filtered = allMembers.filter(m => (m.displayName || "").toLowerCase().includes(q));
-      $("members-list").innerHTML = filtered.length ? filtered.map(m => {
-        const isMe = m.uid === currentUser?.uid;
+      const filtered = allMembers.filter(m => {
+        if (m.uid === currentUser?.uid) return false;
         const isFriend = myFriends.includes(m.uid);
-        let preview = isMe ? "我自己" : (isFriend ? "好友 · 點擊私訊或看檔案" : "點擊私訊或看檔案");
+        const dmId = getDmRoomId(currentUser.uid, m.uid);
+        const hasDm = allMessages.some(x => x.roomId === dmId);
+        if (!q && !isFriend && !hasDm) return false;
+        return (m.displayName || "").toLowerCase().includes(q);
+      });
+      const emptyMsg = q ? "找不到符合的成員" : "這裡會顯示你的好友與私訊對象，可以在上方搜尋並新增好友！";
+      $("members-list").innerHTML = filtered.length ? filtered.map(m => {
+        const isFriend = myFriends.includes(m.uid);
+        let preview = isFriend ? "好友 · 點擊私訊或看檔案" : "點擊私訊或看檔案";
         let u = { count: 0, hasMention: false };
-        if (!isMe && currentUser) {
+        if (currentUser) {
           const dmId = getDmRoomId(currentUser.uid, m.uid);
           if (activeDmRoomId !== dmId) u = getUnreadInfo(dmId);
           const dmMsgs = allMessages.filter(x => x.roomId === dmId);
           if (dmMsgs.length) { const last = dmMsgs[dmMsgs.length - 1]; preview = `${last.authorUid === currentUser.uid ? "你：" : ""}${last.text || "[圖片]"}`; }
         }
-        return `<div class="user-row" ${isMe ? "" : `data-member-uid="${esc(m.uid)}" style="cursor:pointer;"`} style="padding:10px 0;border-bottom:1px solid var(--border);justify-content:space-between;"><div style="display:flex;align-items:center;gap:10px;min-width:0;">${m.photoURL ? `<img src="${esc(m.photoURL)}" class="avatar"/>` : `<div class="avatar">${esc((m.displayName||"K")[0])}</div>`}<div style="min-width:0;"><div class="user-name">${esc(m.displayName||"KINF 成員")}${!isMe && isFriend ? `<span class="vis-badge friends">好友</span>` : ""}</div><div class="timestamp" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;">${esc(preview)}</div></div></div>${isMe ? "" : `<div style="display:flex;align-items:center;flex-shrink:0;">${u.count > 0 ? `<span class="unread-pill${u.hasMention ? " mention" : ""}">${u.hasMention ? "@ " : ""}${fmtBadge(u.count)}</span>` : ""}<span style="color:var(--primary);font-size:13px;font-weight:700;margin-left:6px;">更多 ›</span></div>`}</div>`;
-      }).join("") : `<div class="empty-state">找不到符合的成員</div>`;
+        return `<div class="user-row" data-member-uid="${esc(m.uid)}" style="cursor:pointer;padding:10px 0;border-bottom:1px solid var(--border);justify-content:space-between;"><div style="display:flex;align-items:center;gap:10px;min-width:0;">${m.photoURL ? `<img src="${esc(m.photoURL)}" class="avatar"/>` : `<div class="avatar">${esc((m.displayName||"K")[0])}</div>`}<div style="min-width:0;"><div class="user-name">${esc(m.displayName||"KINF 成員")}${isFriend ? `<span class="vis-badge friends">好友</span>` : ""}</div><div class="timestamp" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:190px;">${esc(preview)}</div></div></div><div style="display:flex;align-items:center;flex-shrink:0;">${u.count > 0 ? `<span class="unread-pill${u.hasMention ? " mention" : ""}">${u.hasMention ? "@ " : ""}${fmtBadge(u.count)}</span>` : ""}<span style="color:var(--primary);font-size:13px;font-weight:700;margin-left:6px;">更多 ›</span></div></div>`;
+      }).join("") : `<div class="empty-state">${emptyMsg}</div>`;
       $("members-list").querySelectorAll("[data-member-uid]").forEach(el => { el.onclick = () => { const target = allMembers.find(m => m.uid === el.dataset.memberUid); if (target) openMemberAction(target); }; });
     }
 
