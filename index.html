@@ -259,7 +259,7 @@
           <button class="pledge-card-btn" id="open-edit-profile-btn"><span>✏️ 編輯個人檔案與頭貼</span><span>›</span></button>
           <button class="pledge-card-btn" id="open-feedback-btn"><span>💡 給管理員的建議</span><span id="my-fb-badge" class="timestamp">›</span></button>
           <button class="pledge-card-btn" id="open-saved-btn"><span>⭐ 我的珍藏</span><span id="my-saved-badge" class="timestamp">›</span></button>
-          <button class="pledge-card-btn" id="open-pledge-btn"><span>🤝 KINF 安心公約</span><span>›</span></button>
+          <button class="pledge-card-btn" id="open-pledge-btn"><span>🛡️ KINF 安心公約</span><span>›</span></button>
           <button class="admin-card-btn" id="open-admin-btn" style="display: none;"><span>🛡️ 管理員審核後台</span><span id="admin-pending-count">›</span></button>
           <button class="btn btn-secondary" id="logout-btn" style="width:100%;margin-top:14px;">登出帳號</button>
         </div>
@@ -646,17 +646,49 @@
       <button class="btn btn-primary" id="create-room-btn" style="width:100%;margin-top:12px;">確認建立</button>
     </div>
   </div>
+
+  <!-- KINF 安心公約（融合舊版溫暖核心與現行功能） -->
   <div id="pledge-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet">
-      <div class="modal-header"><h3>🤝 KINF 安心公約</h3><button class="btn btn-secondary btn-sm" id="close-pledge-btn">關閉</button></div>
-      <ul style="line-height:1.8;font-size:14px;padding-left:20px;margin:0;">
-        <li><strong>互相尊重：</strong>嚴禁辱罵、騷擾、霸凌與惡意攻擊。</li>
-        <li><strong>保護隱私：</strong>未經同意切勿公開他人真實個資或截圖。</li>
-        <li><strong>市集安全：</strong>市集僅供交流，不涉入任何金流與交易糾紛，請留意面交安全。</li>
-        <li><strong>反詐提醒：</strong>遇到可疑訊息或誘導轉帳，請立刻點擊「🚩 檢舉」。</li>
-      </ul>
+    <div class="modal-sheet" style="max-height:88vh;">
+      <div class="modal-header">
+        <h3>🛡️ KINF 安心公約</h3>
+        <button class="btn btn-secondary btn-sm" id="close-pledge-btn">關閉</button>
+      </div>
+      <div style="background:linear-gradient(135deg,#ff6b6b,#ff9f43);color:#fff;border-radius:18px;padding:18px 16px;text-align:center;margin-bottom:14px;box-shadow:0 8px 20px rgba(255,107,107,0.22);">
+        <div style="font-size:18px;font-weight:900;margin-bottom:8px;">你的去留，由真人守護</div>
+        <div style="font-size:13px;line-height:1.65;opacity:0.95;">
+          「在 KINF，AI 只負責擋下危險，沒有權力決定你的去留；每一個封號與刪除，都必須經過真人的眼睛。」
+        </div>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div style="background:#fffcfa;border:1px solid var(--border);border-radius:16px;padding:14px;">
+          <div style="font-size:14px;font-weight:800;color:var(--primary);margin-bottom:6px;">1. 拒絕冰冷的自動誤封</div>
+          <div style="font-size:13px;line-height:1.6;color:var(--text);">
+            我們不讓演算法或自動化工具直接刪除你的回憶、貼文或帳號。任何檢舉案件都會先進入待審清單，由真人管理員親自了解前因後果後再做決定。
+          </div>
+        </div>
+        <div style="background:#fffcfa;border:1px solid var(--border);border-radius:16px;padding:14px;">
+          <div style="font-size:14px;font-weight:800;color:var(--primary);margin-bottom:6px;">2. 這裡沒有搜尋引擎偷看</div>
+          <div style="font-size:13px;line-height:1.6;color:var(--text);">
+            KINF 預設加上了防搜尋引擎收錄（noindex），並透過白名單審核把外人擋在門外，讓你的生活照片與日常對話只屬於真正信任的人。
+          </div>
+        </div>
+        <div style="background:#fffcfa;border:1px solid var(--border);border-radius:16px;padding:14px;">
+          <div style="font-size:14px;font-weight:800;color:var(--primary);margin-bottom:6px;">3. 你的內容，你作主</div>
+          <div style="font-size:13px;line-height:1.6;color:var(--text);">
+            你隨時可以管理好友名單、切換個人資料公開／隱藏、選擇貼文對象（公開／僅限好友／匿名），也能隨時刪除自己發出的貼文與聊天訊息。
+          </div>
+        </div>
+        <div style="background:#fffcfa;border:1px solid var(--border);border-radius:16px;padding:14px;">
+          <div style="font-size:14px;font-weight:800;color:var(--primary);margin-bottom:6px;">4. 互相尊重與安心交流</div>
+          <div style="font-size:13px;line-height:1.6;color:var(--text);">
+            請保護彼此隱私，切勿惡意攻擊或公開他人個資。市集僅提供交流、不涉入任何金流與交易糾紛；若遇可疑內容，請立即點擊「🚩 檢舉」交由真人管理員處理。
+          </div>
+        </div>
+      </div>
     </div>
   </div>
+
   <div id="report-modal" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-header"><h3>🚩 檢舉內容</h3><button class="btn btn-secondary btn-sm" id="close-report-btn">取消</button></div>
@@ -1367,8 +1399,7 @@
         showToast(isAnonymous ? "已發布匿名小紙條 🍃" : (visibility === "friends" ? "已發布僅限好友動態" : "已發布公開動態"));
       } catch (e) { showToast("發布失敗：可能處於功能限制或權限不足"); }
     };
-
-    // 市集功能
+        // 市集功能
     $("open-new-market-btn").onclick = () => {
       if (checkMyRestriction("noMarketUntil", "上架市集商品")) return;
       $("mk-title").value = ""; $("mk-price").value = ""; $("mk-category").value = "二手"; $("mk-location").value = ""; $("mk-desc").value = "";
@@ -1950,12 +1981,10 @@
     async function acceptFriendReq(req) {
       if (!currentUser || !req) return;
       try {
-        // 1. 先更新申請狀態為 accepted（雙方都能讀到，不會被權限擋）
         await updateDoc(doc(db, "friendRequests", req.id), {
           status: "accepted",
           acceptedAt: serverTimestamp()
         });
-        // 2. 寫入「自己」的好友名單（只改自己的 users 文件，權限 100% 合法）
         const nextFriends = Array.from(new Set([...myFriends, req.fromUid]));
         await setDoc(doc(db, "users", currentUser.uid), { friends: nextFriends }, { merge: true });
         myFriends = nextFriends;
@@ -2020,7 +2049,6 @@
       }).join("");
     }
 
-    // 成員清單：預設只顯示「好友」或「有私訊紀錄的人」，搜尋時可搜全站
     function renderMembers() {
       const q = $("member-search").value.trim().toLowerCase();
       const filtered = allMembers.filter(m => {
@@ -2240,7 +2268,6 @@
         snap.forEach(d => {
           const data = { id: d.id, ...d.data() };
           allFriendReqs.push(data);
-          // 只要這筆申請已同意，且跟自己有關，就把對方加進自己的畫面與名單
           if (data.status === "accepted") {
             if (data.fromUid === currentUser?.uid && data.toUid) acceptedUids.push(data.toUid);
             if (data.toUid === currentUser?.uid && data.fromUid) acceptedUids.push(data.fromUid);
@@ -2250,7 +2277,6 @@
           const merged = Array.from(new Set([...myFriends, ...acceptedUids]));
           if (merged.length !== myFriends.length) {
             myFriends = merged;
-            // 同步存回「自己」的 users 文件
             setDoc(doc(db, "users", currentUser.uid), { friends: myFriends }, { merge: true }).catch(() => {});
           }
         }
