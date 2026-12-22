@@ -92,6 +92,14 @@
     .admin-card-btn { width: 100%; display: none; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 16px; border: 1px solid #ffc9c9; background: #fff5f5; color: var(--danger); font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
     .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
     .modal-sheet { width: 100%; max-width: 600px; max-height: 86vh; overflow-y: auto; background: #fff; border-radius: 24px 24px 0 0; padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); }
+    /* 全螢幕聊天室共用樣式 */
+    .fullscreen-sheet {
+      width: 100%; max-width: 600px; height: 100vh; height: 100dvh;
+      max-height: none !important; border-radius: 0 !important;
+      display: flex; flex-direction: column;
+      padding: calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));
+    }
+    .fullscreen-sheet .chat-box { flex: 1; max-height: none !important; overflow-y: auto; }
     .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
     .modal-header h3 { margin: 0; font-size: 18px; }
     .report-badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #ffe3e3; color: var(--danger); }
@@ -181,13 +189,16 @@
       </section>
 
       <section id="tab-chat" class="hidden">
-        <div class="card">
+        <div class="card" style="display:flex;flex-direction:column;height:calc(100dvh - 148px);margin-bottom:0;">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
             <strong id="current-room-title" style="font-size:15px;">💬 公共大廳</strong>
-            <button class="btn btn-secondary btn-sm hidden" id="open-new-room-btn">＋ 新增聊天室</button>
+            <div style="display:flex;gap:6px;">
+              <button class="btn btn-secondary btn-sm hidden" id="open-new-room-btn">＋ 新增</button>
+              <button class="btn btn-secondary btn-sm" id="open-room-info-btn" style="font-size:15px;">›</button>
+            </div>
           </div>
           <div id="rooms-bar" class="rooms-bar"></div>
-          <div id="chat-messages" class="chat-box"></div>
+          <div id="chat-messages" class="chat-box" style="flex:1;max-height:none;"></div>
           <div id="chat-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
             <img id="chat-img-preview" style="max-height:140px;border-radius:12px;border:1px solid var(--border);" />
             <button id="clear-chat-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;left:6px;padding:2px 8px;">✕</button>
@@ -462,20 +473,18 @@
     </div>
   </div>
 
-  <!-- 群組聊天室彈窗 -->
-  <div id="group-chat-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:88vh;">
-      <div class="modal-header">
-        <div style="min-width:0;">
-          <h3 id="group-chat-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">群組</h3>
-          <div id="group-chat-subtitle" class="timestamp"></div>
+  <!-- 群組全螢幕聊天室 -->
+  <div id="group-chat-modal" class="modal-backdrop hidden" style="align-items:stretch;">
+    <div class="modal-sheet fullscreen-sheet">
+      <div class="modal-header" style="padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:8px;">
+        <button class="btn btn-secondary btn-sm" id="close-group-chat-btn" style="font-size:15px;">⬅️</button>
+        <div style="flex:1;text-align:center;min-width:0;margin:0 8px;">
+          <h3 id="group-chat-title" style="font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">群組</h3>
+          <div id="group-chat-subtitle" class="timestamp" style="font-size:11px;"></div>
         </div>
-        <div style="display:flex;gap:6px;flex-shrink:0;">
-          <button class="btn btn-secondary btn-sm" id="open-group-manage-btn">⚙️ 成員</button>
-          <button class="btn btn-secondary btn-sm" id="close-group-chat-btn">關閉</button>
-        </div>
+        <button class="btn btn-secondary btn-sm" id="open-group-info-btn" style="font-size:15px;">›</button>
       </div>
-      <div id="group-messages" class="chat-box" style="max-height:56vh;"></div>
+      <div id="group-messages" class="chat-box"></div>
       <div id="group-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
         <img id="group-img-preview" style="max-height:140px;border-radius:12px;border:1px solid var(--border);" />
         <button id="clear-group-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;left:6px;padding:2px 8px;">✕</button>
@@ -551,14 +560,15 @@
     </div>
   </div>
 
-  <!-- 獨立私訊彈窗 -->
-  <div id="dm-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:88vh;">
-      <div class="modal-header">
-        <h3 id="dm-modal-title">私訊</h3>
-        <button class="btn btn-secondary btn-sm" id="close-dm-btn">關閉</button>
+  <!-- 獨立全螢幕私訊彈窗 -->
+  <div id="dm-modal" class="modal-backdrop hidden" style="align-items:stretch;">
+    <div class="modal-sheet fullscreen-sheet">
+      <div class="modal-header" style="padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:8px;">
+        <button class="btn btn-secondary btn-sm" id="close-dm-btn" style="font-size:15px;">⬅️</button>
+        <h3 id="dm-modal-title" style="flex:1;text-align:center;margin:0 8px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">私訊</h3>
+        <button class="btn btn-secondary btn-sm" id="open-dm-info-btn" style="font-size:15px;">›</button>
       </div>
-      <div id="dm-messages" class="chat-box" style="max-height:56vh;"></div>
+      <div id="dm-messages" class="chat-box"></div>
       <div id="dm-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
         <img id="dm-img-preview" style="max-height:140px;border-radius:12px;border:1px solid var(--border);" />
         <button id="clear-dm-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;left:6px;padding:2px 8px;">✕</button>
@@ -572,6 +582,52 @@
         <button type="button" class="btn btn-secondary btn-sm emoji-btn" data-emoji-target="dm-input" style="padding:10px 10px;">😊</button>
         <input type="text" id="dm-input" placeholder="傳送私訊或貼上影片連結..." />
         <button class="btn btn-primary" id="send-dm-btn">送出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 聊天室資訊（全螢幕共用面板：搜尋、暱稱、圖片、連結、群組成員） -->
+  <div id="chat-info-modal" class="modal-backdrop hidden" style="align-items:stretch;">
+    <div class="modal-sheet fullscreen-sheet">
+      <div class="modal-header" style="padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:10px;">
+        <button class="btn btn-secondary btn-sm" id="close-chat-info-btn" style="font-size:15px;">⬅️</button>
+        <h3 id="ci-title" style="flex:1;text-align:center;margin:0 8px;font-size:16px;">聊天室資訊</h3>
+        <div style="width:42px;"></div>
+      </div>
+
+      <!-- 雙方私人暱稱設定 -->
+      <div class="card" style="padding:12px;margin-bottom:10px;">
+        <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">✏️ 私人暱稱 / 備註（僅自己可見）</div>
+        <div style="display:flex;gap:8px;">
+          <input type="text" id="ci-nick-input" placeholder="例如：小明（高中死黨）" style="padding:8px 12px;font-size:14px;" />
+          <button class="btn btn-primary btn-sm" id="ci-save-nick-btn" style="flex-shrink:0;">儲存</button>
+        </div>
+      </div>
+
+      <!-- 分頁切換 -->
+      <div class="sub-tabs" style="margin-bottom:10px;">
+        <button class="sub-tab-btn active" id="ci-tab-search">🔍 搜尋</button>
+        <button class="sub-tab-btn" id="ci-tab-media">🖼️ 圖片</button>
+        <button class="sub-tab-btn" id="ci-tab-links">🔗 連結</button>
+        <button class="sub-tab-btn hidden" id="ci-tab-members">👥 成員</button>
+      </div>
+
+      <!-- 內容顯示區 -->
+      <div style="flex:1;overflow-y:auto;">
+        <div id="ci-view-search">
+          <input type="search" id="ci-search-input" placeholder="輸入關鍵字搜尋傳過的訊息..." style="margin-bottom:10px;" />
+          <div id="ci-search-results"></div>
+        </div>
+        <div id="ci-view-media" class="hidden">
+          <div id="ci-media-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;"></div>
+        </div>
+        <div id="ci-view-links" class="hidden">
+          <div id="ci-links-list"></div>
+        </div>
+        <div id="ci-view-members" class="hidden">
+          <div id="ci-members-list"></div>
+          <button class="btn btn-primary btn-sm" id="ci-open-gm-btn" style="width:100%;margin-top:12px;">⚙️ 管理群組成員 / 新增或移出</button>
+        </div>
       </div>
     </div>
   </div>
@@ -711,6 +767,10 @@
     const fmtTime = ts => { const ms = getMs(ts); if (!ms) return "剛剛"; const d = new Date(ms); return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}`; };
     const getTodayKey = () => { const d = new Date(); return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`; };
     const esc = (s="") => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+
+    // 私人暱稱輔助函式
+    const getNickKey = rid => `kinf_nick_${currentUser?.uid || "anon"}_${rid}`;
+    const getRoomNick = rid => localStorage.getItem(getNickKey(rid)) || "";
 
     // 珍藏功能
     const getSavedKey = type => `kinf_saved_${currentUser?.uid || "anon"}_${type}`;
@@ -1513,7 +1573,8 @@
       const list = [{ id: "general", name: "公共大廳" }, ...allRooms];
       const cur = list.find(r => r.id === activeRoomId) || list[0];
       activeRoomId = cur.id;
-      $("current-room-title").textContent = `💬 ${cur.name}`;
+      const customNick = getRoomNick(cur.id);
+      $("current-room-title").textContent = `💬 ${customNick || cur.name}`;
       const canDel = isAdmin && cur.id !== "general";
       const inChatTab = !$("tab-chat").classList.contains("hidden");
       $("rooms-bar").innerHTML = list.map(r => {
@@ -1549,7 +1610,8 @@
       if (!currentUser || member.uid === currentUser.uid) return;
       activeDmRoomId = getDmRoomId(currentUser.uid, member.uid);
       markRoomRead(activeDmRoomId);
-      $("dm-modal-title").textContent = `🔒 與 ${member.displayName || "好友"} 私訊`;
+      const customNick = getRoomNick(activeDmRoomId);
+      $("dm-modal-title").textContent = `🔒 ${customNick || member.displayName || "好友"}`;
       $("dm-modal").classList.remove("hidden"); renderDmMsgs(); renderMembers();
     }
     $("close-dm-btn").onclick = () => { $("dm-modal").classList.add("hidden"); activeDmRoomId = ""; };
@@ -1616,7 +1678,8 @@
     function openGroupChat(groupId) {
       const g = allGroups.find(x => x.id === groupId); if (!g) return;
       activeGroupId = groupId; markRoomRead("group_" + activeGroupId);
-      $("group-chat-title").textContent = `🗂️ ${g.name}`;
+      const customNick = getRoomNick("group_" + groupId);
+      $("group-chat-title").textContent = `🗂️ ${customNick || g.name}`;
       $("group-chat-subtitle").textContent = `組長：${g.ownerName || "成員"} · 共 ${(g.members || []).length} 人`;
       $("group-chat-modal").classList.remove("hidden"); renderGroupMsgs(); renderGroups();
     }
@@ -1656,7 +1719,6 @@
       box.querySelectorAll("[data-rg]").forEach(b => b.onclick = () => { const m = msgs.find(x => x.id === b.dataset.rg); if (m) openReport({ type: "message", id: m.id, content: m.text || "[圖片訊息]", author: m.authorName, authorUid: m.authorUid }); });
     }
 
-    $("open-group-manage-btn").onclick = () => { if (activeGroupId) { renderGroupManage(); $("group-manage-modal").classList.remove("hidden"); } };
     $("close-gm-btn").onclick = () => $("group-manage-modal").classList.add("hidden");
 
     function renderGroupManage() {
@@ -1689,6 +1751,153 @@
       if (!confirm(`確定要退出群組「${g.name}」嗎？`)) return;
       await updateDoc(doc(db, "groups", g.id), { members: g.members.filter(id => id !== currentUser.uid) });
       $("group-manage-modal").classList.add("hidden"); $("group-chat-modal").classList.add("hidden"); activeGroupId = ""; showToast(`已退出「${g.name}」`);
+    };
+
+    // ===== 聊天室資訊面板（搜尋 / 私人暱稱 / 圖片 / 連結 / 群組成員） =====
+    let ciRoomId = "", ciIsGroup = false, ciGroupId = "";
+
+    function openChatInfo(roomId, title, isGroup = false, groupId = "") {
+      ciRoomId = roomId;
+      ciIsGroup = isGroup;
+      ciGroupId = groupId;
+      const customNick = getRoomNick(roomId);
+      $("ci-title").textContent = customNick || title || "聊天室資訊";
+      $("ci-nick-input").value = customNick;
+      $("ci-search-input").value = "";
+      $("ci-tab-members").classList.toggle("hidden", !isGroup);
+      switchCiTab("search");
+      renderCiSearch();
+      renderCiMedia();
+      renderCiLinks();
+      if (isGroup) renderCiMembers();
+      $("chat-info-modal").classList.remove("hidden");
+    }
+
+    function switchCiTab(tab) {
+      ["search", "media", "links", "members"].forEach(t => {
+        $(`ci-tab-${t}`).classList.toggle("active", t === tab);
+        $(`ci-view-${t}`).classList.toggle("hidden", t !== tab);
+      });
+    }
+
+    $("ci-tab-search").onclick = () => { switchCiTab("search"); renderCiSearch(); };
+    $("ci-tab-media").onclick = () => { switchCiTab("media"); renderCiMedia(); };
+    $("ci-tab-links").onclick = () => { switchCiTab("links"); renderCiLinks(); };
+    $("ci-tab-members").onclick = () => { switchCiTab("members"); renderCiMembers(); };
+    $("close-chat-info-btn").onclick = () => $("chat-info-modal").classList.add("hidden");
+
+    $("open-dm-info-btn").onclick = () => {
+      if (!activeDmRoomId) return;
+      openChatInfo(activeDmRoomId, $("dm-modal-title").textContent, false, "");
+    };
+    $("open-group-info-btn").onclick = () => {
+      if (!activeGroupId) return;
+      openChatInfo("group_" + activeGroupId, $("group-chat-title").textContent, true, activeGroupId);
+    };
+    $("open-room-info-btn").onclick = () => {
+      openChatInfo(activeRoomId, $("current-room-title").textContent, false, "");
+    };
+
+    $("ci-save-nick-btn").onclick = () => {
+      if (!ciRoomId) return;
+      const val = ($("ci-nick-input").value || "").trim();
+      if (val) {
+        localStorage.setItem(getNickKey(ciRoomId), val);
+        $("ci-title").textContent = val;
+        if (ciRoomId === activeDmRoomId) $("dm-modal-title").textContent = `🔒 ${val}`;
+        if (ciIsGroup && ciGroupId === activeGroupId) $("group-chat-title").textContent = `🗂️ ${val}`;
+        if (ciRoomId === activeRoomId) $("current-room-title").textContent = `💬 ${val}`;
+        showToast("已儲存私人暱稱（僅自己可見）");
+      } else {
+        localStorage.removeItem(getNickKey(ciRoomId));
+        showToast("已清除私人暱稱");
+      }
+    };
+
+    function renderCiSearch() {
+      const q = ($("ci-search-input").value || "").trim().toLowerCase();
+      const box = $("ci-search-results");
+      const msgs = allMessages.filter(m => (m.roomId || "general") === ciRoomId && (m.text || "").trim());
+      if (!q) {
+        box.innerHTML = `<div class="empty-state">輸入關鍵字，搜尋這間聊天室傳過的文字</div>`;
+        return;
+      }
+      const hits = msgs.filter(m => (m.text || "").toLowerCase().includes(q));
+      if (!hits.length) {
+        box.innerHTML = `<div class="empty-state">找不到包含「${esc(q)}」的訊息</div>`;
+        return;
+      }
+      box.innerHTML = hits.reverse().map(m => `
+        <div class="comment-item">
+          <div style="display:flex;justify-content:space-between;align-items:center;">
+            <span class="comment-author">${esc(m.authorName || "成員")}</span>
+            <span class="timestamp">${fmtTime(m.createdAt)}</span>
+          </div>
+          <div class="comment-text">${esc(m.text)}</div>
+        </div>
+      `).join("");
+    }
+    $("ci-search-input").oninput = renderCiSearch;
+
+    function renderCiMedia() {
+      const grid = $("ci-media-grid");
+      const imgs = allMessages.filter(m => (m.roomId || "general") === ciRoomId && m.imageUrl).reverse();
+      if (!imgs.length) {
+        grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1;">這裡還沒有傳過任何圖片</div>`;
+        return;
+      }
+      grid.innerHTML = imgs.map(m => `
+        <img src="${esc(m.imageUrl)}" style="width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:10px;border:1px solid var(--border);" />
+      `).join("");
+    }
+
+    function renderCiLinks() {
+      const list = $("ci-links-list");
+      const msgs = allMessages.filter(m => (m.roomId || "general") === ciRoomId && m.text);
+      const links = [];
+      const urlRegex = /https?:\/\/[^\s]+/gi;
+      msgs.forEach(m => {
+        const found = (m.text || "").match(urlRegex);
+        if (found) found.forEach(u => links.push({ url: u, author: m.authorName || "成員", time: m.createdAt }));
+      });
+      if (!links.length) {
+        list.innerHTML = `<div class="empty-state">這裡還沒有分享過任何連結</div>`;
+        return;
+      }
+      list.innerHTML = links.reverse().map(item => `
+        <div class="comment-item">
+          <a href="${esc(item.url)}" target="_blank" rel="noopener noreferrer" style="color:var(--primary);font-size:13px;word-break:break-all;font-weight:700;">${esc(item.url)}</a>
+          <div class="timestamp" style="margin-top:3px;">${esc(item.author)} · ${fmtTime(item.time)}</div>
+        </div>
+      `).join("");
+    }
+
+    function renderCiMembers() {
+      const box = $("ci-members-list");
+      const g = allGroups.find(x => x.id === ciGroupId);
+      if (!g) { box.innerHTML = ""; return; }
+      const members = Array.isArray(g.members) ? g.members : [];
+      box.innerHTML = members.map(uid => {
+        const m = allMembers.find(x => x.uid === uid) || { uid, displayName: uid === g.ownerUid ? (g.ownerName || "組長") : "KINF 成員", photoURL: "" };
+        const isOwner = uid === g.ownerUid;
+        return `
+          <div class="user-row" style="justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--border);">
+            <div style="display:flex;align-items:center;gap:10px;">
+              ${m.photoURL ? `<img src="${esc(m.photoURL)}" class="avatar"/>` : `<div class="avatar">${esc((m.displayName||"K")[0])}</div>`}
+              <div class="user-name">${esc(m.displayName || "KINF 成員")}</div>
+            </div>
+            <span class="vis-badge ${isOwner ? "leader" : ""}">${isOwner ? "組長" : "成員"}</span>
+          </div>
+        `;
+      }).join("");
+    }
+    $("ci-open-gm-btn").onclick = () => {
+      $("chat-info-modal").classList.add("hidden");
+      if (ciGroupId) {
+        activeGroupId = ciGroupId;
+        renderGroupManage();
+        $("group-manage-modal").classList.remove("hidden");
+      }
     };
 
     function openMemberAction(member) { selectedActionMember = member; $("member-action-name").textContent = member.displayName || "KINF 成員"; $("member-action-modal").classList.remove("hidden"); }
@@ -1957,6 +2166,7 @@
         if (activeDmRoomId) markRoomRead(activeDmRoomId);
         if (activeGroupId) markRoomRead("group_" + activeGroupId);
         renderRooms(); renderMsgs(); renderDmMsgs(); renderMembers(); renderGroups(); renderGroupMsgs(); updateUnreadBadges();
+        if (!$("chat-info-modal").classList.contains("hidden")) { renderCiSearch(); renderCiMedia(); renderCiLinks(); }
       });
       onSnapshot(collection(db, "groups"), snap => {
         allGroups = []; snap.forEach(d => allGroups.push({ id: d.id, ...d.data() }));
@@ -1966,6 +2176,7 @@
           const cur = allGroups.find(x => x.id === activeGroupId);
           if (cur) { $("group-chat-subtitle").textContent = `組長：${cur.ownerName || "成員"} · 共 ${(cur.members || []).length} 人`; if (!$("group-manage-modal").classList.contains("hidden")) renderGroupManage(); }
         }
+        if (!$("chat-info-modal").classList.contains("hidden") && ciIsGroup) renderCiMembers();
       });
       onSnapshot(collection(db, "users"), snap => {
         allMembers = [];
