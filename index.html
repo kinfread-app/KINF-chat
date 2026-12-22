@@ -1935,7 +1935,8 @@
         const myNext = myFriends.filter(id => id !== targetUid);
         const other = allMembers.find(m => m.uid === targetUid);
         await setDoc(doc(db, "users", currentUser.uid), { friends: myNext }, { merge: true });
-        await setDoc(doc(db, "users", targetUid), { friends: (other?.friends || []).filter(id => id !== currentUser.uid) }, { merge: true });
+        await setDoc(doc(db, "users", targetUid), { friends: (other?.friends || []).filter(id => id !== currentUser.uid) }, { merge: true }).catch(() => {});
+        myFriends = myNext;
         showToast("已解除好友");
       } else if (sentReq) { await deleteDoc(doc(db, "friendRequests", sentReq.id)); showToast("已取消好友申請"); }
       else if (recvReq) { await acceptFriendReq(recvReq); }
@@ -1947,11 +1948,24 @@
     };
 
     async function acceptFriendReq(req) {
-      const other = allMembers.find(m => m.uid === req.fromUid);
-      await setDoc(doc(db, "users", currentUser.uid), { friends: Array.from(new Set([...myFriends, req.fromUid])) }, { merge: true });
-      await setDoc(doc(db, "users", req.fromUid), { friends: Array.from(new Set([...(other?.friends || []), currentUser.uid])) }, { merge: true });
-      await deleteDoc(doc(db, "friendRequests", req.id));
-      showToast(`已同意「${req.fromName}」的好友申請！`);
+      if (!currentUser || !req) return;
+      try {
+        // 1. 先更新申請狀態為 accepted（雙方都能讀到，不會被權限擋）
+        await updateDoc(doc(db, "friendRequests", req.id), {
+          status: "accepted",
+          acceptedAt: serverTimestamp()
+        });
+        // 2. 寫入「自己」的好友名單（只改自己的 users 文件，權限 100% 合法）
+        const nextFriends = Array.from(new Set([...myFriends, req.fromUid]));
+        await setDoc(doc(db, "users", currentUser.uid), { friends: nextFriends }, { merge: true });
+        myFriends = nextFriends;
+        showToast(`已同意「${req.fromName}」的好友申請！`);
+        renderFriendRequests();
+        renderMembers();
+        renderPosts();
+      } catch (e) {
+        showToast("同意失敗：" + (e.message || e.code));
+      }
     }
 
     function renderFriendRequests() {
@@ -2221,8 +2235,29 @@
         if (!$("admin-members-view").classList.contains("hidden")) renderAdminMembers();
       });
       onSnapshot(collection(db, "friendRequests"), snap => {
-        allFriendReqs = []; snap.forEach(d => allFriendReqs.push({ id: d.id, ...d.data() }));
-        renderFriendRequests(); renderAddFriendResults();
+        allFriendReqs = [];
+        const acceptedUids = [];
+        snap.forEach(d => {
+          const data = { id: d.id, ...d.data() };
+          allFriendReqs.push(data);
+          // 只要這筆申請已同意，且跟自己有關，就把對方加進自己的畫面與名單
+          if (data.status === "accepted") {
+            if (data.fromUid === currentUser?.uid && data.toUid) acceptedUids.push(data.toUid);
+            if (data.toUid === currentUser?.uid && data.fromUid) acceptedUids.push(data.fromUid);
+          }
+        });
+        if (acceptedUids.length && currentUser) {
+          const merged = Array.from(new Set([...myFriends, ...acceptedUids]));
+          if (merged.length !== myFriends.length) {
+            myFriends = merged;
+            // 同步存回「自己」的 users 文件
+            setDoc(doc(db, "users", currentUser.uid), { friends: myFriends }, { merge: true }).catch(() => {});
+          }
+        }
+        renderFriendRequests();
+        renderAddFriendResults();
+        renderMembers();
+        renderPosts();
         if (viewingProfileMember) renderUserProfileContent();
       });
       checkIsAdmin(currentUser?.email).then(ok => {
