@@ -331,17 +331,35 @@
     </nav>
   </div>
 
-  <!-- 新增限時動態彈窗 -->
+  <!-- 新增限時動態彈窗（含類 IG 相片編輯器） -->
   <div id="new-story-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet">
+    <div class="modal-sheet" style="max-height:92vh;">
       <div class="modal-header">
         <h3>✨ 新增限時動態</h3>
         <button class="btn btn-secondary btn-sm" id="close-new-story-btn">關閉</button>
       </div>
-      <textarea id="story-text-input" rows="3" placeholder="寫一句今天的小心情（可只發文字，或搭配照片）..."></textarea>
-      <div id="story-img-preview-wrap" class="hidden" style="position:relative;margin-top:10px;">
-        <img id="story-img-preview" style="width:100%;max-height:280px;object-fit:cover;border-radius:14px;border:1px solid var(--border);" />
-        <button id="clear-story-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:8px;right:8px;">✕</button>
+      <textarea id="story-text-input" rows="2" placeholder="寫一句今天的小心情（可只發文字，或搭配照片）..."></textarea>
+      <div id="story-img-preview-wrap" class="hidden" style="margin-top:10px;">
+        <div style="position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#111;display:flex;align-items:center;justify-content:center;height:260px;">
+          <canvas id="story-edit-canvas" style="max-width:100%;max-height:100%;"></canvas>
+          <button id="clear-story-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:8px;right:8px;">✕</button>
+        </div>
+        <!-- 類 IG 編輯控制列 -->
+        <div style="margin-top:8px;background:#fffcfa;border:1px solid var(--border);border-radius:12px;padding:8px 10px;">
+          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+            <span style="font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0;">縮放</span>
+            <input type="range" id="story-zoom-range" min="1" max="2.5" step="0.05" value="1" style="flex:1;" />
+            <button type="button" class="btn btn-secondary btn-sm" id="story-rotate-btn">↻ 旋轉</button>
+            <button type="button" class="btn btn-secondary btn-sm" id="story-flip-btn">⇄ 翻轉</button>
+          </div>
+          <div id="story-filters-bar" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;">
+            <button type="button" class="cat-pill active" data-sfilter="none">原圖</button>
+            <button type="button" class="cat-pill" data-sfilter="brightness(1.15) contrast(1.08)">明亮</button>
+            <button type="button" class="cat-pill" data-sfilter="sepia(0.55) contrast(1.05)">復古</button>
+            <button type="button" class="cat-pill" data-sfilter="grayscale(1) contrast(1.1)">黑白</button>
+            <button type="button" class="cat-pill" data-sfilter="saturate(1.4) brightness(1.06)">暖陽</button>
+          </div>
+        </div>
       </div>
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
         <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
@@ -740,6 +758,8 @@
         await updateDoc(doc(db, colName, id), { hasUnreadComment: false });
       }
     }
+
+    // 留言區顯示頭像並可點擊進個人檔案 / 加好友 / 私訊
     function renderCommentsList() {
       if (!activeCommentTarget) return;
       const { col, id } = activeCommentTarget;
@@ -748,15 +768,38 @@
       const box = $("comments-list");
       const comments = Array.isArray(item?.comments) ? item.comments : [];
       if (!comments.length) { box.innerHTML = `<div class="empty-state">目前還沒有留言，快來搶頭香！</div>`; return; }
-      box.innerHTML = comments.map(c => `
-        <div class="comment-item">
-          <div style="display:flex;justify-content:space-between;align-items:center;">
-            <span class="comment-author">${esc((col === "posts" && item?.isAnonymous && !isAdmin) ? "匿名回應" : (c.authorName || "KINF 成員"))}</span>
-            <span class="timestamp">${fmtTime(c.createdAt)}</span>
+      const isAnonPost = col === "posts" && item?.isAnonymous;
+      box.innerHTML = comments.map(c => {
+        const hideUser = isAnonPost && !isAdmin;
+        const member = allMembers.find(m => m.uid === c.uid) || {};
+        const name = hideUser ? "匿名回應" : (member.displayName || c.authorName || "KINF 成員");
+        const photo = hideUser ? "" : (member.photoURL || c.authorPhoto || "");
+        const canClick = !hideUser && c.uid && c.uid !== currentUser?.uid;
+        return `
+        <div class="comment-item" style="display:flex;gap:10px;align-items:flex-start;">
+          <div ${canClick ? `data-cmt-uid="${esc(c.uid)}" style="cursor:pointer;flex-shrink:0;"` : `style="flex-shrink:0;"`}>
+            ${hideUser
+              ? `<div class="avatar" style="width:34px;height:34px;font-size:16px;background:#e6fcf5;color:#087f5b;cursor:default;">🍃</div>`
+              : (photo ? `<img src="${esc(photo)}" class="avatar" style="width:34px;height:34px;" />` : `<div class="avatar" style="width:34px;height:34px;font-size:14px;">${esc(name[0])}</div>`)}
           </div>
-          <div class="comment-text">${formatMsgText(c.text || "")}</div>
+          <div style="flex:1;min-width:0;">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <span class="comment-author" ${canClick ? `data-cmt-uid="${esc(c.uid)}" style="cursor:pointer;"` : ""}>${esc(name)}</span>
+              <span class="timestamp">${fmtTime(c.createdAt)}</span>
+            </div>
+            <div class="comment-text">${formatMsgText(c.text || "")}</div>
+          </div>
         </div>
-      `).join("");
+      `;
+      }).join("");
+      box.querySelectorAll("[data-cmt-uid]").forEach(el => {
+        el.onclick = () => {
+          const uid = el.dataset.cmtUid;
+          const m = allMembers.find(x => x.uid === uid) || { uid, displayName: "KINF 成員", photoURL: "" };
+          $("comments-modal").classList.add("hidden");
+          openMemberAction(m);
+        };
+      });
       box.scrollTop = box.scrollHeight;
     }
     $("close-comments-btn").onclick = () => { $("comments-modal").classList.add("hidden"); activeCommentTarget = null; };
@@ -771,6 +814,7 @@
       const newComment = {
         uid: currentUser.uid,
         authorName: (col === "posts" && item?.isAnonymous) ? "匿名回應" : (myProfileData?.displayName || currentUser.displayName || "KINF 成員"),
+        authorPhoto: (col === "posts" && item?.isAnonymous) ? "" : (myProfileData?.photoURL || currentUser.photoURL || ""),
         text, createdAt: { seconds: Math.floor(Date.now() / 1000) }
       };
       const authorUid = col === "posts" ? item.authorUid : item.sellerUid;
@@ -804,7 +848,7 @@
       el.querySelectorAll("[data-unsaved-id]").forEach(b => b.onclick = () => { toggleSaveItem(activeSavedTab, b.dataset.unsavedId); renderSavedModal(); });
     }
 
-    // ===== 限時動態（24 小時，⭐️ 按鈕） =====
+    // ===== 限時動態（24 小時，⭐️ 按鈕 + 類 IG 相片編輯器） =====
     function getActiveStories() {
       const cutoff = Date.now() - 24 * 60 * 60 * 1000;
       return allStories
@@ -862,27 +906,74 @@
       });
     }
 
+    let storyRawImg = null, storyEditState = { zoom: 1, rotate: 0, flip: 1, filter: "none" };
+
+    function drawStoryCanvas() {
+      const canvas = $("story-edit-canvas");
+      if (!canvas || !storyRawImg) return;
+      const ctx = canvas.getContext("2d");
+      const cw = 720, ch = 960;
+      canvas.width = cw; canvas.height = ch;
+      ctx.save();
+      ctx.fillStyle = "#111";
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.filter = storyEditState.filter || "none";
+      ctx.translate(cw / 2, ch / 2);
+      ctx.rotate((storyEditState.rotate * Math.PI) / 180);
+      ctx.scale(storyEditState.flip * storyEditState.zoom, storyEditState.zoom);
+      const scale = Math.min(cw / storyRawImg.width, ch / storyRawImg.height);
+      const dw = storyRawImg.width * scale, dh = storyRawImg.height * scale;
+      ctx.drawImage(storyRawImg, -dw / 2, -dh / 2, dw, dh);
+      ctx.restore();
+    }
+
     function openNewStoryModal() {
-      $("story-text-input").value = ""; selectedStoryImg = "";
+      $("story-text-input").value = ""; selectedStoryImg = ""; storyRawImg = null;
+      storyEditState = { zoom: 1, rotate: 0, flip: 1, filter: "none" };
+      $("story-zoom-range").value = "1";
+      $("story-filters-bar").querySelectorAll(".cat-pill").forEach(b => b.classList.toggle("active", b.dataset.sfilter === "none"));
       $("story-img-input").value = ""; $("story-img-preview-wrap").classList.add("hidden");
       $("new-story-modal").classList.remove("hidden");
     }
     $("close-new-story-btn").onclick = () => $("new-story-modal").classList.add("hidden");
-    $("story-img-input").onchange = async e => {
+    $("story-img-input").onchange = e => {
       const file = e.target.files?.[0]; if (!file) return;
-      try { selectedStoryImg = await compressImg(file, 960, 0.72); $("story-img-preview").src = selectedStoryImg; $("story-img-preview-wrap").classList.remove("hidden"); }
-      catch { showToast("圖片讀取失敗，請換一張試試"); }
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          storyRawImg = img;
+          storyEditState = { zoom: 1, rotate: 0, flip: 1, filter: "none" };
+          $("story-zoom-range").value = "1";
+          $("story-img-preview-wrap").classList.remove("hidden");
+          drawStoryCanvas();
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
     };
-    $("clear-story-img-btn").onclick = () => { selectedStoryImg = ""; $("story-img-input").value = ""; $("story-img-preview-wrap").classList.add("hidden"); };
+    $("story-zoom-range").oninput = e => { storyEditState.zoom = Number(e.target.value) || 1; drawStoryCanvas(); };
+    $("story-rotate-btn").onclick = () => { storyEditState.rotate = (storyEditState.rotate + 90) % 360; drawStoryCanvas(); };
+    $("story-flip-btn").onclick = () => { storyEditState.flip = storyEditState.flip * -1; drawStoryCanvas(); };
+    $("story-filters-bar").querySelectorAll(".cat-pill").forEach(btn => {
+      btn.onclick = () => {
+        $("story-filters-bar").querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        storyEditState.filter = btn.dataset.sfilter || "none";
+        drawStoryCanvas();
+      };
+    });
+    $("clear-story-img-btn").onclick = () => { selectedStoryImg = ""; storyRawImg = null; $("story-img-input").value = ""; $("story-img-preview-wrap").classList.add("hidden"); };
     $("publish-story-btn").onclick = async () => {
       if (!currentUser) return;
       if (checkMyRestriction("noPostUntil", "發布限時動態")) return;
       const text = $("story-text-input").value.trim();
-      if (!text && !selectedStoryImg) { showToast("請上傳照片或輸入文字"); return; }
+      if (!text && !storyRawImg) { showToast("請上傳照片或輸入文字"); return; }
       const btn = $("publish-story-btn"); btn.disabled = true; btn.textContent = "發布中...";
       try {
+        const finalImg = storyRawImg ? $("story-edit-canvas").toDataURL("image/jpeg", 0.78) : "";
         await addDoc(collection(db, "stories"), {
-          text, imageUrl: selectedStoryImg || "", authorUid: currentUser.uid,
+          text, imageUrl: finalImg, authorUid: currentUser.uid,
           authorName: myProfileData?.displayName || currentUser.displayName || "KINF 成員",
           authorPhoto: myProfileData?.photoURL || currentUser.photoURL || "",
           createdAt: serverTimestamp()
