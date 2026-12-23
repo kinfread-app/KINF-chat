@@ -2,365 +2,563 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="robots" content="index, follow" />
-  <meta name="theme-color" content="#ff6b6b" />
-  <title>KINF</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>KINF — 我們的小天地</title>
   <style>
     :root {
-      --primary: #ff6b6b; --bg: #fff9f5; --card: #ffffff;
-      --text: #2d3436; --muted: #636e72; --border: #f1e6e0;
-      --success: #00b894; --danger: #d63031; --warn: #e17055;
-      --shadow: 0 8px 24px rgba(255, 107, 107, 0.1);
+      --bg: #fff8f3;
+      --card: #ffffff;
+      --primary: #ff6b6b;
+      --primary-dark: #ee5253;
+      --text: #2f2a2a;
+      --muted: #8a7f7f;
+      --border: #f0e4dc;
+      --danger: #e03131;
+      --success: #2b8a3e;
+      --warn: #e67700;
     }
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); padding-bottom: 84px; }
+    * { box-sizing: border-box; }
+    html, body {
+      overscroll-behavior-y: contain;
+    }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 84px;
+    }
     .hidden { display: none !important; }
-    #auth-screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; background: linear-gradient(160deg, #fff5f5 0%, #fff9f5 100%); }
-    .brand-logo { width: 84px; height: 84px; border-radius: 26px; background: linear-gradient(135deg, var(--primary), #ff9f43); display: flex; align-items: center; justify-content: center; font-size: 40px; color: #fff; font-weight: 900; box-shadow: 0 12px 28px rgba(255, 107, 107, 0.28); margin: 0 auto 18px; }
-    .auth-card { width: 100%; max-width: 380px; background: var(--card); border-radius: 24px; padding: 32px 24px; box-shadow: var(--shadow); border: 1px solid var(--border); }
-    .auth-card h1 { margin: 0 0 8px; font-size: 28px; letter-spacing: 1px; }
-    .auth-card p { margin: 0 0 24px; color: var(--muted); font-size: 14px; line-height: 1.6; }
-    .google-btn { width: 100%; display: flex; align-items: center; justify-content: center; gap: 10px; padding: 14px 16px; border: 1px solid #dfe6e9; border-radius: 14px; background: #fff; color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; }
-    header { position: sticky; top: 0; z-index: 50; background: rgba(255, 249, 245, 0.92); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 12px 16px; display: flex; align-items: center; justify-content: space-between; }
-    header h2 { margin: 0; font-size: 20px; font-weight: 800; color: var(--primary); display: flex; align-items: center; gap: 6px; }
-    .container { max-width: 600px; margin: 0 auto; padding: 16px; }
-    .card { background: var(--card); border-radius: 20px; padding: 16px; margin-bottom: 14px; border: 1px solid var(--border); box-shadow: 0 4px 14px rgba(0, 0, 0, 0.03); }
-    textarea, input[type="text"], input[type="search"], input[type="number"], select { width: 100%; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font-size: 15px; font-family: inherit; background: #fffcfa; color: var(--text); outline: none; }
-    .btn { border: none; border-radius: 12px; padding: 10px 16px; font-size: 14px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+    .container { max-width: 640px; margin: 0 auto; padding: 14px; }
+
+    /* Auth */
+    #auth-screen {
+      min-height: 100vh; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; padding: 24px;
+    }
+    .auth-card {
+      background: var(--card); border-radius: 24px; padding: 36px 24px;
+      width: 100%; max-width: 400px; box-shadow: 0 12px 32px rgba(255,107,107,0.12);
+      border: 1px solid var(--border);
+    }
+    .logo { font-size: 40px; font-weight: 900; letter-spacing: 3px; color: var(--primary); margin: 0; }
+    .tagline { color: var(--muted); margin: 8px 0 24px; font-size: 15px; }
+    .google-btn {
+      width: 100%; border: 1px solid var(--border); background: #fff; color: var(--text);
+      padding: 12px 16px; border-radius: 14px; font-size: 15px; font-weight: 700;
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
+    }
+
+    /* Header */
+    header {
+      position: sticky; top: 0; z-index: 20;
+      background: rgba(255,248,243,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      max-width: 640px; margin: 0 auto; padding: 12px 16px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .header-title { font-size: 20px; font-weight: 900; color: var(--primary); letter-spacing: 1px; }
+
+    /* Cards & Buttons */
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
+      padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.03);
+    }
+    .pinned-card { border: 2px solid #ffd43b; background: #fffdf0; }
+    .pinned-banner {
+      display: inline-flex; align-items: center; gap: 4px;
+      background: #fff3bf; color: #e67700; font-size: 11px; font-weight: 800;
+      padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
+    }
+    .btn {
+      border: none; border-radius: 12px; padding: 9px 14px;
+      font-size: 14px; font-weight: 700; cursor: pointer;
+    }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
     .btn-primary { background: var(--primary); color: #fff; }
-    .btn-secondary { background: #f5ebe6; color: var(--text); }
-    .btn-danger { background: #ffe3e3; color: var(--danger); }
-    .btn-success { background: #e6fcf5; color: var(--success); }
-    .btn-warn { background: #fff3bf; color: #d9480f; }
-    .btn-sm { padding: 6px 10px; font-size: 12px; border-radius: 10px; }
-    .sub-tabs { display: flex; gap: 6px; background: #f5ebe6; padding: 4px; border-radius: 16px; margin-bottom: 14px; }
-    .sub-tab-btn { flex: 1; border: none; background: transparent; padding: 10px 8px; border-radius: 12px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; transition: 0.2s; white-space: nowrap; }
-    .sub-tab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06); }
-    .market-notice { background: #fff3bf; color: #7a4f01; border: 1px solid #ffe066; border-radius: 14px; padding: 10px 12px; font-size: 12px; line-height: 1.5; margin-bottom: 12px; }
-    .market-price { font-size: 18px; font-weight: 800; color: var(--primary); }
-    .status-badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; }
-    .status-available { background: #e6fcf5; color: var(--success); }
-    .status-reserved { background: #fff3bf; color: #d9480f; }
-    .status-sold { background: #f1f2f6; color: var(--muted); }
-    .cat-pill { padding: 6px 12px; border-radius: 99px; border: 1px solid var(--border); background: #fff; color: var(--text); font-size: 12px; font-weight: 700; white-space: nowrap; cursor: pointer; }
-    .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .post-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
+    .btn-secondary { background: #f3ece7; color: var(--text); }
+    .btn-danger { background: #fff0f0; color: var(--danger); }
+    .btn-success { background: #ebfbee; color: var(--success); }
+    .btn-warn { background: #fff9db; color: var(--warn); }
+    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 9px; }
+
+    /* Action Bar */
+    .action-bar {
+      display: flex; align-items: center; justify-content: space-around;
+      border-top: 1px solid var(--border); margin-top: 10px; padding-top: 8px; gap: 4px;
+    }
+    .act-btn {
+      flex: 1; background: none; border: none; border-radius: 10px;
+      padding: 6px 4px; font-size: 13px; font-weight: 700; color: var(--muted);
+      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;
+    }
+    .act-btn:active { background: #f3ece7; }
+    .act-btn.liked { color: #e03131; }
+    .act-btn.saved { color: #e67700; }
+
+    /* Inputs */
+    textarea, input[type="text"], input[type="number"], select {
+      width: 100%; border: 1px solid var(--border); border-radius: 12px;
+      padding: 10px 12px; font-size: 15px; font-family: inherit; background: #fffcfa;
+      outline: none;
+    }
+    textarea:focus, input[type="text"]:focus, input[type="number"]:focus, select:focus { border-color: var(--primary); }
+
+    /* Sub-tabs */
+    .subtab-bar { display: flex; gap: 8px; margin-bottom: 12px; }
+    .subtab-btn {
+      flex: 1; border: 1px solid var(--border); background: #fff; color: var(--muted);
+      padding: 10px; border-radius: 14px; font-size: 14px; font-weight: 800; cursor: pointer;
+    }
+    .subtab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+
+    /* Market */
+    .cat-pill {
+      border: 1px solid var(--border); background: #fff; color: var(--muted);
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
+      cursor: pointer; white-space: nowrap; flex-shrink: 0;
+    }
+    .cat-pill.active { background: #ffe3e3; color: var(--primary-dark); border-color: #ffc9c9; }
+    .market-price { font-size: 16px; font-weight: 900; color: var(--primary-dark); }
+    .status-badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
+    .status-available { background: #ebfbee; color: var(--success); }
+    .status-reserved { background: #fff9db; color: var(--warn); }
+    .status-sold { background: #f1f3f5; color: #868e96; }
+
+    /* Feed */
+    .post-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
     .user-row { display: flex; align-items: center; gap: 10px; }
-    .avatar { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #ffeaa7; display: flex; align-items: center; justify-content: center; font-weight: 800; color: #d35400; flex-shrink: 0; cursor: pointer; }
+    .avatar {
+      width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
+      background: #ffe3e3; color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0;
+    }
     .user-name { font-weight: 700; font-size: 14px; }
     .timestamp { font-size: 12px; color: var(--muted); }
-    .post-content { font-size: 15px; line-height: 1.55; white-space: pre-wrap; word-break: break-word; margin: 8px 0 12px; }
-    .vis-badge { display: inline-block; padding: 1px 7px; border-radius: 99px; font-size: 10px; font-weight: 700; margin-left: 6px; background: #f1f2f6; color: var(--muted); }
-    .vis-badge.friends { background: #e6fcf5; color: var(--success); }
-    .vis-badge.leader { background: #fff3bf; color: #d9480f; }
-    .action-bar { display: flex; align-items: center; justify-content: space-between; gap: 4px; padding-top: 10px; margin-top: 10px; border-top: 1px solid var(--border); }
-    .act-btn { flex: 1; background: none; border: none; border-radius: 10px; padding: 7px 4px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; transition: 0.15s; }
-    .act-btn:active { background: #f5ebe6; transform: scale(0.96); }
-    .act-btn.liked { color: #e03131; }
-    .act-btn.saved { color: #f08c00; }
-    .pinned-card { border: 2px solid #ffd43b !important; background: #fffdf5 !important; position: relative; }
-    .pinned-banner { display: inline-flex; align-items: center; gap: 4px; background: #fff3bf; color: #7a4f01; font-size: 11px; font-weight: 800; padding: 3px 9px; border-radius: 99px; margin-bottom: 8px; }
-    .comment-item { padding: 10px 0; border-bottom: 1px solid var(--border); }
-    .comment-item:last-child { border-bottom: none; }
-    .comment-author { font-size: 13px; font-weight: 700; color: var(--text); }
-    .comment-text { font-size: 14px; line-height: 1.45; margin-top: 3px; word-break: break-word; }
-    .chat-box { display: flex; flex-direction: column; gap: 10px; max-height: 55vh; overflow-y: auto; padding: 4px 0 12px; }
-    .msg { display: flex; flex-direction: column; max-width: 82%; }
-    .msg.mine { align-self: flex-end; align-items: flex-end; }
-    .msg-bubble { padding: 10px 14px; border-radius: 18px; background: #fff; border: 1px solid var(--border); font-size: 14px; line-height: 1.45; word-break: break-word; }
-    .msg.mine .msg-bubble { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .msg-meta { display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); margin-bottom: 3px; }
-    .chat-input-row { display: flex; gap: 8px; margin-top: 8px; }
-    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: rgba(255, 255, 255, 0.96); backdrop-filter: blur(12px); border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px calc(8px + env(safe-area-inset-bottom)); z-index: 60; }
-    .nav-btn { position: relative; background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 3px; color: var(--muted); font-size: 11px; font-weight: 600; cursor: pointer; padding: 4px 8px; flex: 1; }
-    .nav-btn.active { color: var(--primary); }
-    .nav-icon { font-size: 20px; }
-    .unread-badge { position: absolute; top: 2px; right: 14%; min-width: 18px; height: 18px; padding: 0 5px; border-radius: 99px; background: var(--danger); color: #fff; font-size: 10px; font-weight: 800; line-height: 18px; text-align: center; box-shadow: 0 2px 6px rgba(214, 48, 49, 0.35); }
-    .unread-pill { display: inline-block; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 99px; background: var(--danger); color: #fff; font-size: 11px; font-weight: 800; line-height: 20px; text-align: center; margin-left: 6px; flex-shrink: 0; }
-    .unread-pill.mention { background: #e17055; }
-    .mention-tag { display: inline-block; padding: 0 5px; border-radius: 6px; background: rgba(255, 107, 107, 0.14); color: var(--primary); font-weight: 800; }
-    .msg.mine .mention-tag { background: rgba(255, 255, 255, 0.25); color: #fff; }
-    .mention-tag.is-me { background: #ffe066; color: #7a4f01; }
-    .mention-btn { padding: 10px 10px !important; font-weight: 900; }
-    .pledge-card-btn { width: 100%; display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 16px; border: 1px solid var(--border); background: #fffcfa; color: var(--text); font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
-    .admin-card-btn { width: 100%; display: none; align-items: center; justify-content: space-between; padding: 14px 16px; border-radius: 16px; border: 1px solid #ffc9c9; background: #fff5f5; color: var(--danger); font-size: 15px; font-weight: 700; cursor: pointer; margin-top: 10px; }
-    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.45); z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
-    .modal-sheet { width: 100%; max-width: 600px; max-height: 86vh; overflow-y: auto; background: #fff; border-radius: 24px 24px 0 0; padding: 20px 18px calc(24px + env(safe-area-inset-bottom)); }
-    .fullscreen-sheet {
-      width: 100%; max-width: 600px; height: 100vh; height: 100dvh;
-      max-height: none !important; border-radius: 0 !important;
-      display: flex; flex-direction: column;
-      padding: calc(12px + env(safe-area-inset-top)) 16px calc(12px + env(safe-area-inset-bottom));
+    .post-content { font-size: 15px; line-height: 1.5; white-space: pre-wrap; margin: 8px 0; }
+    .vis-badge {
+      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px;
+      border-radius: 999px; background: #f3ece7; color: var(--muted); margin-left: 6px;
     }
-    .fullscreen-sheet .chat-box { flex: 1; max-height: none !important; overflow-y: auto; }
-    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
-    .modal-header h3 { margin: 0; font-size: 18px; }
-    .report-badge { display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700; background: #ffe3e3; color: var(--danger); }
-    .report-badge.resolved { background: #e6fcf5; color: var(--success); }
-    .report-badge.warn { background: #fff3bf; color: #d9480f; }
-    .check-row { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid var(--border); border-radius: 14px; background: #fffcfa; font-size: 14px; font-weight: 700; cursor: pointer; }
-    .check-row input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--primary); }
-    .empty-state { text-align: center; padding: 32px 16px; color: var(--muted); font-size: 14px; }
-    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #2d3436; color: #fff; padding: 10px 18px; border-radius: 99px; font-size: 13px; font-weight: 600; z-index: 200; text-align: center; max-width: 90vw; }
-    .fb-reply-box { margin-top: 8px; padding: 10px 12px; border-radius: 12px; background: #e6fcf5; border: 1px solid #c3fae8; font-size: 13px; line-height: 1.5; color: #087f5b; }
+    .vis-badge.friends { background: #e6fcf5; color: #087f5b; }
+    .vis-badge.leader { background: #fff3bf; color: #e67700; }
 
-    /* 限時動態列（⭐️ 按鈕版） */
+    /* Stories Bar */
     .stories-bar {
-      display: flex; gap: 12px; overflow-x: auto; padding: 6px 2px 8px;
-      margin-bottom: 0; scrollbar-width: none;
+      display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 10px;
+      scrollbar-width: none;
     }
     .stories-bar::-webkit-scrollbar { display: none; }
     .story-item {
-      display: flex; flex-direction: column; align-items: center; gap: 6px;
-      flex-shrink: 0; width: 68px; cursor: pointer;
+      display: flex; flex-direction: column; align-items: center; gap: 4px;
+      cursor: pointer; flex-shrink: 0; width: 66px;
     }
     .story-ring {
-      position: relative; width: 62px; height: 62px; border-radius: 50%;
-      padding: 2.5px; background: #e9ecef; display: flex; align-items: center; justify-content: center;
+      width: 60px; height: 60px; border-radius: 50%; padding: 3px;
+      background: #e9ecef; display: flex; align-items: center; justify-content: center;
+      position: relative;
     }
     .story-ring.has-story {
-      background: linear-gradient(135deg, #ff6b6b, #ff9f43, #ffd43b);
+      background: linear-gradient(45deg, #ff6b6b, #ff9f43, #ffd43b);
     }
-    .story-ring .story-avatar {
+    .story-avatar {
       width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
-      border: 2.5px solid #fff; background: #ffeaa7;
-      display: flex; align-items: center; justify-content: center;
-      font-weight: 800; color: #d35400; font-size: 20px;
+      border: 2px solid #fff; background: #ffe3e3; color: var(--primary);
+      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px;
     }
     .story-add-badge {
-      position: absolute; right: 0; bottom: 0; width: 22px; height: 22px;
-      border-radius: 50%; background: #fff; color: #ff9f43;
-      border: 1.5px solid var(--border); font-size: 12px;
-      display: flex; align-items: center; justify-content: center; line-height: 1;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.12);
+      position: absolute; bottom: -2px; right: -2px;
+      width: 24px; height: 24px; border-radius: 50%;
+      background: #fff; color: #f59f00; border: 2px solid #ffd43b;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; line-height: 1; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
     }
     .story-name {
-      font-size: 11px; font-weight: 600; color: var(--text);
-      max-width: 66px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+      font-size: 11px; color: var(--text); font-weight: 600;
+      max-width: 64px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
-    /* 縮小版新增好友欄位 */
-    .add-friend-compact {
-      padding: 8px 12px !important;
-      margin-bottom: 12px;
+    .story-viewer-box {
+      width: 100%; max-width: 420px; height: 82vh; max-height: 720px;
+      background: #1a1a1a; color: #fff; border-radius: 24px;
+      display: flex; flex-direction: column; overflow: hidden; position: relative;
     }
-    .add-friend-compact .user-row {
-      padding: 6px 0 !important;
-    }
-    .add-friend-compact .avatar {
-      width: 32px !important;
-      height: 32px !important;
-      font-size: 13px !important;
-    }
-    /* 探索專區敬請期待 */
-    .explore-placeholder {
-      display: flex; flex-direction: column; align-items: center; justify-content: center;
-      text-align: center; min-height: 62vh; padding: 32px 24px;
-      background: linear-gradient(160deg, #fff5f5 0%, #fff0e6 100%);
-      border: 1px dashed #ffc9c9; border-radius: 24px;
-    }
-    /* 全螢幕限時動態檢視器 */
-    .story-viewer-backdrop {
-      position: fixed; inset: 0; background: #000; z-index: 150;
-      display: flex; flex-direction: column; color: #fff;
-    }
-    .story-progress-bar {
-      display: flex; gap: 4px; padding: calc(12px + env(safe-area-inset-top)) 12px 8px;
-    }
-    .story-progress-seg {
-      flex: 1; height: 3px; border-radius: 99px; background: rgba(255,255,255,0.35); overflow: hidden;
-    }
+    .story-progress { display: flex; gap: 4px; padding: 10px 12px 4px; }
+    .story-progress-seg { flex: 1; height: 3px; border-radius: 99px; background: rgba(255,255,255,0.3); }
     .story-progress-seg.done, .story-progress-seg.active { background: #fff; }
-    .story-viewer-body {
-      flex: 1; position: relative; display: flex; align-items: center; justify-content: center;
-      overflow: hidden; padding: 12px;
+
+    /* Chat */
+    .chat-box { display: flex; flex-direction: column; gap: 10px; min-height: 220px; max-height: 55vh; overflow-y: auto; padding-bottom: 8px; }
+    .msg { max-width: 82%; display: flex; flex-direction: column; }
+    .msg.mine { align-self: flex-end; align-items: flex-end; }
+    .msg-bubble {
+      padding: 9px 13px; border-radius: 16px; background: #fff; border: 1px solid var(--border);
+      font-size: 14px; line-height: 1.45; word-break: break-word;
     }
+    .msg.mine .msg-bubble { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .msg-meta { font-size: 11px; color: var(--muted); margin: 2px 4px; display: flex; align-items: center; gap: 6px; }
+    .chat-input-bar { display: flex; gap: 6px; margin-top: 10px; align-items: center; }
+
+    /* Mention & Unread Badges */
+    .mention-tag { background: #ffe3e3; color: #c92a2a; padding: 1px 6px; border-radius: 6px; font-weight: 800; }
+    .mention-tag.is-me { background: #ffd43b; color: #2f2a2a; }
+    .msg.mine .mention-tag { background: rgba(255,255,255,0.28); color: #fff; }
+    .unread-pill {
+      background: #fa5252; color: #fff; font-size: 11px; font-weight: 800;
+      padding: 2px 7px; border-radius: 999px; margin-left: 6px;
+    }
+    .unread-pill.mention { background: #e67700; }
+    .nav-badge {
+      position: absolute; top: 4px; right: calc(50% - 26px);
+      background: #fa5252; color: #fff; font-size: 10px; font-weight: 800;
+      padding: 1px 5px; border-radius: 999px; min-width: 16px; text-align: center; line-height: 1.4;
+    }
+
+    /* Profile */
+    .profile-hero { text-align: center; padding: 20px 14px; }
+    .profile-hero .avatar { width: 72px; height: 72px; font-size: 28px; margin: 0 auto 10px; }
+    .menu-item {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 14px 4px; border-bottom: 1px solid var(--border); cursor: pointer; font-weight: 600; font-size: 15px;
+    }
+    .menu-item:last-child { border-bottom: none; }
+    .restrict-banner {
+      background: #fff9db; border: 1px solid #ffd43b; color: #8f4700;
+      padding: 10px 12px; border-radius: 12px; font-size: 13px; margin-bottom: 12px; line-height: 1.5;
+    }
+    .fb-reply-box {
+      background: #ebfbee; border: 1px solid #b2f2bb; color: #2b8a3e;
+      padding: 8px 10px; border-radius: 10px; font-size: 13px; margin-top: 8px;
+    }
+
+    /* Comments */
+    .comment-item { padding: 8px 0; border-bottom: 1px solid var(--border); }
+    .comment-item:last-child { border-bottom: none; }
+    .comment-author { font-size: 13px; font-weight: 800; }
+    .comment-text { font-size: 14px; margin-top: 2px; line-height: 1.4; word-break: break-word; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
+      background: #fff; border-top: 1px solid var(--border);
+      display: flex; justify-content: space-around; padding: 8px 0 max(10px, env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      position: relative; background: none; border: none; color: var(--muted);
+      font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1;
+    }
+    .nav-btn span.icon { font-size: 20px; }
+    .nav-btn.active { color: var(--primary); }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
+      display: flex; align-items: flex-end; justify-content: center;
+    }
+    .modal-sheet {
+      background: #fff; width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
+      border-radius: 24px 24px 0 0; padding: 20px 18px 28px;
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
+    .modal-header h3 { margin: 0; font-size: 18px; }
+    .report-badge {
+      display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
+      background: #fff0f0; color: var(--danger);
+    }
+    .report-badge.resolved { background: #ebfbee; color: var(--success); }
+    .report-badge.warn { background: #fff9db; color: var(--warn); }
+    .toast {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      background: #2f2a2a; color: #fff; padding: 10px 18px; border-radius: 999px;
+      font-size: 14px; z-index: 100; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      max-width: 90vw; text-align: center;
+    }
+    .empty-state { text-align: center; color: var(--muted); padding: 24px 16px; font-size: 14px; }
   </style>
 </head>
 <body>
+
   <div id="auth-screen">
     <div class="auth-card">
-      <div class="brand-logo">K</div>
-      <h1>KINF</h1>
-      <p>溫暖、安心、只屬於彼此的小天地。<br>使用 Google 帳號登入即可加入。</p>
-      <button class="google-btn" id="login-btn"><span>🔑</span> 使用 Google 帳號登入</button>
+      <h1 class="logo">KINF</h1>
+      <p class="tagline">分享日常、即時聊天、安心交流的小天地</p>
+      <button class="google-btn" id="login-btn"><span>🔐</span> 使用 Google 帳號登入</button>
     </div>
   </div>
 
-  <!-- 帳號審核中畫面 -->
-  <div id="pending-screen" class="hidden" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;text-align:center;background:linear-gradient(160deg,#fff5f5 0%,#fff9f5 100%);">
+  <!-- 待審核畫面 -->
+  <div id="pending-screen" class="hidden" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;">
     <div class="auth-card">
-      <div class="brand-logo" style="background:linear-gradient(135deg,#ffd43b,#ff9f43);">⏳</div>
-      <h1 style="font-size:22px;">已送出申請，等待審核</h1>
-      <p>嗨！我們已經收到你的加入申請囉。<br>為了維護社群安全，請等待管理員審核通過後即可進入 KINF。</p>
-      <div id="pending-uid-text" class="timestamp" style="font-size:11px;margin-bottom:14px;word-break:break-all;"></div>
-      <button class="btn btn-secondary" id="pending-logout-btn" style="width:100%;">登出帳號</button>
+      <div style="font-size:46px;margin-bottom:8px;">⏳</div>
+      <h2 style="margin:0 0 8px;color:var(--primary);">等待管理員審核中</h2>
+      <p style="color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 18px;">
+        為了維護 KINF 社群的安全，新帳號需要管理員審核通過後才能進入喔！<br/>
+        審核通過後，這個畫面會自動開啟。
+      </p>
+      <div id="pending-uid-text" class="timestamp" style="word-break:break-all;margin-bottom:16px;"></div>
+      <button class="btn btn-secondary" id="pending-logout-btn" style="width:100%;">登出切換帳號</button>
     </div>
   </div>
 
   <div id="app-shell" class="hidden">
-    <header><h2>🧡 KINF</h2><span style="font-size:12px;color:var(--muted);font-weight:600;">安心社群</span></header>
-    <div class="container">
+    <header>
+      <div class="header-inner">
+        <div class="header-title">KINF</div>
+        <span style="font-size:12px;color:var(--muted);">友善交流社群</span>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="my-restriction-banner" class="restrict-banner hidden"></div>
+
+      <!-- 動態 / 市集 -->
       <section id="tab-feed">
-        <div class="sub-tabs">
-          <button class="sub-tab-btn active" id="subtab-posts-btn">🏠 動態牆</button>
-          <button class="sub-tab-btn" id="subtab-market-btn">🛒 市集交流</button>
+        <div class="subtab-bar">
+          <button class="subtab-btn active" id="subtab-posts-btn">🏠 動態牆</button>
+          <button class="subtab-btn" id="subtab-market-btn">🛍️ 市集</button>
         </div>
 
         <div id="feed-posts-view">
           <div class="card">
-            <textarea id="post-input" rows="3" placeholder="分享今天的心情、日常，或貼上 YouTube / MP4 影片連結..."></textarea>
-            <div id="img-preview-wrap" class="hidden" style="position:relative;margin-top:10px;">
-              <img id="img-preview" style="width:100%;max-height:260px;object-fit:cover;border-radius:14px;border:1px solid var(--border);" />
-              <button id="clear-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:8px;right:8px;">✕</button>
+            <textarea id="post-input" rows="3" placeholder="今天想跟大家分享什麼？可直接貼上 YouTube / 影片連結..."></textarea>
+            <div id="img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
+              <img id="img-preview" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;border:1px solid var(--border);" />
+              <button id="clear-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:8px;right:8px;">✕ 移除</button>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:10px;flex-wrap:wrap;">
-              <div style="display:flex;align-items:center;gap:6px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:6px;flex-wrap:wrap;">
+              <div style="display:flex;gap:6px;align-items:center;">
                 <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
-                  📷 圖片
+                  📷 照片
                   <input type="file" id="post-img-input" accept="image/*" class="hidden" />
                 </label>
-                <select id="post-visibility" style="width:auto;padding:6px 10px;font-size:12px;border-radius:10px;">
+                <button type="button" class="btn btn-secondary btn-sm emoji-btn" data-emoji-target="post-input">😊</button>
+                <select id="post-visibility" style="width:auto;padding:6px 10px;font-size:12px;border-radius:10px;background:#f3ece7;border:none;font-weight:700;">
                   <option value="public">🌐 公開</option>
                   <option value="friends">👥 僅限好友</option>
-                  <option value="anonymous">🍃 匿名發布</option>
+                  <option value="anonymous">🍃 匿名小紙條</option>
                 </select>
               </div>
-              <button class="btn btn-primary" id="post-btn">發布動態</button>
+              <button class="btn btn-primary btn-sm" id="post-btn" style="padding:8px 16px;font-size:14px;">發布動態</button>
             </div>
           </div>
           <div id="posts-list"></div>
         </div>
 
         <div id="feed-market-view" class="hidden">
-          <div class="market-notice">
-            🛡️ <strong>交流提醒：</strong>KINF 市集僅提供成員資訊交流與私訊聯繫，<strong>不涉入任何金流與交易糾紛</strong>。請盡量選擇面交並留意自身安全，若遇可疑內容請點「🚩 檢舉」。
-          </div>
-          <div class="card" style="padding:12px;">
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px;">
-              <input type="search" id="market-search" placeholder="搜尋商品名稱或地區..." style="padding:9px 12px;font-size:14px;" />
-              <button class="btn btn-primary btn-sm" id="open-new-market-btn" style="flex-shrink:0;padding:10px 14px;">＋ 刊登商品</button>
+          <div class="card">
+            <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
+              <input type="text" id="market-search" placeholder="搜尋商品、地點或關鍵字..." />
+              <button class="btn btn-primary btn-sm" id="open-new-market-btn" style="white-space:nowrap;padding:10px 14px;">＋ 刊登</button>
             </div>
             <div id="market-cats-bar" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;">
               <button class="cat-pill active" data-cat="all">全部</button>
               <button class="cat-pill" data-cat="二手">二手</button>
-              <button class="cat-pill" data-cat="全新">全新</button>
-              <button class="cat-pill" data-cat="贈送">免費贈送</button>
+              <button class="cat-pill" data-cat="免費送">免費送</button>
+              <button class="cat-pill" data-cat="團購">團購</button>
               <button class="cat-pill" data-cat="徵求">徵求</button>
+              <button class="cat-pill" data-cat="其他">其他</button>
             </div>
           </div>
           <div id="market-list"></div>
         </div>
       </section>
 
-      <!-- 探索分頁（預留未來短內容滑動專區） -->
+      <!-- 大廳 -->
       <section id="tab-chat" class="hidden">
-        <div class="explore-placeholder">
-          <div style="font-size:48px;margin-bottom:12px;">🎬</div>
-          <h3 style="margin:0 0 8px;font-size:20px;color:var(--primary);">探索專區・敬請期待</h3>
-          <p style="margin:0;font-size:13px;line-height:1.7;color:var(--muted);max-width:260px;">
-            這裡正在準備全新的短內容滑動體驗，<br>
-            之後上下滑動就能快速探索好友的精彩日常與生活碎片 ✨
+        <div class="card" style="text-align:center;padding:36px 20px;">
+          <div style="font-size:44px;margin-bottom:10px;">🔒</div>
+          <h3 style="margin:0 0 8px;color:var(--primary);">已升級為私人社交模式</h3>
+          <p class="timestamp" style="font-size:14px;line-height:1.6;margin:0;">
+            為了保護大家的隱私，公開聊天大廳已關閉。<br/>
+            請前往下方「👥 好友」進行<strong>一對一私訊</strong>，<br/>
+            或前往「🗂️ 群組」與朋友一起聊天！
           </p>
         </div>
       </section>
 
-      <!-- 成員分頁：限時動態列移至最上方，新增好友下移並縮小比例 -->
+      <!-- 好友（含限時動態列＋新增好友搜尋＋好友列表） -->
       <section id="tab-friends" class="hidden">
-        <div class="card" style="padding:10px 14px;margin-bottom:10px;">
-          <div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:2px;">✨ 限時動態（24 小時）</div>
+        <div class="card" style="padding:12px 14px 6px;">
+          <div style="font-size:13px;font-weight:800;margin-bottom:8px;">✨ 限時動態（24 小時）</div>
           <div id="stories-bar" class="stories-bar"></div>
         </div>
-
-        <div class="card add-friend-compact">
-          <div style="display:flex;gap:6px;align-items:center;">
-            <input type="search" id="add-friend-input" placeholder="輸入暱稱或 ID 新增好友..." style="flex:1;padding:7px 12px;font-size:13px;border-radius:10px;" />
-            <button class="btn btn-primary btn-sm" id="add-friend-search-btn" style="padding:7px 12px;font-size:12px;white-space:nowrap;flex-shrink:0;">搜尋</button>
+        <div class="card">
+          <div style="font-size:14px;font-weight:800;margin-bottom:8px;">➕ 新增好友</div>
+          <div style="display:flex;gap:6px;">
+            <input type="text" id="add-friend-input" placeholder="輸入暱稱或 ID 搜尋並加好友..." />
+            <button class="btn btn-primary btn-sm" id="add-friend-search-btn" style="white-space:nowrap;padding:0 14px;">搜尋</button>
           </div>
           <div id="add-friend-results" style="margin-top:6px;"></div>
         </div>
-
-        <div id="friend-requests-box" class="hidden card" style="border-color:#ffd8a8;background:#fff9f0;">
-          <h3 style="margin:0 0 10px;font-size:15px;">🔔 待處理的好友申請</h3>
+        <div class="card hidden" id="friend-requests-box">
+          <div style="font-size:14px;font-weight:800;margin-bottom:8px;">🔔 待確認的好友申請</div>
           <div id="friend-requests-list"></div>
         </div>
         <div class="card">
-          <h3 style="margin:0 0 10px;font-size:16px;">我的好友與獨立私訊</h3>
-          <input type="search" id="member-search" placeholder="搜尋成員名稱..." />
-          <div id="members-list" style="margin-top:12px;"></div>
+          <input type="text" id="member-search" placeholder="篩選好友或私訊對象..." />
+        </div>
+        <div class="card">
+          <div id="members-list"></div>
         </div>
       </section>
 
+      <!-- 群組 -->
       <section id="tab-groups" class="hidden">
-        <div class="card">
-          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
-            <h3 style="margin:0;font-size:16px;">🗂️ 我的群組</h3>
-            <button class="btn btn-primary btn-sm" id="open-new-group-btn">＋ 建立群組</button>
+        <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:800;font-size:15px;">我的群組</div>
+            <div class="timestamp">建立小群組，組長可管理成員</div>
           </div>
+          <button class="btn btn-primary btn-sm" id="open-new-group-btn">＋ 建立群組</button>
+        </div>
+        <div class="card">
           <div id="groups-list"></div>
         </div>
       </section>
 
+      <!-- 我的 -->
       <section id="tab-profile" class="hidden">
-        <div class="card" style="text-align:center;">
-          <div id="profile-avatar" class="avatar" style="width:72px;height:72px;font-size:28px;margin:0 auto 12px;"></div>
-          <h3 id="profile-name" style="margin:0 0 4px;"></h3>
-          <p id="profile-email" style="margin:0 0 16px;color:var(--muted);font-size:13px;"></p>
-          <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin:-10px 0 14px;">
-            <span id="profile-uid-text" class="timestamp" style="font-size:11px;max-width:190px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;"></span>
-            <button type="button" class="btn btn-secondary btn-sm" id="copy-my-uid-btn" style="padding:4px 8px;font-size:11px;">📋 複製 ID</button>
+        <div class="card profile-hero">
+          <div class="avatar" id="profile-avatar">K</div>
+          <div style="font-size:18px;font-weight:800;" id="profile-name">成員</div>
+          <div style="font-size:13px;color:var(--muted);" id="profile-email"></div>
+          <div style="display:flex;justify-content:center;align-items:center;gap:6px;margin-top:8px;">
+            <span class="timestamp" id="profile-uid-text" style="font-size:11px;word-break:break-all;max-width:210px;"></span>
+            <button class="btn btn-secondary btn-sm" id="copy-my-uid-btn" style="padding:3px 8px;font-size:11px;">複製 ID</button>
           </div>
-          <div id="my-restriction-banner" class="hidden" style="text-align:left;background:#fff3bf;color:#7a4f01;border:1px solid #ffe066;border-radius:14px;padding:10px 12px;font-size:12px;line-height:1.5;margin-bottom:12px;"></div>
-          <button class="pledge-card-btn" id="open-edit-profile-btn"><span>✏️ 編輯個人檔案與頭貼</span><span>›</span></button>
-          <button class="pledge-card-btn" id="open-feedback-btn"><span>💡 給管理員的建議</span><span id="my-fb-badge" class="timestamp">›</span></button>
-          <button class="pledge-card-btn" id="open-saved-btn"><span>⭐ 我的珍藏</span><span id="my-saved-badge" class="timestamp">›</span></button>
-          <button class="pledge-card-btn" id="open-pledge-btn"><span>🛡️ KINF 安心公約</span><span>›</span></button>
-          <button class="admin-card-btn" id="open-admin-btn" style="display: none;"><span>🛡️ 管理員審核後台</span><span id="admin-pending-count">›</span></button>
-          <button class="btn btn-secondary" id="logout-btn" style="width:100%;margin-top:14px;">登出帳號</button>
+        </div>
+        <div class="card">
+          <div class="menu-item" id="open-edit-profile-btn">
+            <span>✏️ 編輯個人檔案（暱稱/頭貼/個資）</span><span>›</span>
+          </div>
+          <div class="menu-item" id="open-saved-btn">
+            <span>⭐ 我的珍藏</span><span id="my-saved-badge" style="color:var(--warn);font-size:13px;">›</span>
+          </div>
+          <div class="menu-item" id="open-feedback-btn">
+            <span>💡 建議與回報</span><span id="my-fb-badge" style="color:var(--primary);font-size:13px;">›</span>
+          </div>
+          <div class="menu-item" id="open-pledge-btn">
+            <span>📜 社群安全公約</span><span>›</span>
+          </div>
+          <div class="menu-item" id="open-admin-btn" style="display:none;">
+            <span>🛡️ 管理員後台</span><span id="admin-pending-count" style="color:var(--danger);font-size:13px;">›</span>
+          </div>
+          <div class="menu-item" id="logout-btn" style="color:var(--danger);">
+            <span>登出帳號</span><span>›</span>
+          </div>
         </div>
       </section>
-    </div>
+    </main>
 
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="feed"><span class="nav-icon">🏠</span><span>動態</span></button>
-      <button class="nav-btn" data-tab="chat"><span class="nav-icon">✨</span><span>探索</span></button>
-      <button class="nav-btn" data-tab="friends"><span class="nav-icon">👥</span><span>成員</span><span id="nav-badge-friends" class="unread-badge hidden">0</span></button>
-      <button class="nav-btn" data-tab="groups"><span class="nav-icon">🗂️</span><span>群組</span><span id="nav-badge-groups" class="unread-badge hidden">0</span></button>
-      <button class="nav-btn" data-tab="profile"><span class="nav-icon">👤</span><span>我的</span></button>
+      <button class="nav-btn active" data-tab="feed"><span class="icon">🏠</span>動態</button>
+      <button class="nav-btn" data-tab="chat"><span class="icon">💬</span>大廳</button>
+      <button class="nav-btn" data-tab="friends"><span class="icon">👥</span>好友<span class="nav-badge hidden" id="nav-badge-friends"></span></button>
+      <button class="nav-btn" data-tab="groups"><span class="icon">🗂️</span>群組<span class="nav-badge hidden" id="nav-badge-groups"></span></button>
+      <button class="nav-btn" data-tab="profile"><span class="icon">👤</span>我的</button>
     </nav>
   </div>
 
-  <!-- 新增限時動態彈窗（含類 IG 相片編輯器） -->
+  <!-- 首次登入設定暱稱彈窗 -->
+  <div id="welcome-nick-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>👋 歡迎加入 KINF！</h3>
+      </div>
+      <p class="timestamp" style="font-size:14px;line-height:1.5;margin-top:0;">先為自己取一個大家認識的暱稱吧（之後也可以在「我的 → 編輯個人檔案」隨時修改）：</p>
+      <input type="text" id="wn-name-input" placeholder="輸入你的暱稱..." style="margin-bottom:12px;" />
+      <div style="display:flex;gap:8px;">
+        <button class="btn btn-secondary" id="wn-skip-btn" style="flex:1;">先用預設</button>
+        <button class="btn btn-primary" id="wn-save-btn" style="flex:1;">儲存並開始</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 編輯個人檔案彈窗 -->
+  <div id="edit-profile-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>✏️ 編輯個人檔案</h3>
+        <button class="btn btn-secondary btn-sm" id="close-edit-profile-btn">關閉</button>
+      </div>
+      <div style="text-align:center;margin-bottom:14px;">
+        <div class="avatar" id="ep-avatar-preview" style="width:80px;height:80px;font-size:30px;margin:0 auto 10px;">K</div>
+        <div style="display:flex;justify-content:center;gap:8px;">
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+            📷 更換頭貼
+            <input type="file" id="ep-avatar-input" accept="image/*" class="hidden" />
+          </label>
+          <button type="button" class="btn btn-secondary btn-sm" id="ep-reset-avatar-btn">恢復 Google 頭貼</button>
+        </div>
+      </div>
+      <label style="font-size:13px;font-weight:700;">個人資料隱私</label>
+      <select id="ep-profile-vis" style="margin:6px 0 12px;">
+        <option value="public">🌐 公開（所有社群成員皆可查看）</option>
+        <option value="hidden">🔒 隱藏（僅限好友可查看）</option>
+      </select>
+      <label style="font-size:13px;font-weight:700;">暱稱</label>
+      <input type="text" id="ep-name" placeholder="輸入顯示暱稱..." style="margin:6px 0 10px;" />
+      <label style="font-size:13px;font-weight:700;">備註 / 個人簡介</label>
+      <textarea id="ep-bio" rows="2" placeholder="寫一句介紹自己或目前的狀態..." style="margin:6px 0 10px;"></textarea>
+      <label style="font-size:13px;font-weight:700;">🎂 生日</label>
+      <input type="text" id="ep-birthday" placeholder="例如：1998/05/20 或 5月20日" style="margin:6px 0 10px;" />
+      <label style="font-size:13px;font-weight:700;">📍 居住地</label>
+      <input type="text" id="ep-location" placeholder="例如：台北市、台中市" style="margin:6px 0 10px;" />
+      <label style="font-size:13px;font-weight:700;">🏫 學校 / 工作地點</label>
+      <input type="text" id="ep-org" placeholder="例如：台大、自由接案、某公司" style="margin:6px 0 10px;" />
+      <label style="font-size:13px;font-weight:700;">🎨 個人愛好</label>
+      <input type="text" id="ep-hobbies" placeholder="例如：攝影、打球、看電影、喝咖啡" style="margin:6px 0 14px;" />
+      <button class="btn btn-primary" id="save-profile-btn" style="width:100%;">💾 儲存個人檔案</button>
+    </div>
+  </div>
+
+  <!-- 新增限時動態彈窗（含類 IG 相片＋可拖曳文字編輯器） -->
   <div id="new-story-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:92vh;">
+    <div class="modal-sheet" style="max-height:94vh;">
       <div class="modal-header">
         <h3>✨ 新增限時動態</h3>
         <button class="btn btn-secondary btn-sm" id="close-new-story-btn">關閉</button>
       </div>
-      <textarea id="story-text-input" rows="2" placeholder="寫一句今天的小心情（可只發文字，或搭配照片）..."></textarea>
-      <div id="story-img-preview-wrap" class="hidden" style="margin-top:10px;">
-        <div style="position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#111;display:flex;align-items:center;justify-content:center;height:260px;">
-          <canvas id="story-edit-canvas" style="max-width:100%;max-height:100%;"></canvas>
-          <button id="clear-story-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:8px;right:8px;">✕</button>
+      <div id="story-stage-wrap" style="position:relative;border-radius:14px;overflow:hidden;border:1px solid var(--border);background:#111;display:flex;align-items:center;justify-content:center;height:300px;touch-action:none;">
+        <canvas id="story-edit-canvas" style="max-width:100%;max-height:100%;"></canvas>
+        <div id="story-empty-hint" style="color:rgba(255,255,255,0.65);font-size:13px;position:absolute;pointer-events:none;">先上傳照片，或在下方輸入文字</div>
+        <div id="story-drag-text" class="hidden" style="position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);padding:6px 12px;border-radius:10px;font-weight:800;font-size:22px;line-height:1.35;text-align:center;max-width:85%;word-break:break-word;cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;white-space:pre-wrap;"></div>
+        <button id="clear-story-img-btn" class="btn btn-danger btn-sm hidden" style="position:absolute;top:8px;right:8px;z-index:5;">✕ 換圖</button>
+      </div>
+
+      <div style="margin-top:10px;background:#fffcfa;border:1px solid var(--border);border-radius:12px;padding:8px 10px;">
+        <input type="text" id="story-text-input" placeholder="打上想放在照片裡的文字（可拖曳移動位置）..." style="padding:8px 12px;font-size:14px;margin-bottom:8px;" />
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <span style="font-size:12px;font-weight:700;color:var(--muted);">顏色</span>
+          <button type="button" class="cat-pill active" data-scolor="#ffffff" style="padding:4px 8px;">白</button>
+          <button type="button" class="cat-pill" data-scolor="#111111" style="padding:4px 8px;">黑</button>
+          <button type="button" class="cat-pill" data-scolor="#ff6b6b" style="padding:4px 8px;">紅</button>
+          <button type="button" class="cat-pill" data-scolor="#ffd43b" style="padding:4px 8px;">黃</button>
+          <button type="button" class="cat-pill" data-scolor="#4dabf7" style="padding:4px 8px;">藍</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="story-text-bg-btn" style="margin-left:auto;">底色：無</button>
         </div>
-        <!-- 類 IG 編輯控制列 -->
-        <div style="margin-top:8px;background:#fffcfa;border:1px solid var(--border);border-radius:12px;padding:8px 10px;">
-          <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
-            <span style="font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0;">縮放</span>
-            <input type="range" id="story-zoom-range" min="1" max="2.5" step="0.05" value="1" style="flex:1;" />
-            <button type="button" class="btn btn-secondary btn-sm" id="story-rotate-btn">↻ 旋轉</button>
-            <button type="button" class="btn btn-secondary btn-sm" id="story-flip-btn">⇄ 翻轉</button>
-          </div>
-          <div id="story-filters-bar" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;">
-            <button type="button" class="cat-pill active" data-sfilter="none">原圖</button>
-            <button type="button" class="cat-pill" data-sfilter="brightness(1.15) contrast(1.08)">明亮</button>
-            <button type="button" class="cat-pill" data-sfilter="sepia(0.55) contrast(1.05)">復古</button>
-            <button type="button" class="cat-pill" data-sfilter="grayscale(1) contrast(1.1)">黑白</button>
-            <button type="button" class="cat-pill" data-sfilter="saturate(1.4) brightness(1.06)">暖陽</button>
-          </div>
+        <div style="display:flex;align-items:center;gap:8px;margin-top:8px;">
+          <span style="font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0;">字體</span>
+          <input type="range" id="story-tsize-range" min="14" max="42" step="1" value="22" style="flex:1;" />
         </div>
       </div>
+
+      <div id="story-img-tools" class="hidden" style="margin-top:8px;background:#fffcfa;border:1px solid var(--border);border-radius:12px;padding:8px 10px;">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+          <span style="font-size:12px;font-weight:700;color:var(--muted);flex-shrink:0;">縮放</span>
+          <input type="range" id="story-zoom-range" min="1" max="2.5" step="0.05" value="1" style="flex:1;" />
+          <button type="button" class="btn btn-secondary btn-sm" id="story-rotate-btn">↻ 旋轉</button>
+          <button type="button" class="btn btn-secondary btn-sm" id="story-flip-btn">⇄ 翻轉</button>
+        </div>
+        <div id="story-filters-bar" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;">
+          <button type="button" class="cat-pill active" data-sfilter="none">原圖</button>
+          <button type="button" class="cat-pill" data-sfilter="brightness(1.15) contrast(1.08)">明亮</button>
+          <button type="button" class="cat-pill" data-sfilter="sepia(0.55) contrast(1.05)">復古</button>
+          <button type="button" class="cat-pill" data-sfilter="grayscale(1) contrast(1.1)">黑白</button>
+          <button type="button" class="cat-pill" data-sfilter="saturate(1.4) brightness(1.06)">暖陽</button>
+        </div>
+      </div>
+
       <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
         <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
           📷 上傳照片
@@ -371,150 +569,239 @@
     </div>
   </div>
 
-  <!-- 全螢幕限時動態檢視器 -->
-  <div id="story-viewer-modal" class="story-viewer-backdrop hidden">
-    <div id="sv-progress" class="story-progress-bar"></div>
-    <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 14px 10px;">
-      <div style="display:flex;align-items:center;gap:10px;">
-        <div id="sv-avatar" class="avatar" style="width:36px;height:36px;border:2px solid #fff;"></div>
-        <div>
-          <div id="sv-name" style="font-weight:700;font-size:14px;"></div>
-          <div id="sv-time" style="font-size:11px;opacity:0.8;"></div>
+  <!-- 觀看限時動態彈窗 -->
+  <div id="story-viewer-modal" class="modal-backdrop hidden" style="align-items:center;padding:14px;">
+    <div class="story-viewer-box">
+      <div class="story-progress" id="sv-progress"></div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:8px 14px;">
+        <div style="display:flex;align-items:center;gap:8px;">
+          <div id="sv-avatar" class="avatar" style="width:36px;height:36px;font-size:15px;"></div>
+          <div>
+            <div id="sv-name" style="font-size:14px;font-weight:800;"></div>
+            <div id="sv-time" style="font-size:11px;opacity:0.7;"></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="btn btn-danger btn-sm hidden" id="sv-del-btn">刪除</button>
+          <button class="btn btn-secondary btn-sm hidden" id="sv-report-btn">🚩</button>
+          <button class="btn btn-secondary btn-sm" id="sv-close-btn">✕</button>
         </div>
       </div>
-      <div style="display:flex;gap:8px;">
-        <button class="btn btn-danger btn-sm hidden" id="sv-del-btn">刪除</button>
-        <button class="btn btn-secondary btn-sm hidden" id="sv-report-btn">🚩</button>
-        <button class="btn btn-secondary btn-sm" id="sv-close-btn">✕</button>
+      <div id="sv-body" style="flex:1;display:flex;align-items:center;justify-content:center;padding:12px;position:relative;overflow:hidden;"></div>
+      <div style="display:flex;justify-content:space-between;padding:10px 14px;">
+        <button class="btn btn-secondary btn-sm" id="sv-prev-btn">‹ 上一則</button>
+        <button class="btn btn-secondary btn-sm" id="sv-next-btn">下一則 ›</button>
       </div>
-    </div>
-    <div id="sv-body" class="story-viewer-body"></div>
-    <div style="display:flex;justify-content:space-between;padding:12px 16px calc(16px + env(safe-area-inset-bottom));">
-      <button class="btn btn-secondary btn-sm" id="sv-prev-btn">‹ 上一則</button>
-      <button class="btn btn-secondary btn-sm" id="sv-next-btn">下一則 ›</button>
-    </div>
-  </div>
-
-  <!-- 編輯個人檔案彈窗 -->
-  <div id="edit-profile-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:88vh;">
-      <div class="modal-header"><h3>✏️ 編輯個人檔案</h3><button class="btn btn-secondary btn-sm" id="close-edit-profile-btn">關閉</button></div>
-      <div style="text-align:center;margin-bottom:14px;">
-        <div id="ep-avatar-preview" class="avatar" style="width:80px;height:80px;font-size:32px;margin:0 auto 10px;"></div>
-        <div style="display:flex;gap:8px;justify-content:center;">
-          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">📷 上傳自訂頭貼<input type="file" id="ep-avatar-input" accept="image/*" class="hidden" /></label>
-          <button type="button" class="btn btn-secondary btn-sm" id="ep-reset-avatar-btn">恢復預設</button>
-        </div>
-      </div>
-      <div style="display:flex;flex-direction:column;gap:10px;">
-        <div><div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">暱稱（顯示在動態與聊天室）</div><input type="text" id="ep-name" placeholder="輸入你想使用的暱稱..." maxlength="24" /></div>
-        <div><div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">個人備註 / 簡介</div><textarea id="ep-bio" rows="2" placeholder="寫一句話介紹自己吧..."></textarea></div>
-        <div style="display:flex;gap:8px;">
-          <div style="flex:1;"><div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">🎂 生日</div><input type="text" id="ep-birthday" placeholder="例如：05/12" /></div>
-          <div style="flex:1;"><div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">📍 地區</div><input type="text" id="ep-location" placeholder="例如：台北" /></div>
-        </div>
-        <div><div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">🏫 學校 / 工作場所</div><input type="text" id="ep-org" placeholder="例如：台大 / 自由業" /></div>
-        <div><div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">🎨 興趣與愛好</div><input type="text" id="ep-hobbies" placeholder="例如：攝影、爬山、聽音樂" /></div>
-        <div><div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px;">🔒 個人資料狀態</div><select id="ep-profile-vis"><option value="public">🌐 公開（所有人皆可查看個人資料）</option><option value="hidden">🔒 隱藏（僅好友可查看個人資料）</option></select></div>
-      </div>
-      <button class="btn btn-primary" id="save-profile-btn" style="width:100%;margin-top:16px;padding:13px;">💾 儲存個人檔案</button>
     </div>
   </div>
 
-  <!-- 首次進入暱稱設定提示彈窗 -->
-  <div id="welcome-nick-modal" class="modal-backdrop hidden">
+  <!-- 聊天室資訊面板 -->
+  <div id="chat-info-modal" class="modal-backdrop hidden">
     <div class="modal-sheet">
-      <div class="modal-header"><h3>👋 歡迎加入 KINF！</h3></div>
-      <p style="font-size:14px;color:var(--muted);margin:0 0 12px;line-height:1.6;">你可以先設定一個專屬暱稱，不用一定要用 Google 信箱原本的名字喔！（之後隨時也能在「我的 → 編輯個人檔案」換頭貼與填資料）</p>
-      <input type="text" id="wn-name-input" placeholder="輸入你的專屬暱稱..." maxlength="24" style="margin-bottom:12px;" />
-      <div style="display:flex;gap:8px;"><button class="btn btn-secondary" id="wn-skip-btn" style="flex:1;">先用預設</button><button class="btn btn-primary" id="wn-save-btn" style="flex:1;">確定使用</button></div>
-    </div>
-  </div>
-
-  <!-- Emoji 表情符號快選彈窗 -->
-  <div id="emoji-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:55vh;">
-      <div class="modal-header"><h3>😊 選擇表情符號</h3><button class="btn btn-secondary btn-sm" id="close-emoji-btn">關閉</button></div>
-      <div id="emoji-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;text-align:center;"></div>
-    </div>
-  </div>
-
-  <!-- 給管理員的建議彈窗 -->
-  <div id="feedback-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:88vh;">
-      <div class="modal-header"><h3>💡 給管理員的建議</h3><button class="btn btn-secondary btn-sm" id="close-feedback-btn">關閉</button></div>
-      <div class="sub-tabs" style="margin-bottom:12px;"><button class="sub-tab-btn active" id="fb-tab-new-btn">✏️ 填寫建議</button><button class="sub-tab-btn" id="fb-tab-mine-btn">📋 我的紀錄</button></div>
-      <div id="fb-new-view">
-        <div id="fb-quota-banner" class="market-notice" style="margin-bottom:10px;"></div>
-        <textarea id="fb-text" rows="4" placeholder="請詳細說明你的建議或遇到的問題（至少 20 字）..."></textarea>
-        <div style="display:flex;justify-content:space-between;align-items:center;margin:6px 0 10px;"><span id="fb-char-count" class="timestamp">目前已輸入 0 / 20 字</span><span id="fb-img-status" class="timestamp" style="color:var(--danger);">尚未附上截圖（必填）</span></div>
-        <div id="fb-img-preview-wrap" class="hidden" style="position:relative;margin-bottom:10px;"><img id="fb-img-preview" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;border:1px solid var(--border);" /><button id="clear-fb-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:8px;right:8px;">✕</button></div>
-        <label class="btn btn-secondary" style="width:100%;cursor:pointer;margin-bottom:10px;">📷 上傳截圖（必填）<input type="file" id="fb-img-input" accept="image/*" class="hidden" /></label>
-        <button class="btn btn-primary" id="submit-fb-btn" style="width:100%;padding:14px;">送出建議</button>
+      <div class="modal-header">
+        <h3 id="ci-title">聊天室資訊</h3>
+        <button class="btn btn-secondary btn-sm" id="close-chat-info-btn">關閉</button>
       </div>
-      <div id="fb-mine-view" class="hidden"><div id="fb-mine-list"></div></div>
+      <div style="background:#fffcfa;border:1px solid var(--border);border-radius:14px;padding:10px 12px;margin-bottom:12px;">
+        <div style="font-size:12px;font-weight:800;color:var(--muted);margin-bottom:6px;">✏️ 私人暱稱（僅自己可見，不影響對方）</div>
+        <div style="display:flex;gap:6px;">
+          <input type="text" id="ci-nick-input" placeholder="輸入你想稱呼的名稱..." />
+          <button class="btn btn-primary btn-sm" id="ci-save-nick-btn" style="white-space:nowrap;">儲存</button>
+        </div>
+      </div>
+      <div class="subtab-bar">
+        <button class="subtab-btn active" id="ci-tab-search">🔍 搜尋</button>
+        <button class="subtab-btn" id="ci-tab-media">🖼️ 圖片</button>
+        <button class="subtab-btn" id="ci-tab-links">🔗 連結</button>
+        <button class="subtab-btn hidden" id="ci-tab-members">👥 成員</button>
+      </div>
+      <div id="ci-view-search">
+        <input type="text" id="ci-search-input" placeholder="輸入關鍵字搜尋聊天紀錄..." style="margin-bottom:10px;" />
+        <div id="ci-search-results" style="max-height:42vh;overflow-y:auto;"></div>
+      </div>
+      <div id="ci-view-media" class="hidden">
+        <div id="ci-media-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-height:48vh;overflow-y:auto;"></div>
+      </div>
+      <div id="ci-view-links" class="hidden">
+        <div id="ci-links-list" style="max-height:48vh;overflow-y:auto;"></div>
+      </div>
+      <div id="ci-view-members" class="hidden">
+        <div style="margin-bottom:10px;">
+          <button class="btn btn-secondary btn-sm" id="ci-open-gm-btn" style="width:100%;">⚙️ 管理群組成員（加入 / 移出 / 退出 / 刪除）</button>
+        </div>
+        <div id="ci-members-list" style="max-height:42vh;overflow-y:auto;"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 留言彈窗 -->
+  <div id="comments-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="comments-modal-title">💬 留言</h3>
+        <button class="btn btn-secondary btn-sm" id="close-comments-btn">關閉</button>
+      </div>
+      <div id="comments-list" style="max-height:50vh;overflow-y:auto;margin-bottom:10px;"></div>
+      <div class="chat-input-bar">
+        <button type="button" class="btn btn-secondary btn-sm emoji-btn" data-emoji-target="comment-input" style="padding:10px 8px;">😊</button>
+        <input type="text" id="comment-input" placeholder="寫下你的留言..." />
+        <button class="btn btn-primary" id="send-comment-btn" style="white-space:nowrap;">送出</button>
+      </div>
     </div>
   </div>
 
   <!-- 我的珍藏彈窗 -->
   <div id="saved-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:86vh;">
-      <div class="modal-header"><h3>⭐ 我的珍藏</h3><button class="btn btn-secondary btn-sm" id="close-saved-btn">關閉</button></div>
-      <div class="sub-tabs" style="margin-bottom:12px;"><button class="sub-tab-btn active" id="saved-tab-posts-btn">🏠 珍藏動態</button><button class="sub-tab-btn" id="saved-tab-market-btn">🛒 珍藏商品</button></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>⭐ 我的珍藏</h3>
+        <button class="btn btn-secondary btn-sm" id="close-saved-btn">關閉</button>
+      </div>
+      <div class="subtab-bar">
+        <button class="subtab-btn active" id="saved-tab-posts-btn">動態</button>
+        <button class="subtab-btn" id="saved-tab-market-btn">市集商品</button>
+      </div>
       <div id="saved-list"></div>
     </div>
   </div>
 
-  <!-- 留言互動彈窗 -->
-  <div id="comments-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:86vh;display:flex;flex-direction:column;">
-      <div class="modal-header"><h3 id="comments-modal-title">💬 留言</h3><button class="btn btn-secondary btn-sm" id="close-comments-btn">關閉</button></div>
-      <div id="comments-list" style="flex:1;overflow-y:auto;max-height:52vh;padding-bottom:8px;"></div>
-      <div class="chat-input-row" style="align-items:center;border-top:1px solid var(--border);padding-top:10px;">
-        <button type="button" class="btn btn-secondary btn-sm emoji-btn" data-emoji-target="comment-input" style="padding:10px 10px;">😊</button>
-        <input type="text" id="comment-input" placeholder="寫下你的留言或回覆..." /><button class="btn btn-primary" id="send-comment-btn">送出</button>
+  <!-- 建議與回報彈窗 -->
+  <div id="feedback-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>💡 建議與回報</h3>
+        <button class="btn btn-secondary btn-sm" id="close-feedback-btn">關閉</button>
       </div>
+      <div class="subtab-bar">
+        <button class="subtab-btn active" id="fb-tab-new-btn">我要建議</button>
+        <button class="subtab-btn" id="fb-tab-mine-btn">我的紀錄</button>
+      </div>
+      <div id="fb-new-view">
+        <div id="fb-quota-banner" class="restrict-banner" style="background:#f8f9fa;border-color:var(--border);color:var(--text);"></div>
+        <label style="font-size:13px;font-weight:700;">說明內容（至少 20 字）</label>
+        <textarea id="fb-text" rows="4" placeholder="請詳細說明你遇到的問題或建議（至少 20 個字）..." style="margin:6px 0 4px;"></textarea>
+        <div id="fb-char-count" class="timestamp" style="text-align:right;margin-bottom:10px;">目前已輸入 0 / 20 字</div>
+        <label style="font-size:13px;font-weight:700;">附上截圖（必填）</label>
+        <div style="margin:6px 0 10px;display:flex;align-items:center;gap:8px;">
+          <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+            📷 選擇截圖
+            <input type="file" id="fb-img-input" accept="image/*" class="hidden" />
+          </label>
+          <span id="fb-img-status" class="timestamp">尚未附上截圖</span>
+        </div>
+        <div id="fb-img-preview-wrap" class="hidden" style="position:relative;margin-bottom:12px;">
+          <img id="fb-img-preview" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--border);" />
+          <button id="clear-fb-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;right:6px;">✕</button>
+        </div>
+        <button class="btn btn-primary" id="submit-fb-btn" style="width:100%;">送出建議</button>
+      </div>
+      <div id="fb-mine-view" class="hidden"><div id="fb-mine-list"></div></div>
     </div>
   </div>
 
-  <!-- 市集刊登商品彈窗 -->
+  <!-- 表情符號選擇器彈窗 -->
+  <div id="emoji-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>😊 選擇表情符號</h3>
+        <button class="btn btn-secondary btn-sm" id="close-emoji-btn">關閉</button>
+      </div>
+      <div id="emoji-grid" style="display:grid;grid-template-columns:repeat(6,1fr);gap:8px;text-align:center;"></div>
+    </div>
+  </div>
+
+  <!-- @ 標註選擇器彈窗 -->
+  <div id="mention-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>@ 標註成員</h3>
+        <button class="btn btn-secondary btn-sm" id="close-mention-btn">關閉</button>
+      </div>
+      <div id="mention-members-list"></div>
+    </div>
+  </div>
+
+  <!-- 刊登市集商品彈窗 -->
   <div id="new-market-modal" class="modal-backdrop hidden">
     <div class="modal-sheet">
-      <div class="modal-header"><h3>🛒 刊登市集商品</h3><button class="btn btn-secondary btn-sm" id="close-new-market-btn">關閉</button></div>
-      <input type="text" id="mk-title" placeholder="商品標題（必填，例如：九成新鍵盤）" style="margin-bottom:10px;" />
-      <div style="display:flex;gap:8px;margin-bottom:10px;"><input type="number" id="mk-price" placeholder="價格（留空為免費/面議）" min="0" style="flex:1;" /><select id="mk-category" style="width:120px;"><option value="二手">二手</option><option value="全新">全新</option><option value="贈送">免費贈送</option><option value="徵求">徵求</option></select></div>
-      <input type="text" id="mk-location" placeholder="面交地區 / 交易方式（選填，例如：台北捷運站）" style="margin-bottom:10px;" />
-      <textarea id="mk-desc" rows="3" placeholder="補充說明商品狀況、使用多久等..."></textarea>
-      <div id="mk-img-preview-wrap" class="hidden" style="position:relative;margin-top:10px;"><img id="mk-img-preview" style="width:100%;max-height:220px;object-fit:cover;border-radius:14px;border:1px solid var(--border);" /><button id="clear-mk-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:8px;right:8px;">✕</button></div>
-      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;"><label class="btn btn-secondary btn-sm" style="cursor:pointer;">📷 上傳商品照<input type="file" id="mk-img-input" accept="image/*" class="hidden" /></label><button class="btn btn-primary" id="submit-market-btn">發布到市集</button></div>
+      <div class="modal-header">
+        <h3>🛍️ 刊登市集商品</h3>
+        <button class="btn btn-secondary btn-sm" id="close-new-market-btn">關閉</button>
+      </div>
+      <label style="font-size:13px;font-weight:700;">商品標題</label>
+      <input type="text" id="mk-title" placeholder="例如：全新藍牙耳機、二手原文書..." style="margin:6px 0 10px;" />
+      <div style="display:flex;gap:8px;margin-bottom:10px;">
+        <div style="flex:1;">
+          <label style="font-size:13px;font-weight:700;">價格（元，0=免費/面議）</label>
+          <input type="number" id="mk-price" min="0" placeholder="0" style="margin-top:6px;" />
+        </div>
+        <div style="flex:1;">
+          <label style="font-size:13px;font-weight:700;">分類</label>
+          <select id="mk-category" style="margin-top:6px;">
+            <option value="二手">二手</option>
+            <option value="免費送">免費送</option>
+            <option value="團購">團購</option>
+            <option value="徵求">徵求</option>
+            <option value="其他">其他</option>
+          </select>
+        </div>
+      </div>
+      <label style="font-size:13px;font-weight:700;">面交地點 / 交易方式（選填）</label>
+      <input type="text" id="mk-location" placeholder="例如：台北面交、可寄送" style="margin:6px 0 10px;" />
+      <label style="font-size:13px;font-weight:700;">商品說明</label>
+      <textarea id="mk-desc" rows="3" placeholder="描述商品狀況、新舊程度、交貨方式..." style="margin:6px 0 10px;"></textarea>
+      <div id="mk-img-preview-wrap" class="hidden" style="position:relative;margin-bottom:10px;">
+        <img id="mk-img-preview" style="width:100%;max-height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--border);" />
+        <button id="clear-mk-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;right:6px;">✕</button>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
+          📷 上傳商品照片
+          <input type="file" id="mk-img-input" accept="image/*" class="hidden" />
+        </label>
+        <button class="btn btn-primary" id="submit-market-btn">發布到市集</button>
+      </div>
     </div>
-  </div>
-
-  <!-- @ 標註選擇彈窗 -->
-  <div id="mention-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:60vh;"><div class="modal-header"><h3>@ 選擇要標註的成員</h3><button class="btn btn-secondary btn-sm" id="close-mention-btn">關閉</button></div><div id="mention-members-list"></div></div>
   </div>
 
   <!-- 建立群組彈窗 -->
   <div id="new-group-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet"><div class="modal-header"><h3>建立新群組</h3><button class="btn btn-secondary btn-sm" id="close-new-group-btn">關閉</button></div><input type="text" id="new-group-name" placeholder="輸入群組名稱（例如：週末出遊團）" /><button class="btn btn-primary" id="create-group-btn" style="width:100%;margin-top:12px;">確認建立</button></div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>＋ 建立新群組</h3>
+        <button class="btn btn-secondary btn-sm" id="close-new-group-btn">關閉</button>
+      </div>
+      <input type="text" id="new-group-name" placeholder="輸入群組名稱（例如：周末出遊團）" style="margin-bottom:12px;" />
+      <button class="btn btn-primary" id="create-group-btn" style="width:100%;">建立群組</button>
+    </div>
   </div>
 
-  <!-- 群組全螢幕聊天室 -->
-  <div id="group-chat-modal" class="modal-backdrop hidden" style="align-items:stretch;">
-    <div class="modal-sheet fullscreen-sheet">
-      <div class="modal-header" style="padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:8px;">
-        <button class="btn btn-secondary btn-sm" id="close-group-chat-btn" style="font-size:15px;">⬅️</button>
-        <div style="flex:1;text-align:center;min-width:0;margin:0 8px;"><h3 id="group-chat-title" style="font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">群組</h3><div id="group-chat-subtitle" class="timestamp" style="font-size:11px;"></div></div>
-        <button class="btn btn-secondary btn-sm" id="open-group-info-btn" style="font-size:15px;">›</button>
+  <!-- 群組聊天室彈窗 -->
+  <div id="group-chat-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div id="open-group-info-btn" style="min-width:0;cursor:pointer;flex:1;">
+          <h3 id="group-chat-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">群組聊天室</h3>
+          <div class="timestamp" id="group-chat-subtitle">點此搜尋訊息、看圖片/連結與管理成員 ›</div>
+        </div>
+        <div style="display:flex;gap:6px;flex-shrink:0;">
+          <button class="btn btn-secondary btn-sm" id="close-group-chat-btn">關閉</button>
+        </div>
       </div>
-      <div id="group-messages" class="chat-box"></div>
-      <div id="group-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;"><img id="group-img-preview" style="max-height:140px;border-radius:12px;border:1px solid var(--border);" /><button id="clear-group-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;left:6px;padding:2px 8px;">✕</button></div>
-      <div class="chat-input-row" style="align-items:center;">
-        <label class="btn btn-secondary btn-sm" style="cursor:pointer;padding:10px 12px;">📷<input type="file" id="group-img-input" accept="image/*" class="hidden" /></label>
-        <button type="button" class="btn btn-secondary btn-sm mention-btn" data-mention-target="group-input">@</button>
-        <button type="button" class="btn btn-secondary btn-sm emoji-btn" data-emoji-target="group-input" style="padding:10px 10px;">😊</button>
-        <input type="text" id="group-input" placeholder="在群組裡說點什麼..." /><button class="btn btn-primary" id="send-group-btn">送出</button>
+      <div class="chat-box" id="group-messages"></div>
+      <div id="group-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
+        <img id="group-img-preview" style="max-height:140px;border-radius:10px;border:1px solid var(--border);" />
+        <button id="clear-group-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:4px;left:4px;">✕</button>
+      </div>
+      <div class="chat-input-bar">
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer;padding:10px;">
+          📷
+          <input type="file" id="group-img-input" accept="image/*" class="hidden" />
+        </label>
+        <button type="button" class="btn btn-secondary btn-sm emoji-btn" data-emoji-target="group-input" style="padding:10px 8px;">😊</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-mention-target="group-input" style="padding:10px 8px;font-weight:900;">@</button>
+        <input type="text" id="group-input" placeholder="說點什麼..." />
+        <button class="btn btn-primary" id="send-group-btn" style="white-space:nowrap;">送出</button>
       </div>
     </div>
   </div>
@@ -522,120 +809,172 @@
   <!-- 群組成員管理彈窗 -->
   <div id="group-manage-modal" class="modal-backdrop hidden">
     <div class="modal-sheet">
-      <div class="modal-header"><h3 id="gm-title">⚙️ 群組成員</h3><button class="btn btn-secondary btn-sm" id="close-gm-btn">關閉</button></div>
-      <div style="font-size:13px;font-weight:700;margin-bottom:8px;">目前成員</div>
-      <div id="gm-current-members" style="margin-bottom:14px;"></div>
-      <div id="gm-add-section" class="hidden"><div style="font-size:13px;font-weight:700;margin-bottom:8px;padding-top:10px;border-top:1px solid var(--border);">➕ 新增成員（限組長）</div><div id="gm-add-list" style="margin-bottom:14px;"></div></div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px;"><button class="btn btn-danger hidden" id="gm-delete-group-btn" style="width:100%;">🗑️ 刪除整個群組（限組長）</button><button class="btn btn-secondary hidden" id="gm-leave-group-btn" style="width:100%;">退出群組</button></div>
+      <div class="modal-header">
+        <h3 id="gm-title">群組成員</h3>
+        <button class="btn btn-secondary btn-sm" id="close-gm-btn">關閉</button>
+      </div>
+      <div style="margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px;">目前成員</div>
+        <div id="gm-current-members"></div>
+      </div>
+      <div id="gm-add-section" class="hidden" style="margin-bottom:14px;">
+        <div style="font-size:13px;font-weight:700;color:var(--muted);margin-bottom:6px;">加入成員到群組（組長專屬）</div>
+        <div id="gm-add-list"></div>
+      </div>
+      <button class="btn btn-danger hidden" id="gm-delete-group-btn" style="width:100%;">🗑️ 刪除整個群組</button>
+      <button class="btn btn-secondary hidden" id="gm-leave-group-btn" style="width:100%;">🚪 退出此群組</button>
     </div>
   </div>
 
-  <!-- 點頭像選擇彈窗 -->
+  <!-- 成員互動選單彈窗 -->
   <div id="member-action-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet"><div class="modal-header"><h3 id="member-action-name">選擇操作</h3><button class="btn btn-secondary btn-sm" id="close-member-action-btn">關閉</button></div><div style="display:flex;flex-direction:column;gap:10px;"><button class="btn btn-primary" id="action-dm-btn" style="width:100%;padding:14px;">💬 開啟獨立私訊</button><button class="btn btn-secondary" id="action-profile-btn" style="width:100%;padding:14px;">👤 查看個人檔案</button></div></div>
-  </div>
-
-  <!-- 查看他人個人檔案彈窗 -->
-  <div id="user-profile-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:86vh;">
-      <div class="modal-header"><h3>👤 個人檔案</h3><button class="btn btn-secondary btn-sm" id="close-user-profile-btn">關閉</button></div>
-      <div style="text-align:center;margin-bottom:14px;">
-        <div id="up-avatar" class="avatar" style="width:72px;height:72px;font-size:28px;margin:0 auto 10px;"></div>
-        <h3 id="up-name" style="margin:0 0 4px;"></h3>
-        <p id="up-friend-badge" class="timestamp" style="margin:0 0 12px;"></p>
-        <div id="up-info-card" class="hidden" style="text-align:left;background:#fffcfa;border:1px solid var(--border);border-radius:14px;padding:12px;margin:0 0 12px;font-size:13px;line-height:1.7;"></div>
-        <div style="display:flex;gap:8px;justify-content:center;"><button class="btn btn-primary btn-sm" id="up-dm-btn">💬 獨立私訊</button><button class="btn btn-secondary btn-sm" id="up-toggle-friend-btn">➕ 加為好友</button></div>
-      </div>
-      <div style="border-top:1px solid var(--border);padding-top:12px;"><h4 style="margin:0 0 10px;font-size:14px;color:var(--muted);">TA 的動態</h4><div id="up-posts-list"></div></div>
-    </div>
-  </div>
-
-  <!-- 獨立全螢幕私訊彈窗 -->
-  <div id="dm-modal" class="modal-backdrop hidden" style="align-items:stretch;">
-    <div class="modal-sheet fullscreen-sheet">
-      <div class="modal-header" style="padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:8px;">
-        <button class="btn btn-secondary btn-sm" id="close-dm-btn" style="font-size:15px;">⬅️</button>
-        <h3 id="dm-modal-title" style="flex:1;text-align:center;margin:0 8px;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">私訊</h3>
-        <button class="btn btn-secondary btn-sm" id="open-dm-info-btn" style="font-size:15px;">›</button>
-      </div>
-      <div id="dm-messages" class="chat-box"></div>
-      <div id="dm-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;"><img id="dm-img-preview" style="max-height:140px;border-radius:12px;border:1px solid var(--border);" /><button id="clear-dm-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;left:6px;padding:2px 8px;">✕</button></div>
-      <div class="chat-input-row" style="align-items:center;">
-        <label class="btn btn-secondary btn-sm" style="cursor:pointer;padding:10px 12px;">📷<input type="file" id="dm-img-input" accept="image/*" class="hidden" /></label>
-        <button type="button" class="btn btn-secondary btn-sm mention-btn" data-mention-target="dm-input">@</button>
-        <button type="button" class="btn btn-secondary btn-sm emoji-btn" data-emoji-target="dm-input" style="padding:10px 10px;">😊</button>
-        <input type="text" id="dm-input" placeholder="傳送私訊或貼上影片連結..." /><button class="btn btn-primary" id="send-dm-btn">送出</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- 聊天室資訊面板 -->
-  <div id="chat-info-modal" class="modal-backdrop hidden" style="align-items:stretch;">
-    <div class="modal-sheet fullscreen-sheet">
-      <div class="modal-header" style="padding-bottom:10px;border-bottom:1px solid var(--border);margin-bottom:10px;">
-        <button class="btn btn-secondary btn-sm" id="close-chat-info-btn" style="font-size:15px;">⬅️</button>
-        <h3 id="ci-title" style="flex:1;text-align:center;margin:0 8px;font-size:16px;">聊天室資訊</h3>
-        <div style="width:42px;"></div>
-      </div>
-      <div class="card" style="padding:12px;margin-bottom:10px;"><div style="font-size:12px;font-weight:700;color:var(--muted);margin-bottom:6px;">✏️ 私人暱稱 / 備註（僅自己可見）</div><div style="display:flex;gap:8px;"><input type="text" id="ci-nick-input" placeholder="例如：小明（高中死黨）" style="padding:8px 12px;font-size:14px;" /><button class="btn btn-primary btn-sm" id="ci-save-nick-btn" style="flex-shrink:0;">儲存</button></div></div>
-      <div class="sub-tabs" style="margin-bottom:10px;"><button class="sub-tab-btn active" id="ci-tab-search">🔍 搜尋</button><button class="sub-tab-btn" id="ci-tab-media">🖼️ 圖片</button><button class="sub-tab-btn" id="ci-tab-links">🔗 連結</button><button class="sub-tab-btn hidden" id="ci-tab-members">👥 成員</button></div>
-      <div style="flex:1;overflow-y:auto;">
-        <div id="ci-view-search"><input type="search" id="ci-search-input" placeholder="輸入關鍵字搜尋傳過的訊息..." style="margin-bottom:10px;" /><div id="ci-search-results"></div></div>
-        <div id="ci-view-media" class="hidden"><div id="ci-media-grid" style="display:grid;grid-template-columns:repeat(3,1fr);gap:6px;"></div></div>
-        <div id="ci-view-links" class="hidden"><div id="ci-links-list"></div></div>
-        <div id="ci-view-members" class="hidden"><div id="ci-members-list"></div><button class="btn btn-primary btn-sm" id="ci-open-gm-btn" style="width:100%;margin-top:12px;">⚙️ 管理群組成員 / 新增或移出</button></div>
-      </div>
-    </div>
-  </div>
-
-  <!-- KINF 安心公約（3 條精簡開放成長版） -->
-  <div id="pledge-modal" class="modal-backdrop hidden">
-    <div class="modal-sheet" style="max-height:88vh;">
-      <div class="modal-header"><h3>🛡️ KINF 安心公約</h3><button class="btn btn-secondary btn-sm" id="close-pledge-btn">關閉</button></div>
-      <div style="background:linear-gradient(135deg,#ff6b6b,#ff9f43);color:#fff;border-radius:18px;padding:18px 16px;text-align:center;margin-bottom:14px;box-shadow:0 8px 20px rgba(255,107,107,0.22);">
-        <div style="font-size:18px;font-weight:900;margin-bottom:8px;">你的去留，由真人守護</div>
-        <div style="font-size:13px;line-height:1.65;opacity:0.95;">「在 KINF，AI 只負責擋下危險，沒有權力決定你的去留；每一個封號與刪除，都必須經過真人的眼睛。」</div>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3 id="member-action-name">成員</h3>
+        <button class="btn btn-secondary btn-sm" id="close-member-action-btn">關閉</button>
       </div>
       <div style="display:flex;flex-direction:column;gap:10px;">
-        <div style="background:#fffcfa;border:1px solid var(--border);border-radius:16px;padding:14px;"><div style="font-size:14px;font-weight:800;color:var(--primary);margin-bottom:6px;">1. 拒絕冰冷的自動誤封</div><div style="font-size:13px;line-height:1.6;color:var(--text);">我們不讓演算法或自動化工具直接刪除你的回憶、貼文或帳號。任何檢舉案件都會先進入待審清單，由真人管理員親自了解前因後果後再做決定。</div></div>
-        <div style="background:#fffcfa;border:1px solid var(--border);border-radius:16px;padding:14px;"><div style="font-size:14px;font-weight:800;color:var(--primary);margin-bottom:6px;">2. 你的內容，你作主</div><div style="font-size:13px;line-height:1.6;color:var(--text);">你隨時可以管理好友名單、切換個人資料公開／隱藏、選擇貼文對象（公開／僅限好友／匿名），也能隨時刪除自己發出的貼文與聊天訊息。</div></div>
-        <div style="background:#fffcfa;border:1px solid var(--border);border-radius:16px;padding:14px;"><div style="font-size:14px;font-weight:800;color:var(--primary);margin-bottom:6px;">3. 互相尊重與安心交流</div><div style="font-size:13px;line-height:1.6;color:var(--text);">請保護彼此隱私，切勿惡意攻擊或公開他人個資。市集僅提供交流、不涉入任何金流與交易糾紛；若遇可疑內容，請立即點擊「🚩 檢舉」交由真人管理員處理。</div></div>
+        <button class="btn btn-primary" id="action-dm-btn">💬 開啟獨立私訊</button>
+        <button class="btn btn-secondary" id="action-profile-btn">👤 查看個人檔案</button>
       </div>
     </div>
   </div>
 
+  <!-- 個人檔案彈窗 -->
+  <div id="user-profile-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>個人檔案</h3>
+        <button class="btn btn-secondary btn-sm" id="close-user-profile-btn">關閉</button>
+      </div>
+      <div class="profile-hero" style="padding-top:6px;">
+        <div class="avatar" id="up-avatar">K</div>
+        <div style="font-size:19px;font-weight:800;" id="up-name">成員</div>
+        <div class="timestamp" id="up-friend-badge" style="margin:6px 0 12px;"></div>
+        <div style="display:flex;gap:8px;justify-content:center;">
+          <button class="btn btn-secondary btn-sm" id="up-toggle-friend-btn">➕ 加為好友</button>
+          <button class="btn btn-primary btn-sm" id="up-dm-btn">💬 傳送私訊</button>
+        </div>
+      </div>
+      <div id="up-info-card" class="hidden" style="background:#fffcfa;border:1px solid var(--border);border-radius:14px;padding:12px 14px;margin-bottom:12px;font-size:13px;line-height:1.7;"></div>
+      <div style="font-weight:700;font-size:14px;margin:8px 0 10px;">TA 的貼文</div>
+      <div id="up-posts-list"></div>
+    </div>
+  </div>
+
+  <!-- 獨立私訊彈窗 -->
+  <div id="dm-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <div id="open-dm-info-btn" style="cursor:pointer;flex:1;min-width:0;">
+          <h3 id="dm-modal-title" style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">私訊</h3>
+          <div class="timestamp">點此搜尋訊息、看圖片/連結與設定暱稱 ›</div>
+        </div>
+        <button class="btn btn-secondary btn-sm" id="close-dm-btn">關閉</button>
+      </div>
+      <div class="chat-box" id="dm-messages"></div>
+      <div id="dm-img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
+        <img id="dm-img-preview" style="max-height:140px;border-radius:10px;border:1px solid var(--border);" />
+        <button id="clear-dm-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:4px;left:4px;">✕</button>
+      </div>
+      <div class="chat-input-bar">
+        <label class="btn btn-secondary btn-sm" style="cursor:pointer;padding:10px;">
+          📷
+          <input type="file" id="dm-img-input" accept="image/*" class="hidden" />
+        </label>
+        <button type="button" class="btn btn-secondary btn-sm emoji-btn" data-emoji-target="dm-input" style="padding:10px 8px;">😊</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-mention-target="dm-input" style="padding:10px 8px;font-weight:900;">@</button>
+        <input type="text" id="dm-input" placeholder="傳送私密訊息..." />
+        <button class="btn btn-primary" id="send-dm-btn" style="white-space:nowrap;">送出</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 檢舉彈窗 -->
   <div id="report-modal" class="modal-backdrop hidden">
     <div class="modal-sheet">
-      <div class="modal-header"><h3>🚩 檢舉內容</h3><button class="btn btn-secondary btn-sm" id="close-report-btn">取消</button></div>
-      <select id="report-reason" style="margin-bottom:10px;"><option value="垃圾訊息或廣告">垃圾訊息或廣告</option><option value="騷擾或不友善言論">騷擾或不友善言論</option><option value="市集詐騙或可疑交易">市集詐騙或可疑交易</option><option value="侵犯隱私 / 個資">侵犯隱私 / 個資</option><option value="其他不當內容">其他不當內容</option></select>
-      <textarea id="report-note" rows="3" placeholder="補充說明（選填）"></textarea>
-      <button class="btn btn-danger" id="submit-report-btn" style="width:100%;margin-top:12px;">送出檢舉</button>
+      <div class="modal-header">
+        <h3>🚩 檢舉內容</h3>
+        <button class="btn btn-secondary btn-sm" id="close-report-btn">關閉</button>
+      </div>
+      <select id="report-reason" style="margin:6px 0 12px;">
+        <option value="騷擾、辱罵或霸凌">騷擾、辱罵或霸凌</option>
+        <option value="仇恨言論或不當攻擊">仇恨言論或不當攻擊</option>
+        <option value="詐騙、廣告或垃圾訊息">詐騙、廣告或垃圾訊息</option>
+        <option value="色情、暴力或危險內容">色情、暴力或危險內容</option>
+        <option value="其他不當內容">其他不當內容</option>
+      </select>
+      <textarea id="report-note" rows="3" placeholder="補充說明（選填）" style="margin:6px 0 14px;"></textarea>
+      <button class="btn btn-primary" id="submit-report-btn" style="width:100%;">送出檢舉</button>
     </div>
   </div>
 
-  <!-- 管理員審核後台彈窗 -->
+  <!-- 社群安全公約 -->
+  <div id="pledge-modal" class="modal-backdrop hidden">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h3>📜 社群安全公約</h3>
+        <button class="btn btn-secondary btn-sm" id="close-pledge-btn">關閉</button>
+      </div>
+      <p style="font-size:14px;line-height:1.8;margin:0;">
+        1. 互相尊重，嚴禁人身攻擊、辱罵、霸凌或仇恨言論。<br/>
+        2. 禁止張貼詐騙、色情、暴力或違法內容。<br/>
+        3. 若看到不當內容，請善用「🚩 檢舉」按鈕，管理員會即時處理。<br/>
+        4. 市集交易請注意安全，建議優先面交確認商品。<br/>
+        5. 匿名小紙條請保持友善，管理員仍可於後台審核處理違規內容。
+      </p>
+    </div>
+  </div>
+
+  <!-- 管理員後台 -->
   <div id="admin-modal" class="modal-backdrop hidden">
     <div class="modal-sheet">
-      <div class="modal-header"><h3>🛡️ 管理員審核後台</h3><button class="btn btn-secondary btn-sm" id="close-admin-btn">關閉</button></div>
-      <div class="sub-tabs" style="margin-bottom:12px;"><button class="sub-tab-btn active" id="admin-tab-reports-btn">🚩 檢舉</button><button class="sub-tab-btn" id="admin-tab-feedbacks-btn">💡 建議</button><button class="sub-tab-btn" id="admin-tab-members-btn">👥 成員</button></div>
+      <div class="modal-header">
+        <h3>🛡️ 管理員後台</h3>
+        <button class="btn btn-secondary btn-sm" id="close-admin-btn">關閉</button>
+      </div>
+      <div class="subtab-bar">
+        <button class="subtab-btn active" id="admin-tab-reports-btn">🚩 檢舉</button>
+        <button class="subtab-btn" id="admin-tab-feedbacks-btn">💡 建議</button>
+        <button class="subtab-btn" id="admin-tab-members-btn">👥 成員</button>
+      </div>
       <div id="admin-reports-view"><div id="admin-reports-list"></div></div>
       <div id="admin-feedbacks-view" class="hidden"><div id="admin-feedbacks-list"></div></div>
-      <div id="admin-members-view" class="hidden"><input type="search" id="admin-member-search" placeholder="搜尋成員名稱或 UID..." style="margin-bottom:12px;" /><div id="admin-members-list"></div></div>
+      <div id="admin-members-view" class="hidden">
+        <input type="text" id="admin-member-search" placeholder="搜尋成員名稱或 UID..." style="margin-bottom:10px;" />
+        <div id="admin-members-list"></div>
+      </div>
     </div>
   </div>
 
-  <!-- 分級處罰設定彈窗 -->
+  <!-- 管理員處罰彈窗 -->
   <div id="punish-modal" class="modal-backdrop hidden">
     <div class="modal-sheet">
-      <div class="modal-header"><h3 id="punish-title">⚙️ 設定帳號限制</h3><button class="btn btn-secondary btn-sm" id="close-punish-btn">關閉</button></div>
-      <div id="punish-current-status" class="timestamp" style="margin-bottom:12px;"></div>
-      <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:12px;">
-        <label class="check-row"><input type="checkbox" id="pk-no-post" /> 📝 禁止發布動態</label>
-        <label class="check-row"><input type="checkbox" id="pk-no-chat" /> 💬 禁止私訊、群組發言與留言</label>
-        <label class="check-row"><input type="checkbox" id="pk-no-market" /> 🛒 禁止在市集上架商品</label>
+      <div class="modal-header">
+        <h3 id="punish-title">⚙️ 處罰成員</h3>
+        <button class="btn btn-secondary btn-sm" id="close-punish-btn">關閉</button>
       </div>
-      <div style="margin-bottom:14px;"><div style="font-size:13px;font-weight:700;margin-bottom:6px;">限制天數</div><select id="pk-days"><option value="1">1 天</option><option value="3" selected>3 天</option><option value="7">7 天</option><option value="30">30 天</option><option value="365">365 天（長期）</option></select></div>
-      <div style="display:flex;flex-direction:column;gap:8px;"><button class="btn btn-primary" id="pk-save-btn" style="width:100%;">套用以上限制</button><button class="btn btn-success hidden" id="pk-clear-btn" style="width:100%;">✅ 解除所有部分限制</button><div style="border-top:1px solid var(--border);margin:4px 0;"></div><button class="btn btn-danger" id="pk-ban-btn" style="width:100%;">🚫 永久停權（完全封鎖）</button><button class="btn btn-success hidden" id="pk-unban-btn" style="width:100%;">✅ 解除永久停權</button></div>
+      <div id="punish-current-status" class="timestamp" style="margin-bottom:12px;"></div>
+      <div style="background:#fffcfa;border:1px solid var(--border);border-radius:14px;padding:12px;margin-bottom:12px;">
+        <div style="font-size:13px;font-weight:800;margin-bottom:8px;">選擇要暫時限制的功能</div>
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px;"><input type="checkbox" id="pk-no-post" /> 禁止發布動態與限動</label>
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px;"><input type="checkbox" id="pk-no-chat" /> 禁止私訊、群組發言與留言</label>
+        <label style="display:flex;align-items:center;gap:8px;padding:6px 0;font-size:14px;"><input type="checkbox" id="pk-no-market" /> 禁止在市集上架商品</label>
+        <div style="margin-top:10px;">
+          <label style="font-size:13px;font-weight:700;">限制天數</label>
+          <select id="pk-days" style="margin-top:6px;">
+            <option value="1">1 天</option>
+            <option value="3" selected>3 天</option>
+            <option value="7">7 天</option>
+            <option value="30">30 天</option>
+          </select>
+        </div>
+      </div>
+      <button class="btn btn-primary" id="pk-save-btn" style="width:100%;margin-bottom:8px;">套用限時處罰</button>
+      <button class="btn btn-success hidden" id="pk-clear-btn" style="width:100%;margin-bottom:8px;">✅ 提前解除所有限制</button>
+      <hr style="border:none;border-top:1px solid var(--border);margin:12px 0;" />
+      <button class="btn btn-danger" id="pk-ban-btn" style="width:100%;">🚫 永久停權此帳號</button>
+      <button class="btn btn-success hidden" id="pk-unban-btn" style="width:100%;">✅ 解除永久停權</button>
     </div>
   </div>
 
@@ -848,7 +1187,7 @@
       el.querySelectorAll("[data-unsaved-id]").forEach(b => b.onclick = () => { toggleSaveItem(activeSavedTab, b.dataset.unsavedId); renderSavedModal(); });
     }
 
-    // ===== 限時動態（24 小時，⭐️ 按鈕 + 類 IG 相片編輯器） =====
+    // ===== 限時動態（24 小時，⭐️ 按鈕 + 類 IG 相片＋可拖曳文字編輯器） =====
     function getActiveStories() {
       const cutoff = Date.now() - 24 * 60 * 60 * 1000;
       return allStories
@@ -906,36 +1245,139 @@
       });
     }
 
-    let storyRawImg = null, storyEditState = { zoom: 1, rotate: 0, flip: 1, filter: "none" };
+    let storyRawImg = null;
+    let storyEditState = { zoom: 1, rotate: 0, flip: 1, filter: "none" };
+    let storyTextState = { x: 0.5, y: 0.5, color: "#ffffff", bg: false, size: 22 };
 
-    function drawStoryCanvas() {
+    function updateStoryDragText() {
+      const box = $("story-drag-text");
+      const val = ($("story-text-input").value || "").trim();
+      if (!val) { box.classList.add("hidden"); return; }
+      box.classList.remove("hidden");
+      box.textContent = val;
+      box.style.left = (storyTextState.x * 100) + "%";
+      box.style.top = (storyTextState.y * 100) + "%";
+      box.style.color = storyTextState.color;
+      box.style.fontSize = storyTextState.size + "px";
+      if (storyTextState.bg) {
+        box.style.background = storyTextState.color === "#111111" ? "rgba(255,255,255,0.88)" : "rgba(0,0,0,0.62)";
+        box.style.textShadow = "none";
+      } else {
+        box.style.background = "transparent";
+        box.style.textShadow = "0 2px 6px rgba(0,0,0,0.75)";
+      }
+      $("story-empty-hint").classList.add("hidden");
+    }
+
+    function drawStoryCanvas(includeText = false) {
       const canvas = $("story-edit-canvas");
-      if (!canvas || !storyRawImg) return;
+      if (!canvas) return;
       const ctx = canvas.getContext("2d");
       const cw = 720, ch = 960;
       canvas.width = cw; canvas.height = ch;
       ctx.save();
-      ctx.fillStyle = "#111";
-      ctx.fillRect(0, 0, cw, ch);
-      ctx.filter = storyEditState.filter || "none";
-      ctx.translate(cw / 2, ch / 2);
-      ctx.rotate((storyEditState.rotate * Math.PI) / 180);
-      ctx.scale(storyEditState.flip * storyEditState.zoom, storyEditState.zoom);
-      const scale = Math.min(cw / storyRawImg.width, ch / storyRawImg.height);
-      const dw = storyRawImg.width * scale, dh = storyRawImg.height * scale;
-      ctx.drawImage(storyRawImg, -dw / 2, -dh / 2, dw, dh);
+      if (storyRawImg) {
+        ctx.fillStyle = "#111";
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.filter = storyEditState.filter || "none";
+        ctx.translate(cw / 2, ch / 2);
+        ctx.rotate((storyEditState.rotate * Math.PI) / 180);
+        ctx.scale(storyEditState.flip * storyEditState.zoom, storyEditState.zoom);
+        const scale = Math.min(cw / storyRawImg.width, ch / storyRawImg.height);
+        const dw = storyRawImg.width * scale, dh = storyRawImg.height * scale;
+        ctx.drawImage(storyRawImg, -dw / 2, -dh / 2, dw, dh);
+      } else {
+        const grad = ctx.createLinearGradient(0, 0, cw, ch);
+        grad.addColorStop(0, "#ff6b6b");
+        grad.addColorStop(1, "#ff9f43");
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, cw, ch);
+      }
       ctx.restore();
+
+      if (includeText) {
+        const val = ($("story-text-input").value || "").trim();
+        if (val) {
+          const wrap = $("story-stage-wrap");
+          const ratio = wrap.clientHeight > 0 ? (ch / wrap.clientHeight) : 2.8;
+          const fontSize = Math.round(storyTextState.size * ratio);
+          ctx.save();
+          ctx.font = `800 ${fontSize}px -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif`;
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          const tx = storyTextState.x * cw;
+          const ty = storyTextState.y * ch;
+          const metrics = ctx.measureText(val);
+          const padX = Math.round(14 * ratio), padY = Math.round(8 * ratio);
+          if (storyTextState.bg) {
+            ctx.fillStyle = storyTextState.color === "#111111" ? "rgba(255,255,255,0.88)" : "rgba(0,0,0,0.62)";
+            const bw = metrics.width + padX * 2, bh = fontSize * 1.3 + padY;
+            ctx.fillRect(tx - bw / 2, ty - bh / 2, bw, bh);
+          } else {
+            ctx.shadowColor = "rgba(0,0,0,0.75)";
+            ctx.shadowBlur = 10;
+            ctx.shadowOffsetY = 3;
+          }
+          ctx.fillStyle = storyTextState.color;
+          ctx.fillText(val, tx, ty);
+          ctx.restore();
+        }
+      }
     }
+
+    (() => {
+      const box = $("story-drag-text");
+      const wrap = $("story-stage-wrap");
+      let dragging = false;
+      const move = (clientX, clientY) => {
+        if (!dragging) return;
+        const rect = wrap.getBoundingClientRect();
+        if (!rect.width || !rect.height) return;
+        storyTextState.x = Math.max(0.08, Math.min(0.92, (clientX - rect.left) / rect.width));
+        storyTextState.y = Math.max(0.08, Math.min(0.92, (clientY - rect.top) / rect.height));
+        box.style.left = (storyTextState.x * 100) + "%";
+        box.style.top = (storyTextState.y * 100) + "%";
+      };
+      box.addEventListener("pointerdown", e => { dragging = true; box.setPointerCapture(e.pointerId); e.preventDefault(); });
+      box.addEventListener("pointermove", e => { if (dragging) move(e.clientX, e.clientY); });
+      box.addEventListener("pointerup", () => { dragging = false; });
+      box.addEventListener("pointercancel", () => { dragging = false; });
+    })();
 
     function openNewStoryModal() {
       $("story-text-input").value = ""; selectedStoryImg = ""; storyRawImg = null;
       storyEditState = { zoom: 1, rotate: 0, flip: 1, filter: "none" };
+      storyTextState = { x: 0.5, y: 0.5, color: "#ffffff", bg: false, size: 22 };
       $("story-zoom-range").value = "1";
+      $("story-tsize-range").value = "22";
+      $("story-text-bg-btn").textContent = "底色：無";
       $("story-filters-bar").querySelectorAll(".cat-pill").forEach(b => b.classList.toggle("active", b.dataset.sfilter === "none"));
-      $("story-img-input").value = ""; $("story-img-preview-wrap").classList.add("hidden");
+      document.querySelectorAll("[data-scolor]").forEach(b => b.classList.toggle("active", b.dataset.scolor === "#ffffff"));
+      $("story-img-input").value = "";
+      $("story-img-tools").classList.add("hidden");
+      $("clear-story-img-btn").classList.add("hidden");
+      $("story-drag-text").classList.add("hidden");
+      $("story-empty-hint").classList.remove("hidden");
+      drawStoryCanvas(false);
       $("new-story-modal").classList.remove("hidden");
     }
     $("close-new-story-btn").onclick = () => $("new-story-modal").classList.add("hidden");
+    $("story-text-input").oninput = updateStoryDragText;
+    $("story-tsize-range").oninput = e => { storyTextState.size = Number(e.target.value) || 22; updateStoryDragText(); };
+    $("story-text-bg-btn").onclick = () => {
+      storyTextState.bg = !storyTextState.bg;
+      $("story-text-bg-btn").textContent = storyTextState.bg ? "底色：有" : "底色：無";
+      updateStoryDragText();
+    };
+    document.querySelectorAll("[data-scolor]").forEach(btn => {
+      btn.onclick = () => {
+        document.querySelectorAll("[data-scolor]").forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+        storyTextState.color = btn.dataset.scolor;
+        updateStoryDragText();
+      };
+    });
+
     $("story-img-input").onchange = e => {
       const file = e.target.files?.[0]; if (!file) return;
       const reader = new FileReader();
@@ -945,25 +1387,33 @@
           storyRawImg = img;
           storyEditState = { zoom: 1, rotate: 0, flip: 1, filter: "none" };
           $("story-zoom-range").value = "1";
-          $("story-img-preview-wrap").classList.remove("hidden");
-          drawStoryCanvas();
+          $("story-img-tools").classList.remove("hidden");
+          $("clear-story-img-btn").classList.remove("hidden");
+          $("story-empty-hint").classList.add("hidden");
+          drawStoryCanvas(false);
         };
         img.src = ev.target.result;
       };
       reader.readAsDataURL(file);
     };
-    $("story-zoom-range").oninput = e => { storyEditState.zoom = Number(e.target.value) || 1; drawStoryCanvas(); };
-    $("story-rotate-btn").onclick = () => { storyEditState.rotate = (storyEditState.rotate + 90) % 360; drawStoryCanvas(); };
-    $("story-flip-btn").onclick = () => { storyEditState.flip = storyEditState.flip * -1; drawStoryCanvas(); };
+    $("story-zoom-range").oninput = e => { storyEditState.zoom = Number(e.target.value) || 1; drawStoryCanvas(false); };
+    $("story-rotate-btn").onclick = () => { storyEditState.rotate = (storyEditState.rotate + 90) % 360; drawStoryCanvas(false); };
+    $("story-flip-btn").onclick = () => { storyEditState.flip = storyEditState.flip * -1; drawStoryCanvas(false); };
     $("story-filters-bar").querySelectorAll(".cat-pill").forEach(btn => {
       btn.onclick = () => {
         $("story-filters-bar").querySelectorAll(".cat-pill").forEach(b => b.classList.remove("active"));
         btn.classList.add("active");
         storyEditState.filter = btn.dataset.sfilter || "none";
-        drawStoryCanvas();
+        drawStoryCanvas(false);
       };
     });
-    $("clear-story-img-btn").onclick = () => { selectedStoryImg = ""; storyRawImg = null; $("story-img-input").value = ""; $("story-img-preview-wrap").classList.add("hidden"); };
+    $("clear-story-img-btn").onclick = () => {
+      selectedStoryImg = ""; storyRawImg = null; $("story-img-input").value = "";
+      $("story-img-tools").classList.add("hidden");
+      $("clear-story-img-btn").classList.add("hidden");
+      drawStoryCanvas(false);
+      if (!$("story-text-input").value.trim()) $("story-empty-hint").classList.remove("hidden");
+    };
     $("publish-story-btn").onclick = async () => {
       if (!currentUser) return;
       if (checkMyRestriction("noPostUntil", "發布限時動態")) return;
@@ -971,9 +1421,10 @@
       if (!text && !storyRawImg) { showToast("請上傳照片或輸入文字"); return; }
       const btn = $("publish-story-btn"); btn.disabled = true; btn.textContent = "發布中...";
       try {
-        const finalImg = storyRawImg ? $("story-edit-canvas").toDataURL("image/jpeg", 0.78) : "";
+        drawStoryCanvas(true);
+        const finalImg = $("story-edit-canvas").toDataURL("image/jpeg", 0.72);
         await addDoc(collection(db, "stories"), {
-          text, imageUrl: finalImg, authorUid: currentUser.uid,
+          text: "", imageUrl: finalImg, authorUid: currentUser.uid,
           authorName: myProfileData?.displayName || currentUser.displayName || "KINF 成員",
           authorPhoto: myProfileData?.photoURL || currentUser.photoURL || "",
           createdAt: serverTimestamp()
@@ -1564,7 +2015,7 @@
       $("group-manage-modal").classList.add("hidden"); $("group-chat-modal").classList.add("hidden"); activeGroupId = ""; showToast(`已退出「${g.name}」`);
     };
 
-    // ===== 聊天室資訊面板（搜尋 / 私人暱稱 / 圖片 / 連結 / 群組成員） =====
+    // ===== 聊天室資訊面板 =====
     let ciRoomId = "", ciIsGroup = false, ciGroupId = "";
     function openChatInfo(roomId, title, isGroup = false, groupId = "") {
       ciRoomId = roomId; ciIsGroup = isGroup; ciGroupId = groupId;
@@ -1931,6 +2382,42 @@
       await setDoc(doc(db, "users", currentUser.uid), { uid: currentUser.uid, displayName: nick, photoURL: myProfileData?.photoURL || currentUser.photoURL || "", hasSetNickname: true }, { merge: true });
       $("welcome-nick-modal").classList.add("hidden"); showToast(`歡迎你，${nick}！🎉`);
     };
+
+    // ===== 攔截 Android 返回鍵：優先關閉彈窗，不直接跳出網頁 =====
+    const BACK_MODALS = [
+      "story-viewer-modal", "new-story-modal", "emoji-modal", "mention-modal",
+      "punish-modal", "report-modal", "chat-info-modal", "group-manage-modal",
+      "group-chat-modal", "dm-modal", "comments-modal", "user-profile-modal",
+      "member-action-modal", "new-market-modal", "new-group-modal",
+      "saved-modal", "feedback-modal", "edit-profile-modal", "pledge-modal", "admin-modal"
+    ];
+    function pushModalState() {
+      try { history.pushState({ kinfModal: true }, ""); } catch {}
+    }
+    const modalObserver = new MutationObserver(mutations => {
+      for (const m of mutations) {
+        if (m.attributeName === "class" && !m.target.classList.contains("hidden")) {
+          pushModalState();
+          break;
+        }
+      }
+    });
+    BACK_MODALS.forEach(id => {
+      const el = $(id);
+      if (el) modalObserver.observe(el, { attributes: true, attributeFilter: ["class"] });
+    });
+    window.addEventListener("popstate", () => {
+      for (const id of BACK_MODALS) {
+        const el = $(id);
+        if (el && !el.classList.contains("hidden")) {
+          el.classList.add("hidden");
+          if (id === "dm-modal") activeDmRoomId = "";
+          if (id === "group-chat-modal") activeGroupId = "";
+          if (id === "comments-modal") activeCommentTarget = null;
+          return;
+        }
+      }
+    });
   </script>
 </body>
 </html>
