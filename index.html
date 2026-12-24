@@ -2420,5 +2420,38 @@
     });
   </script>
   <script src="kinf-ai.js"></script>
+  // 用來暫存這個使用者的冷靜狀態（之後要接 Firebase 資料庫也可以存這包）
+let kinfUserState = { strikeCount: 0, mutedUntil: 0, isNewbie: false };
+
+// 切換到「小管家」分頁的函式
+function openKinfChatTab() {
+  // 註：如果你原本有「隱藏其他分頁」的函式，也可以寫在這裡
+  document.getElementById("kinf-ai-tab").style.display = "block";
+}
+
+// 送出訊息給 KINF AI
+function sendToKinfAI() {
+  const input = document.getElementById("kinf-chat-input");
+  const chatBox = document.getElementById("kinf-chat-box");
+  const msg = input.value.trim();
+  if (!msg) return;
+
+  // 1. 先把使用者的話顯示在畫面上
+  chatBox.innerHTML += `<div style="margin-bottom: 8px; text-align: right;"><b>我：</b>${msg}</div>`;
+  input.value = "";
+
+  // 2. 交給 kinf-ai.js 處理並取得回覆
+  const result = KinfAI.chat(msg, kinfUserState);
+  kinfUserState = result.updatedState; // 更新冷靜狀態
+
+  // 3. 把小管家的回覆顯示在畫面上
+  chatBox.innerHTML += `<div style="margin-bottom: 8px; color: #555;"><b>小管家：</b>${result.reply}</div>`;
+  chatBox.scrollTop = chatBox.scrollHeight; // 自動捲到最底部
+
+  // 4. 如果觸發嚴重違規，先在瀏覽器後台印出來（之後這裡可以改成存進你的 Firebase 預警清單）
+  if (result.flagAdmin) {
+    console.warn("後台預警紀錄：", result.adminAlert);
+  }
+}
 </body>
 </html>
