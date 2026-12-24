@@ -1,0 +1,115 @@
+const KinfAI = {
+  // 1. 白名單：先消除容易誤判的正常詞彙
+  whitelist: ["樹幹", "幹嘛", "幹活", "骨幹", "能幹", "餅乾", "乾淨", "白痴搞笑"],
+
+  // 2. 風險詞彙計分表（分數越高越危險，可隨時擴充）
+  riskKeywords: {
+    // 極高風險 -> 直接讓對方冷靜一下（暫停找 AI 說話）
+    "代操": 5, "穩賺不賠": 5, "加賴領飆股": 5, "裸聊": 5, "援交": 5, "自殺": 5, "去死": 5,
+    // 中高風險
+    "智障": 3, "垃圾": 2, "滾開": 2, "騙子": 2, "白癡": 3, "廢物": 3,
+    // 輕微風險
+    "笨": 1, "吵死": 1, "討厭": 1
+  },
+
+  // 3. 常見問答與可愛互動庫（自然引導「檢舉」）
+  faqReplies: [
+    { keywords: ["嗨", "你好", "哈囉", "早安", "晚安"], replies: ["嗨嗨！今天過得還好嗎？✨", "哈囉！歡迎來到 KINF 小天地～"] },
+    { keywords: ["檢舉", "申訴", "違規"], replies: ["如果遇到讓人不舒服的內容，可以點擊右上角的「檢舉」，我們會盡快處理喔！"] },
+    { keywords: ["無聊", "幹嘛"], replies: ["無聊的話可以去動態牆看看大家最近在分享什麼，或是喝口水伸個懶腰～🍵"] },
+    { keywords: ["晚餐", "吃什麼"], replies: ["今晚吃個滷肉飯加蛋怎麼樣？還是清爽的烏龍麵！🍜", "隨機推薦你：咖哩飯！永遠不會出錯的選擇～"] }
+  ],
+
+  // 4. 溫和處置說明範本
+  penaltyTemplates: {
+    warn: (reason) => `嗨，系統留意到你剛剛的發言可能包含「${reason}」。為了維護大家的舒適空間，先提醒你一下喔！`,
+    mute: (hours, reason) => `你好，因為「${reason}」，發言功能暫時休息 ${hours} 小時。這段時間一樣可以正常瀏覽動態，休息完就可以回來互動囉！`,
+    ban: (reason) => `由於發生嚴重違規（${reason}），此帳號已停止使用權限。若認為有誤判，可以透過檢舉或回報管道聯繫我們。`
+  },
+  analyzeRisk(text) {
+    let cleanedText = text;
+    this.whitelist.forEach(safeWord => {
+      cleanedText = cleanedText.replaceAll(safeWord, "");
+    });
+
+    let score = 0;
+    let matchedWords = [];
+
+    for (const [word, points] of Object.entries(this.riskKeywords)) {
+      if (cleanedText.includes(word)) {
+        score += points;
+        matchedWords.push(word);
+      }
+    }
+
+    if (score >= 5) {
+      return {
+        status: "HIGH_RISK",
+        score,
+        matchedWords,
+        tag: "🤖 系統預警：嚴重違規（已暫停對方與 AI 對話）"
+      };
+    } else if (score >= 3) {
+      return {
+        status: "MEDIUM_RISK",
+        score,
+        matchedWords,
+        tag: "⚠️ 系統留意：語氣可能較強烈"
+      };
+    } else {
+      return { status: "SAFE", score, matchedWords, tag: null };
+    }
+  },
+  chat(userMessage, userState = { strikeCount: 0, mutedUntil: 0, isNewbie: false }) {
+    const now = Date.now();
+
+    // 如果還在冷靜期內，直接婉拒對話
+    if (userState.mutedUntil > now) {
+      const remainMin = Math.ceil((userState.mutedUntil - now) / 60000);
+      return {
+        reply: `你現在需要先冷靜一下喔，大約 ${remainMin} 分鐘後才能再找小管家說話～`,
+        flagAdmin: false,
+        updatedState: userState
+      };
+    }
+
+    // 第一道防線：本地規則風險掃描
+    const risk = this.analyzeRisk(userMessage);
+    if (risk.status === "HIGH_RISK") {
+      const newStrikes = (userState.strikeCount || 0) + 1;
+      // 階梯式冷靜：第1次 15 分鐘 -> 第2次 1 小時 -> 第3次以上 24 小時
+      const cooldownMinutes = newStrikes === 1 ? 15 : (newStrikes === 2 ? 60 : 1440);
+      const updatedState = {
+        ...userState,
+        strikeCount: newStrikes,
+        mutedUntil: now + cooldownMinutes * 60000
+      };
+
+      return {
+        reply: `這句話不太適合在這裡出現喔，我們先暫停聊天，讓你冷靜 ${cooldownMinutes} 分鐘吧～`,
+        flagAdmin: true,
+        adminAlert: `${risk.tag} | 觸發詞：${risk.matchedWords.join(", ")} | 已冷靜 ${cooldownMinutes} 分鐘`,
+        updatedState
+      };
+    }
+
+    // 第二道防線：本地問答匹配
+    for (const item of this.faqReplies) {
+      if (item.keywords.some(kw => userMessage.includes(kw))) {
+        const randomReply = item.replies[Math.floor(Math.random() * item.replies.length)];
+        return { reply: randomReply, flagAdmin: false, updatedState: userState };
+      }
+    }
+
+    // 第三道：未來接外部 AI API 的插槽
+    if (!userState.isNewbie) {
+      // TODO: 未來可在此處呼叫外部 AI API
+    }
+
+    return {
+      reply: "收到你的訊息囉！我目前還是輕量版小管家，可以試著問我「晚餐吃什麼」或「怎麼檢舉」喔～",
+      flagAdmin: false,
+      updatedState: userState
+    };
+  }
+};
