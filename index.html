@@ -1,317 +1,133 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>KINF — 我們的小天地</title>
+  <title>KINF · 溫暖的小圈子社群</title>
   <style>
-    :root {
-      --bg: #fff8f3;
-      --card: #ffffff;
-      --primary: #ff6b6b;
-      --primary-dark: #ee5253;
-      --text: #2f2a2a;
-      --muted: #8a7f7f;
-      --border: #f0e4dc;
-      --danger: #e03131;
-      --success: #2b8a3e;
-      --warn: #e67700;
-    }
-    * { box-sizing: border-box; }
-    html, body {
-      overscroll-behavior-y: contain;
-    }
-    body {
-      margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans TC", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      padding-bottom: 84px;
-    }
+    :root { --bg: #fdf8f4; --card: #fff; --primary: #ff6b6b; --primary-dark: #ee5253; --text: #2d3436; --muted: #636e72; --border: #f0e4db; --shadow: 0 6px 20px rgba(0,0,0,0.06); --radius: 18px; --danger: #d63031; --success: #00b894; --warn: #e17055; }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    body { margin: 0; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; background: var(--bg); color: var(--text); }
     .hidden { display: none !important; }
-    .container { max-width: 640px; margin: 0 auto; padding: 14px; }
-
-    /* Auth */
-    #auth-screen {
-      min-height: 100vh; display: flex; flex-direction: column;
-      align-items: center; justify-content: center; text-align: center; padding: 24px;
-    }
-    .auth-card {
-      background: var(--card); border-radius: 24px; padding: 36px 24px;
-      width: 100%; max-width: 400px; box-shadow: 0 12px 32px rgba(255,107,107,0.12);
-      border: 1px solid var(--border);
-    }
-    .logo { font-size: 40px; font-weight: 900; letter-spacing: 3px; color: var(--primary); margin: 0; }
-    .tagline { color: var(--muted); margin: 8px 0 24px; font-size: 15px; }
-    .google-btn {
-      width: 100%; border: 1px solid var(--border); background: #fff; color: var(--text);
-      padding: 12px 16px; border-radius: 14px; font-size: 15px; font-weight: 700;
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 10px;
-    }
-
-    /* Header */
-    header {
-      position: sticky; top: 0; z-index: 20;
-      background: rgba(255,248,243,0.92); backdrop-filter: blur(10px);
-      border-bottom: 1px solid var(--border);
-    }
-    .header-inner {
-      max-width: 640px; margin: 0 auto; padding: 12px 16px;
-      display: flex; align-items: center; justify-content: space-between;
-    }
-    .header-title { font-size: 20px; font-weight: 900; color: var(--primary); letter-spacing: 1px; }
-
-    /* Cards & Buttons */
-    .card {
-      background: var(--card); border: 1px solid var(--border); border-radius: 18px;
-      padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 14px rgba(0,0,0,0.03);
-    }
-    .pinned-card { border: 2px solid #ffd43b; background: #fffdf0; }
-    .pinned-banner {
-      display: inline-flex; align-items: center; gap: 4px;
-      background: #fff3bf; color: #e67700; font-size: 11px; font-weight: 800;
-      padding: 3px 10px; border-radius: 999px; margin-bottom: 8px;
-    }
-    .btn {
-      border: none; border-radius: 12px; padding: 9px 14px;
-      font-size: 14px; font-weight: 700; cursor: pointer;
-    }
+    .auth-screen { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 24px; text-align: center; background: linear-gradient(160deg, #fff5ee 0%, #ffe8e0 100%); }
+    .brand-logo { font-size: 52px; font-weight: 900; letter-spacing: 3px; color: var(--primary); margin-bottom: 6px; }
+    .btn { border: none; border-radius: 999px; padding: 12px 22px; font-size: 15px; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
     .btn:disabled { opacity: 0.55; cursor: not-allowed; }
-    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-primary { background: var(--primary); color: #fff; box-shadow: 0 6px 16px rgba(255,107,107,0.3); }
     .btn-secondary { background: #f3ece7; color: var(--text); }
     .btn-danger { background: #fff0f0; color: var(--danger); }
-    .btn-success { background: #ebfbee; color: var(--success); }
-    .btn-warn { background: #fff9db; color: var(--warn); }
-    .btn-sm { padding: 5px 10px; font-size: 12px; border-radius: 9px; }
-
-    /* Action Bar */
-    .action-bar {
-      display: flex; align-items: center; justify-content: space-around;
-      border-top: 1px solid var(--border); margin-top: 10px; padding-top: 8px; gap: 4px;
-    }
-    .act-btn {
-      flex: 1; background: none; border: none; border-radius: 10px;
-      padding: 6px 4px; font-size: 13px; font-weight: 700; color: var(--muted);
-      cursor: pointer; display: flex; align-items: center; justify-content: center; gap: 4px;
-    }
-    .act-btn:active { background: #f3ece7; }
-    .act-btn.liked { color: #e03131; }
-    .act-btn.saved { color: #e67700; }
-
-    /* Inputs */
-    textarea, input[type="text"], input[type="number"], select {
-      width: 100%; border: 1px solid var(--border); border-radius: 12px;
-      padding: 10px 12px; font-size: 15px; font-family: inherit; background: #fffcfa;
-      outline: none;
-    }
-    textarea:focus, input[type="text"]:focus, input[type="number"]:focus, select:focus { border-color: var(--primary); }
-
-    /* Sub-tabs */
-    .subtab-bar { display: flex; gap: 8px; margin-bottom: 12px; }
-    .subtab-btn {
-      flex: 1; border: 1px solid var(--border); background: #fff; color: var(--muted);
-      padding: 10px; border-radius: 14px; font-size: 14px; font-weight: 800; cursor: pointer;
-    }
-    .subtab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
-
-    /* Market */
-    .cat-pill {
-      border: 1px solid var(--border); background: #fff; color: var(--muted);
-      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 700;
-      cursor: pointer; white-space: nowrap; flex-shrink: 0;
-    }
-    .cat-pill.active { background: #ffe3e3; color: var(--primary-dark); border-color: #ffc9c9; }
-    .market-price { font-size: 16px; font-weight: 900; color: var(--primary-dark); }
-    .status-badge { font-size: 11px; font-weight: 800; padding: 2px 8px; border-radius: 999px; }
-    .status-available { background: #ebfbee; color: var(--success); }
-    .status-reserved { background: #fff9db; color: var(--warn); }
-    .status-sold { background: #f1f3f5; color: #868e96; }
-
-    /* Feed */
-    .post-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; gap: 8px; }
+    .btn-success { background: #e6fcf5; color: #087f5b; }
+    .btn-warn { background: #fff4e6; color: #d9480f; }
+    .btn-sm { padding: 6px 12px; font-size: 12px; }
+    .topbar { position: sticky; top: 0; z-index: 20; background: rgba(253,248,244,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--border); padding: 14px 18px; display: flex; align-items: center; justify-content: space-between; }
+    .topbar-title { font-size: 22px; font-weight: 900; color: var(--primary); letter-spacing: 1px; }
+    .main-container { max-width: 640px; margin: 0 auto; padding: 14px 14px 96px; }
+    .card { background: var(--card); border-radius: var(--radius); padding: 16px; margin-bottom: 14px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+    .card.pinned-card { border: 2px solid #ffa94d; background: #fffaf0; }
+    .pinned-banner { display: inline-flex; align-items: center; gap: 4px; background: #ff922b; color: #fff; font-size: 11px; font-weight: 800; padding: 3px 10px; border-radius: 999px; margin-bottom: 8px; }
+    textarea, input[type="text"], input[type="number"], select { width: 100%; border: 1px solid var(--border); border-radius: 14px; padding: 12px 14px; font-size: 15px; font-family: inherit; outline: none; background: #fffcfa; color: var(--text); }
+    .post-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; }
     .user-row { display: flex; align-items: center; gap: 10px; }
-    .avatar {
-      width: 40px; height: 40px; border-radius: 50%; object-fit: cover;
-      background: #ffe3e3; color: var(--primary); display: flex; align-items: center; justify-content: center; font-weight: 800; flex-shrink: 0;
-    }
-    .user-name { font-weight: 700; font-size: 14px; }
+    .avatar { width: 42px; height: 42px; border-radius: 50%; object-fit: cover; background: #ffe0db; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--primary-dark); flex-shrink: 0; }
+    .user-name { font-weight: 700; font-size: 15px; }
     .timestamp { font-size: 12px; color: var(--muted); }
-    .post-content { font-size: 15px; line-height: 1.5; white-space: pre-wrap; margin: 8px 0; }
-    .vis-badge {
-      display: inline-block; font-size: 11px; font-weight: 700; padding: 2px 7px;
-      border-radius: 999px; background: #f3ece7; color: var(--muted); margin-left: 6px;
-    }
+    .post-content { font-size: 15px; line-height: 1.6; white-space: pre-wrap; word-break: break-word; margin: 8px 0 12px; }
+    .vis-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: #f3ece7; color: var(--muted); margin-left: 6px; vertical-align: middle; }
     .vis-badge.friends { background: #e6fcf5; color: #087f5b; }
-    .vis-badge.leader { background: #fff3bf; color: #e67700; }
-
-    /* Stories Bar */
-    .stories-bar {
-      display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 10px;
-      scrollbar-width: none;
-    }
-    .stories-bar::-webkit-scrollbar { display: none; }
-    .story-item {
-      display: flex; flex-direction: column; align-items: center; gap: 4px;
-      cursor: pointer; flex-shrink: 0; width: 66px;
-    }
-    .story-ring {
-      width: 60px; height: 60px; border-radius: 50%; padding: 3px;
-      background: #e9ecef; display: flex; align-items: center; justify-content: center;
-      position: relative;
-    }
-    .story-ring.has-story {
-      background: linear-gradient(45deg, #ff6b6b, #ff9f43, #ffd43b);
-    }
-    .story-avatar {
-      width: 100%; height: 100%; border-radius: 50%; object-fit: cover;
-      border: 2px solid #fff; background: #ffe3e3; color: var(--primary);
-      display: flex; align-items: center; justify-content: center; font-weight: 800; font-size: 20px;
-    }
-    .story-add-badge {
-      position: absolute; bottom: -2px; right: -2px;
-      width: 24px; height: 24px; border-radius: 50%;
-      background: #fff; color: #f59f00; border: 2px solid #ffd43b;
-      display: flex; align-items: center; justify-content: center;
-      font-size: 13px; line-height: 1; box-shadow: 0 2px 6px rgba(0,0,0,0.12);
-    }
-    .story-name {
-      font-size: 11px; color: var(--text); font-weight: 600;
-      max-width: 64px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-    }
-    .story-viewer-box {
-      width: 100%; max-width: 420px; height: 82vh; max-height: 720px;
-      background: #1a1a1a; color: #fff; border-radius: 24px;
-      display: flex; flex-direction: column; overflow: hidden; position: relative;
-    }
-    .story-progress { display: flex; gap: 4px; padding: 10px 12px 4px; }
-    .story-progress-seg { flex: 1; height: 3px; border-radius: 99px; background: rgba(255,255,255,0.3); }
-    .story-progress-seg.done, .story-progress-seg.active { background: #fff; }
-
-    /* Chat */
-    .chat-box { display: flex; flex-direction: column; gap: 10px; min-height: 220px; max-height: 55vh; overflow-y: auto; padding-bottom: 8px; }
-    .msg { max-width: 82%; display: flex; flex-direction: column; }
-    .msg.mine { align-self: flex-end; align-items: flex-end; }
-    .msg-bubble {
-      padding: 9px 13px; border-radius: 16px; background: #fff; border: 1px solid var(--border);
-      font-size: 14px; line-height: 1.45; word-break: break-word;
-    }
+    .vis-badge.leader { background: #fff4e6; color: #d9480f; }
+    .action-bar { display: flex; gap: 6px; border-top: 1px solid var(--border); padding-top: 10px; margin-top: 10px; }
+    .act-btn { flex: 1; background: #fffcfa; border: 1px solid var(--border); border-radius: 12px; padding: 8px 4px; font-size: 13px; font-weight: 700; color: var(--muted); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px; }
+    .act-btn.liked { background: #fff0f0; color: var(--danger); border-color: #ffc9c9; }
+    .act-btn.saved { background: #fff9db; color: #e67700; border-color: #ffe066; }
+    .chat-box { display: flex; flex-direction: column; gap: 10px; min-height: 50vh; max-height: 58vh; overflow-y: auto; padding-bottom: 12px; }
+    .msg { max-width: 82%; align-self: flex-start; }
+    .msg.mine { align-self: flex-end; }
+    .msg-meta { font-size: 11px; color: var(--muted); margin-bottom: 3px; display: flex; align-items: center; gap: 6px; }
+    .msg.mine .msg-meta { justify-content: flex-end; }
+    .msg-bubble { padding: 10px 14px; border-radius: 16px; background: #fff; border: 1px solid var(--border); font-size: 14px; line-height: 1.5; word-break: break-word; }
     .msg.mine .msg-bubble { background: var(--primary); color: #fff; border-color: var(--primary); }
-    .msg-meta { font-size: 11px; color: var(--muted); margin: 2px 4px; display: flex; align-items: center; gap: 6px; }
     .chat-input-bar { display: flex; gap: 6px; margin-top: 10px; align-items: center; }
-
-    /* Mention & Unread Badges */
-    .mention-tag { background: #ffe3e3; color: #c92a2a; padding: 1px 6px; border-radius: 6px; font-weight: 800; }
-    .mention-tag.is-me { background: #ffd43b; color: #2f2a2a; }
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; z-index: 30; background: #fff; border-top: 1px solid var(--border); display: flex; justify-content: space-around; padding: 8px 4px calc(10px + env(safe-area-inset-bottom)); }
+    .nav-btn { position: relative; background: none; border: none; color: var(--muted); font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; flex: 1; }
+    .nav-btn.active { color: var(--primary); }
+    .nav-btn .ico { font-size: 20px; }
+    .nav-badge { position: absolute; top: -2px; right: calc(50% - 22px); background: var(--danger); color: #fff; font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 999px; min-width: 17px; text-align: center; line-height: 14px; }
+    .unread-pill { background: var(--danger); color: #fff; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px; margin-left: 6px; white-space: nowrap; }
+    .unread-pill.mention { background: #ff922b; }
+    .mention-tag { background: #fff4e6; color: #d9480f; font-weight: 800; padding: 1px 5px; border-radius: 6px; }
+    .mention-tag.is-me { background: #ffd43b; color: #2d3436; }
     .msg.mine .mention-tag { background: rgba(255,255,255,0.28); color: #fff; }
-    .unread-pill {
-      background: #fa5252; color: #fff; font-size: 11px; font-weight: 800;
-      padding: 2px 7px; border-radius: 999px; margin-left: 6px;
-    }
-    .unread-pill.mention { background: #e67700; }
-    .nav-badge {
-      position: absolute; top: 4px; right: calc(50% - 26px);
-      background: #fa5252; color: #fff; font-size: 10px; font-weight: 800;
-      padding: 1px 5px; border-radius: 999px; min-width: 16px; text-align: center; line-height: 1.4;
-    }
-
-    /* Profile */
-    .profile-hero { text-align: center; padding: 20px 14px; }
-    .profile-hero .avatar { width: 72px; height: 72px; font-size: 28px; margin: 0 auto 10px; }
-    .menu-item {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 14px 4px; border-bottom: 1px solid var(--border); cursor: pointer; font-weight: 600; font-size: 15px;
-    }
+    .profile-hero { text-align: center; padding: 20px 10px; }
+    .profile-hero .avatar { width: 72px; height: 72px; margin: 0 auto 10px; font-size: 26px; }
+    .menu-item { display: flex; align-items: center; justify-content: space-between; width: 100%; padding: 14px 4px; border: none; border-bottom: 1px solid var(--border); background: none; font-size: 15px; font-weight: 600; color: var(--text); cursor: pointer; text-align: left; }
     .menu-item:last-child { border-bottom: none; }
-    .restrict-banner {
-      background: #fff9db; border: 1px solid #ffd43b; color: #8f4700;
-      padding: 10px 12px; border-radius: 12px; font-size: 13px; margin-bottom: 12px; line-height: 1.5;
-    }
-    .fb-reply-box {
-      background: #ebfbee; border: 1px solid #b2f2bb; color: #2b8a3e;
-      padding: 8px 10px; border-radius: 10px; font-size: 13px; margin-top: 8px;
-    }
-
-    /* Comments */
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 100; display: flex; align-items: flex-end; justify-content: center; }
+    .modal-sheet { background: #fff; width: 100%; max-width: 640px; max-height: 90vh; overflow-y: auto; border-radius: 22px 22px 0 0; padding: 18px 18px calc(24px + env(safe-area-inset-bottom)); }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; gap: 8px; }
+    .modal-header h3 { margin: 0; font-size: 18px; }
+    .toast { position: fixed; top: 72px; left: 50%; transform: translateX(-50%); background: #2d3436; color: #fff; padding: 10px 18px; border-radius: 999px; font-size: 13px; font-weight: 600; z-index: 200; white-space: nowrap; }
+    .report-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11px; font-weight: 700; background: #fff0f0; color: var(--danger); }
+    .report-badge.resolved { background: #e6fcf5; color: #087f5b; }
+    .report-badge.warn { background: #fff4e6; color: #d9480f; }
+    .empty-state { text-align: center; color: var(--muted); padding: 36px 16px; font-size: 14px; }
+    .subtab-bar { display: flex; gap: 8px; margin-bottom: 14px; background: #f3ece7; padding: 4px; border-radius: 14px; }
+    .subtab-btn { flex: 1; border: none; background: none; padding: 9px; border-radius: 10px; font-size: 14px; font-weight: 700; color: var(--muted); cursor: pointer; }
+    .subtab-btn.active { background: #fff; color: var(--primary); box-shadow: 0 2px 8px rgba(0,0,0,0.06); }
+    .cat-pill { border: 1px solid var(--border); background: #fff; color: var(--muted); padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; }
+    .cat-pill.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .market-price { font-size: 17px; font-weight: 900; color: var(--primary-dark); }
+    .status-badge { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 999px; }
+    .status-available { background: #e6fcf5; color: #087f5b; }
+    .status-reserved { background: #fff4e6; color: #d9480f; }
+    .status-sold { background: #f1f3f5; color: #868e96; }
+    .restrict-banner { background: #fff4e6; border: 1px solid #ffd8a8; color: #d9480f; padding: 10px 14px; border-radius: 14px; font-size: 13px; margin-bottom: 12px; line-height: 1.5; }
+    .fb-reply-box { background: #e6fcf5; border-left: 4px solid #00b894; padding: 10px 12px; border-radius: 10px; font-size: 13px; margin-top: 8px; color: #087f5b; }
     .comment-item { padding: 8px 0; border-bottom: 1px solid var(--border); }
     .comment-item:last-child { border-bottom: none; }
-    .comment-author { font-size: 13px; font-weight: 800; }
-    .comment-text { font-size: 14px; margin-top: 2px; line-height: 1.4; word-break: break-word; }
-
-    /* Bottom Nav */
-    .bottom-nav {
-      position: fixed; bottom: 0; left: 0; right: 0; z-index: 30;
-      background: #fff; border-top: 1px solid var(--border);
-      display: flex; justify-content: space-around; padding: 8px 0 max(10px, env(safe-area-inset-bottom));
-    }
-    .nav-btn {
-      position: relative; background: none; border: none; color: var(--muted);
-      font-size: 11px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 3px; cursor: pointer; flex: 1;
-    }
-    .nav-btn span.icon { font-size: 20px; }
-    .nav-btn.active { color: var(--primary); }
-
-    /* Modal */
-    .modal-backdrop {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.45); z-index: 50;
-      display: flex; align-items: flex-end; justify-content: center;
-    }
-    .modal-sheet {
-      background: #fff; width: 100%; max-width: 640px; max-height: 88vh; overflow-y: auto;
-      border-radius: 24px 24px 0 0; padding: 20px 18px 28px;
-    }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; gap: 8px; }
-    .modal-header h3 { margin: 0; font-size: 18px; }
-    .report-badge {
-      display: inline-block; padding: 2px 8px; border-radius: 99px; font-size: 11px; font-weight: 700;
-      background: #fff0f0; color: var(--danger);
-    }
-    .report-badge.resolved { background: #ebfbee; color: var(--success); }
-    .report-badge.warn { background: #fff9db; color: var(--warn); }
-    .toast {
-      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
-      background: #2f2a2a; color: #fff; padding: 10px 18px; border-radius: 999px;
-      font-size: 14px; z-index: 100; box-shadow: 0 6px 20px rgba(0,0,0,0.2);
-      max-width: 90vw; text-align: center;
-    }
-    .empty-state { text-align: center; color: var(--muted); padding: 24px 16px; font-size: 14px; }
+    .comment-author { font-size: 13px; font-weight: 700; }
+    .comment-text { font-size: 14px; margin-top: 2px; line-height: 1.5; }
+    .stories-bar { display: flex; gap: 12px; overflow-x: auto; padding: 4px 2px 8px; scrollbar-width: none; }
+    .stories-bar::-webkit-scrollbar { display: none; }
+    .story-item { display: flex; flex-direction: column; align-items: center; gap: 5px; width: 64px; flex-shrink: 0; cursor: pointer; }
+    .story-ring { position: relative; width: 58px; height: 58px; border-radius: 50%; padding: 3px; background: #e0d6ce; display: flex; align-items: center; justify-content: center; }
+    .story-ring.has-story { background: linear-gradient(135deg, #ff6b6b, #ff9f43, #ffd43b); }
+    .story-avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; border: 2px solid #fff; background: #ffe0db; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--primary-dark); font-size: 18px; }
+    .story-add-badge { position: absolute; bottom: -2px; right: -2px; width: 22px; height: 22px; border-radius: 50%; background: var(--primary); color: #fff; font-size: 11px; display: flex; align-items: center; justify-content: center; border: 2px solid #fff; box-shadow: 0 2px 6px rgba(0,0,0,0.15); cursor: pointer; }
+    .story-name { font-size: 11px; color: var(--text); font-weight: 600; max-width: 64px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center; }
+    .story-viewer-box { background: #1a1a1a; color: #fff; width: 100%; max-width: 480px; height: 86vh; border-radius: 22px; display: flex; flex-direction: column; overflow: hidden; position: relative; }
+    .story-progress { display: flex; gap: 4px; padding: 10px 12px 4px; }
+    .story-progress-seg { flex: 1; height: 3px; background: rgba(255,255,255,0.3); border-radius: 99px; overflow: hidden; }
+    .story-progress-seg.done, .story-progress-seg.active { background: #fff; }
   </style>
 </head>
 <body>
+  <section id="auth-screen" class="auth-screen">
+    <div class="brand-logo">KINF</div>
+    <p style="color:var(--muted);font-size:15px;margin-bottom:28px;">你的溫暖小圈子社群 · 分享生活、聊聊彼此</p>
+    <button id="login-btn" class="btn btn-primary">使用 Google 帳號登入</button>
+  </section>
 
-  <div id="auth-screen">
-    <div class="auth-card">
-      <h1 class="logo">KINF</h1>
-      <p class="tagline">分享日常、即時聊天、安心交流的小天地</p>
-      <button class="google-btn" id="login-btn"><span>🔐</span> 使用 Google 帳號登入</button>
+  <!-- 新成員等待審核畫面 -->
+  <section id="pending-screen" class="auth-screen hidden">
+    <div class="brand-logo">KINF</div>
+    <div class="card" style="max-width:340px;text-align:center;padding:24px;">
+      <div style="font-size:44px;margin-bottom:8px;">⏳</div>
+      <h3 style="margin:0 0 8px;">等待管理員審核中</h3>
+      <p class="timestamp" style="font-size:13px;line-height:1.6;margin:0 0 14px;">你的加入申請已送出！管理員核准後，畫面會自動進入 KINF 社群。</p>
+      <div id="pending-uid-text" class="timestamp" style="font-size:11px;word-break:break-all;background:#f8f9fa;padding:8px;border-radius:10px;margin-bottom:14px;"></div>
+      <button id="pending-logout-btn" class="btn btn-secondary" style="width:100%;">登出切換帳號</button>
     </div>
-  </div>
-
-  <!-- 待審核畫面 -->
-  <div id="pending-screen" class="hidden" style="min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;">
-    <div class="auth-card">
-      <div style="font-size:46px;margin-bottom:8px;">⏳</div>
-      <h2 style="margin:0 0 8px;color:var(--primary);">等待管理員審核中</h2>
-      <p style="color:var(--muted);font-size:14px;line-height:1.6;margin:0 0 18px;">
-        為了維護 KINF 社群的安全，新帳號需要管理員審核通過後才能進入喔！<br/>
-        審核通過後，這個畫面會自動開啟。
-      </p>
-      <div id="pending-uid-text" class="timestamp" style="word-break:break-all;margin-bottom:16px;"></div>
-      <button class="btn btn-secondary" id="pending-logout-btn" style="width:100%;">登出切換帳號</button>
-    </div>
-  </div>
+  </section>
 
   <div id="app-shell" class="hidden">
-    <header>
-      <div class="header-inner">
-        <div class="header-title">KINF</div>
-        <span style="font-size:12px;color:var(--muted);">友善交流社群</span>
-      </div>
+    <header class="topbar">
+      <div class="topbar-title">KINF</div>
+      <button id="open-pledge-btn" class="btn btn-secondary btn-sm">📜 社群公約</button>
     </header>
 
-    <main class="container">
+    <main class="main-container">
       <div id="my-restriction-banner" class="restrict-banner hidden"></div>
 
-      <!-- 動態 / 市集 -->
       <section id="tab-feed">
         <div class="subtab-bar">
           <button class="subtab-btn active" id="subtab-posts-btn">🏠 動態牆</button>
@@ -320,25 +136,24 @@
 
         <div id="feed-posts-view">
           <div class="card">
-            <textarea id="post-input" rows="3" placeholder="今天想跟大家分享什麼？可直接貼上 YouTube / 影片連結..."></textarea>
+            <textarea id="post-input" rows="3" placeholder="分享今天的小確幸，或貼上 YouTube / 影片連結..."></textarea>
             <div id="img-preview-wrap" class="hidden" style="position:relative;margin-top:8px;">
               <img id="img-preview" style="width:100%;max-height:260px;object-fit:cover;border-radius:12px;border:1px solid var(--border);" />
-              <button id="clear-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:8px;right:8px;">✕ 移除</button>
+              <button id="clear-img-btn" class="btn btn-danger btn-sm" style="position:absolute;top:6px;right:6px;">✕</button>
             </div>
-            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:6px;flex-wrap:wrap;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:8px;flex-wrap:wrap;">
               <div style="display:flex;gap:6px;align-items:center;">
                 <label class="btn btn-secondary btn-sm" style="cursor:pointer;">
                   📷 照片
                   <input type="file" id="post-img-input" accept="image/*" class="hidden" />
                 </label>
-                <button type="button" class="btn btn-secondary btn-sm emoji-btn" data-emoji-target="post-input">😊</button>
-                <select id="post-visibility" style="width:auto;padding:6px 10px;font-size:12px;border-radius:10px;background:#f3ece7;border:none;font-weight:700;">
+                <select id="post-visibility" style="width:auto;padding:6px 10px;font-size:12px;border-radius:999px;">
                   <option value="public">🌐 公開</option>
                   <option value="friends">👥 僅限好友</option>
                   <option value="anonymous">🍃 匿名小紙條</option>
                 </select>
               </div>
-              <button class="btn btn-primary btn-sm" id="post-btn" style="padding:8px 16px;font-size:14px;">發布動態</button>
+              <button id="post-btn" class="btn btn-primary btn-sm">發布動態</button>
             </div>
           </div>
           <div id="posts-list"></div>
@@ -347,8 +162,8 @@
         <div id="feed-market-view" class="hidden">
           <div class="card">
             <div style="display:flex;gap:8px;align-items:center;margin-bottom:10px;">
-              <input type="text" id="market-search" placeholder="搜尋商品、地點或關鍵字..." />
-              <button class="btn btn-primary btn-sm" id="open-new-market-btn" style="white-space:nowrap;padding:10px 14px;">＋ 刊登</button>
+              <input type="text" id="market-search" placeholder="搜尋市集商品、地點..." style="flex:1;" />
+              <button id="open-new-market-btn" class="btn btn-primary btn-sm" style="white-space:nowrap;">＋ 刊登商品</button>
             </div>
             <div id="market-cats-bar" style="display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;">
               <button class="cat-pill active" data-cat="all">全部</button>
@@ -369,103 +184,102 @@
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
             <div>
               <div style="font-weight:800;font-size:16px;">✨ KINF 小管家</div>
-              <div class="timestamp">純規則型輕量助理 · 陪聊 / 檢舉指引</div>
+              <div class="timestamp">智慧關鍵字 · 即時查詢連結 · 陪聊與檢舉指引</div>
             </div>
             <span class="vis-badge friends">在線中</span>
           </div>
-          <div class="chat-box" id="kinf-ai-messages" style="min-height:300px;max-height:58vh;background:#fffcfa;border:1px solid var(--border);border-radius:14px;padding:12px;">
+          <div class="chat-box" id="kinf-ai-messages" style="min-height:280px;max-height:52vh;background:#fffcfa;border:1px solid var(--border);border-radius:14px;padding:12px;">
             <div class="msg">
               <div class="msg-meta"><span>小管家</span></div>
-              <div class="msg-bubble">嗨嗨！今天過得還好嗎？可以問我「晚餐吃什麼」、「好無聊」或「怎麼檢舉」喔～✨</div>
+              <div class="msg-bubble">嗨嗨！今天過得還好嗎？你可以直接點下方提示，或打字問我「台股大盤」、「2330」、「台北天氣」、「晚餐吃什麼」喔～✨</div>
             </div>
           </div>
-          <div class="chat-input-bar">
-            <input type="text" id="kinf-ai-input" placeholder="跟小管家說點什麼..." />
+
+          <!-- 打字時的即時智慧提示 -->
+          <div id="kinf-ai-live-hint" class="timestamp hidden" style="margin-top:8px;padding:6px 10px;background:#fff9db;border:1px solid #ffd43b;border-radius:10px;color:#8f4700;font-weight:700;"></div>
+
+          <!-- 智慧關鍵字快捷列 -->
+          <div id="kinf-ai-chips" style="display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none;">
+            <button type="button" class="cat-pill" data-ai-q="台股大盤">📈 台股大盤</button>
+            <button type="button" class="cat-pill" data-ai-q="2330 台積電">🏢 查個股</button>
+            <button type="button" class="cat-pill" data-ai-q="今天天氣">🌤️ 查天氣</button>
+            <button type="button" class="cat-pill" data-ai-q="晚餐吃什麼">🍽️ 吃什麼</button>
+            <button type="button" class="cat-pill" data-ai-q="怎麼檢舉">🚩 怎麼檢舉</button>
+            <button type="button" class="cat-pill" data-ai-q="好無聊">🎲 陪我聊</button>
+          </div>
+
+          <div class="chat-input-bar" style="margin-top:6px;">
+            <input type="text" id="kinf-ai-input" placeholder="輸入關鍵字（如：台股、2330、天氣、檢舉）..." />
             <button class="btn btn-primary" id="send-kinf-ai-btn" style="white-space:nowrap;">送出</button>
           </div>
         </div>
       </section>
 
-      <!-- 好友（含限時動態列＋新增好友搜尋＋好友列表） -->
       <section id="tab-friends" class="hidden">
-        <div class="card" style="padding:12px 14px 6px;">
-          <div style="font-size:13px;font-weight:800;margin-bottom:8px;">✨ 限時動態（24 小時）</div>
+        <!-- 限時動態列（24小時，僅好友） -->
+        <div class="card" style="padding:12px 14px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <span style="font-size:13px;font-weight:800;">✨ 限時動態</span>
+            <span class="timestamp">24小時 · 僅好友可見</span>
+          </div>
           <div id="stories-bar" class="stories-bar"></div>
         </div>
-        <div class="card">
-          <div style="font-size:14px;font-weight:800;margin-bottom:8px;">➕ 新增好友</div>
-          <div style="display:flex;gap:6px;">
-            <input type="text" id="add-friend-input" placeholder="輸入暱稱或 ID 搜尋並加好友..." />
-            <button class="btn btn-primary btn-sm" id="add-friend-search-btn" style="white-space:nowrap;padding:0 14px;">搜尋</button>
-          </div>
-          <div id="add-friend-results" style="margin-top:6px;"></div>
-        </div>
-        <div class="card hidden" id="friend-requests-box">
-          <div style="font-size:14px;font-weight:800;margin-bottom:8px;">🔔 待確認的好友申請</div>
+
+        <div id="friend-requests-box" class="card hidden">
+          <div style="font-weight:800;font-size:15px;margin-bottom:8px;">🔔 待處理好友申請</div>
           <div id="friend-requests-list"></div>
         </div>
         <div class="card">
-          <input type="text" id="member-search" placeholder="篩選好友或私訊對象..." />
+          <div style="font-weight:700;font-size:14px;margin-bottom:8px;">➕ 搜尋並新增好友</div>
+          <div style="display:flex;gap:8px;">
+            <input type="text" id="add-friend-input" placeholder="輸入對方名稱或 ID..." />
+            <button id="add-friend-search-btn" class="btn btn-primary btn-sm" style="white-space:nowrap;">搜尋</button>
+          </div>
+          <div id="add-friend-results" style="margin-top:8px;"></div>
         </div>
         <div class="card">
+          <input type="text" id="member-search" placeholder="篩選我的好友與私訊..." style="margin-bottom:10px;" />
           <div id="members-list"></div>
         </div>
       </section>
 
-      <!-- 群組 -->
       <section id="tab-groups" class="hidden">
         <div class="card" style="display:flex;justify-content:space-between;align-items:center;">
           <div>
-            <div style="font-weight:800;font-size:15px;">我的群組</div>
-            <div class="timestamp">建立小群組，組長可管理成員</div>
+            <div style="font-weight:800;font-size:16px;">我的群組</div>
+            <div class="timestamp">建立專屬小群，組長可管理成員</div>
           </div>
-          <button class="btn btn-primary btn-sm" id="open-new-group-btn">＋ 建立群組</button>
+          <button id="open-new-group-btn" class="btn btn-primary btn-sm">＋ 建立群組</button>
         </div>
-        <div class="card">
-          <div id="groups-list"></div>
-        </div>
+        <div class="card" id="groups-list"></div>
       </section>
 
-      <!-- 我的 -->
       <section id="tab-profile" class="hidden">
         <div class="card profile-hero">
           <div class="avatar" id="profile-avatar">K</div>
-          <div style="font-size:18px;font-weight:800;" id="profile-name">成員</div>
-          <div style="font-size:13px;color:var(--muted);" id="profile-email"></div>
-          <div style="display:flex;justify-content:center;align-items:center;gap:6px;margin-top:8px;">
-            <span class="timestamp" id="profile-uid-text" style="font-size:11px;word-break:break-all;max-width:210px;"></span>
-            <button class="btn btn-secondary btn-sm" id="copy-my-uid-btn" style="padding:3px 8px;font-size:11px;">複製 ID</button>
+          <div style="font-size:20px;font-weight:800;" id="profile-name">成員</div>
+          <div class="timestamp" id="profile-email"></div>
+          <div style="display:flex;align-items:center;justify-content:center;gap:6px;margin-top:8px;flex-wrap:wrap;">
+            <span class="timestamp" id="profile-uid-text" style="font-size:11px;background:#f3ece7;padding:4px 10px;border-radius:999px;word-break:break-all;"></span>
+            <button type="button" id="copy-my-uid-btn" class="btn btn-secondary btn-sm">複製 ID</button>
           </div>
         </div>
         <div class="card">
-          <div class="menu-item" id="open-edit-profile-btn">
-            <span>✏️ 編輯個人檔案（暱稱/頭貼/個資）</span><span>›</span>
-          </div>
-          <div class="menu-item" id="open-saved-btn">
-            <span>⭐ 我的珍藏</span><span id="my-saved-badge" style="color:var(--warn);font-size:13px;">›</span>
-          </div>
-          <div class="menu-item" id="open-feedback-btn">
-            <span>💡 建議與回報</span><span id="my-fb-badge" style="color:var(--primary);font-size:13px;">›</span>
-          </div>
-          <div class="menu-item" id="open-pledge-btn">
-            <span>📜 社群安全公約</span><span>›</span>
-          </div>
-          <div class="menu-item" id="open-admin-btn" style="display:none;">
-            <span>🛡️ 管理員後台</span><span id="admin-pending-count" style="color:var(--danger);font-size:13px;">›</span>
-          </div>
-          <div class="menu-item" id="logout-btn" style="color:var(--danger);">
-            <span>登出帳號</span><span>›</span>
-          </div>
+          <button class="menu-item" id="open-edit-profile-btn"><span>✏️ 編輯個人檔案</span><span>›</span></button>
+          <button class="menu-item" id="open-saved-btn"><span>⭐ 我的珍藏</span><span id="my-saved-badge" style="color:var(--muted);font-weight:700;">›</span></button>
+          <button class="menu-item" id="open-feedback-btn"><span>💡 建議與回報</span><span id="my-fb-badge" style="color:var(--muted);font-weight:700;">›</span></button>
+          <button class="menu-item" id="open-admin-btn" style="display:none;color:var(--primary-dark);"><span>🛡️ 管理員後台</span><span id="admin-pending-count" style="color:var(--danger);font-weight:800;">›</span></button>
+          <button class="menu-item" id="logout-btn" style="color:var(--danger);"><span>🚪 登出帳號</span><span>›</span></button>
         </div>
       </section>
     </main>
 
     <nav class="bottom-nav">
-      <button class="nav-btn active" data-tab="feed"><span class="icon">🏠</span>動態</button>
-      <button class="nav-btn" data-tab="chat"><span class="icon">🤖</span>小管家</button>
-      <button class="nav-btn" data-tab="friends"><span class="icon">👥</span>好友<span class="nav-badge hidden" id="nav-badge-friends"></span></button>
-      <button class="nav-btn" data-tab="groups"><span class="icon">🗂️</span>群組<span class="nav-badge hidden" id="nav-badge-groups"></span></button>
-      <button class="nav-btn" data-tab="profile"><span class="icon">👤</span>我的</button>
+      <button class="nav-btn active" data-tab="feed"><span class="ico">🏠</span><span>動態</span></button>
+      <button class="nav-btn" data-tab="chat"><span class="ico">🤖</span><span>小管家</span></button>
+      <button class="nav-btn" data-tab="friends"><span class="ico">👥</span><span>好友</span><span class="nav-badge hidden" id="nav-badge-friends"></span></button>
+      <button class="nav-btn" data-tab="groups"><span class="ico">🗂️</span><span>群組</span><span class="nav-badge hidden" id="nav-badge-groups"></span></button>
+      <button class="nav-btn" data-tab="profile"><span class="ico">👤</span><span>我的</span></button>
     </nav>
   </div>
     <!-- 首次登入設定暱稱彈窗 -->
@@ -2429,52 +2243,164 @@
     });
   </script>
 
-  <!-- 載入 KINF AI 大腦 -->
-  <script src="kinf-ai.js"></script>
+  <!-- 內建 KINF AI 大腦（支援智慧關鍵字提示＋一鍵搜尋連結） -->
   <script>
+    const KinfAI = {
+      hints: [
+        { k: /股|大盤|加權|台積|etf|0050|2330|\d{4}/i, tip: "💡 偵測到「股市」關鍵字！送出後將提供台股大盤 / 個股即時查詢按鈕" },
+        { k: /天氣|氣溫|下雨|冷|熱|預報/, tip: "💡 偵測到「天氣」關鍵字！送出後將提供中央氣象署預報連結" },
+        { k: /吃|餓|晚餐|午餐|宵夜|早餐/, tip: "💡 偵測到「美食」關鍵字！送出後幫你隨機決定吃什麼" },
+        { k: /檢舉|霸凌|罵人|詐騙|違規|安全/, tip: "💡 偵測到「社群安全」關鍵字！送出後顯示檢舉與處理教學" },
+        { k: /匯率|美金|日幣|日圓|歐元/, tip: "💡 偵測到「匯率」關鍵字！送出後將提供即時匯率查詢連結" }
+      ],
+
+      chat(rawText, state = { strikeCount: 0, mutedUntil: 0, isNewbie: false }) {
+        const text = (rawText || "").trim();
+        let nextState = { ...state };
+        let links = [];
+
+        // 1. 股市大盤與個股查詢
+        const stockCode = text.match(/\b(\d{4,6})\b/);
+        if (stockCode) {
+          const code = stockCode[1];
+          links.push(
+            { label: `📈 Yahoo 股市查 ${code}`, url: `https://tw.stock.yahoo.com/quote/${code}.TW` },
+            { label: `🔍 Google 查 ${code} 股價`, url: `https://www.google.com/search?q=${encodeURIComponent(code + " 股價")}` }
+          );
+          return { reply: `我幫你準備好代號「${code}」的即時股價入口了，點下面按鈕直接查看最新報價 👇`, links, updatedState: nextState };
+        }
+        if (/大盤|加權|台股|股市|股票/.test(text)) {
+          links.push(
+            { label: "📊 Yahoo 台股大盤", url: "https://tw.stock.yahoo.com/" },
+            { label: "📈 Google 財經（加權指數）", url: "https://www.google.com/finance/quote/IX0001:TPE" }
+          );
+          return { reply: "想看現在台股大盤走勢？點下方按鈕就能直接跳轉到最即時的官方盤勢 👇", links, updatedState: nextState };
+        }
+
+        // 2. 天氣查詢
+        if (/天氣|氣溫|下雨|預報|颱風/.test(text)) {
+          links.push(
+            { label: "🌤️ 中央氣象署預報", url: "https://www.cwa.gov.tw/V8/C/W/County/index.html" },
+            { label: "🔍 Google 查當地天氣", url: `https://www.google.com/search?q=${encodeURIComponent(text)}` }
+          );
+          return { reply: "幫你打開天氣預報入口！點下面就可以看最新的氣溫與降雨機率 👇", links, updatedState: nextState };
+        }
+
+        // 3. 匯率查詢
+        if (/匯率|美金|日幣|日圓|歐元|韓元/.test(text)) {
+          links.push(
+            { label: "💱 台灣銀行牌告匯率", url: "https://rate.bot.com.tw/xrt?Lang=zh-TW" },
+            { label: "🔍 Google 即時匯率", url: `https://www.google.com/search?q=${encodeURIComponent(text)}` }
+          );
+          return { reply: "幫你找到即時匯率查詢工具囉，點下面看最新牌告價 👇", links, updatedState: nextState };
+        }
+
+        // 4. 基礎生活問答
+        if (/吃什麼|晚餐|午餐|宵夜|好餓/.test(text)) {
+          const foods = ["滷肉飯＋貢丸湯", "牛肉麵", "日式咖哩飯", "健康水煮餐", "鹹酥雞配珍奶", "義大利麵", "韓式部隊鍋", "夜市牛排"];
+          const pick = foods[Math.floor(Math.random() * foods.length)];
+          return { reply: `今天要不要吃「${pick}」？如果不想吃這個，再問我一次我幫你重抽！🍽️`, links, updatedState: nextState };
+        }
+        if (/檢舉|霸凌|罵人|詐騙|違規/.test(text)) {
+          return {
+            reply: "如果在 KINF 遇到不當內容：\n1. 點貼文、市集或訊息旁邊的「🚩 檢舉」按鈕。\n2. 選擇原因並送出，管理員會在後台盡快審核處理。\n3. 遇到緊急狀況請保護好個人資料，不要點擊可疑連結！",
+            links,
+            updatedState: nextState
+          };
+        }
+        if (/好無聊|陪我聊|嗨|哈囉|你好/.test(text)) {
+          const replies = [
+            "嗨嗨！今天有發生什麼有趣的事嗎？",
+            "無聊的話可以去「動態牆」逛逛大家的新鮮事，或去「市集」挖寶喔～",
+            "我一直都在！想查台股、查天氣、還是想抽今天吃什麼都可以跟我說！"
+          ];
+          return { reply: replies[Math.floor(Math.random() * replies.length)], links, updatedState: nextState };
+        }
+
+        // 5. 其他問題 → 自動提供 Google 搜尋按鈕
+        links.push({ label: `🔍 用 Google 搜尋「${text.slice(0, 12)}${text.length > 12 ? "…" : ""}」`, url: `https://www.google.com/search?q=${encodeURIComponent(text)}` });
+        return {
+          reply: "這個問題我目前沒有內建標準答案，但我幫你準備好搜尋按鈕了，點一下就能查到最新資料 👇",
+          links,
+          updatedState: nextState
+        };
+      }
+    };
+
     (() => {
       let kinfUserState = { strikeCount: 0, mutedUntil: 0, isNewbie: false };
       const input = document.getElementById("kinf-ai-input");
       const btn = document.getElementById("send-kinf-ai-btn");
       const box = document.getElementById("kinf-ai-messages");
+      const liveHint = document.getElementById("kinf-ai-live-hint");
 
-      function addBubble(text, isMine) {
+      function addBubble(text, isMine, links = []) {
         const msg = document.createElement("div");
         msg.className = "msg" + (isMine ? " mine" : "");
         const meta = document.createElement("div");
         meta.className = "msg-meta";
         meta.innerHTML = `<span>${isMine ? "我" : "小管家"}</span>`;
+
         const bubble = document.createElement("div");
         bubble.className = "msg-bubble";
+        bubble.style.whiteSpace = "pre-wrap";
         bubble.textContent = text;
+
+        if (!isMine && Array.isArray(links) && links.length > 0) {
+          const wrap = document.createElement("div");
+          wrap.style.cssText = "display:flex;flex-wrap:wrap;gap:6px;margin-top:8px;";
+          links.forEach(item => {
+            const a = document.createElement("a");
+            a.href = item.url;
+            a.target = "_blank";
+            a.rel = "noopener noreferrer";
+            a.className = "btn btn-secondary btn-sm";
+            a.style.cssText = "text-decoration:none;display:inline-flex;align-items:center;border:1px solid var(--border);background:#fff;color:var(--primary-dark);";
+            a.textContent = item.label;
+            wrap.appendChild(a);
+          });
+          bubble.appendChild(wrap);
+        }
+
         msg.appendChild(meta);
         msg.appendChild(bubble);
         box.appendChild(msg);
         box.scrollTop = box.scrollHeight;
       }
 
-      function sendToKinfAI() {
-        const text = (input?.value || "").trim();
-        if (!text) return;
-        addBubble(text, true);
-        input.value = "";
-
-        if (typeof KinfAI === "undefined") {
-          addBubble("目前找不到 kinf-ai.js，請確認它跟 index.html 放在同一個資料夾喔！", false);
-          return;
-        }
-
-        const result = KinfAI.chat(text, kinfUserState);
-        kinfUserState = result.updatedState;
-        addBubble(result.reply, false);
-
-        if (result.flagAdmin) {
-          console.warn("後台預警紀錄：", result.adminAlert);
+      function updateLiveHint() {
+        const val = (input?.value || "").trim();
+        if (!val) { liveHint.classList.add("hidden"); return; }
+        const matched = KinfAI.hints.find(h => h.k.test(val));
+        if (matched) {
+          liveHint.textContent = matched.tip;
+          liveHint.classList.remove("hidden");
+        } else {
+          liveHint.textContent = "💡 送出後將自動提供 Google 即時搜尋按鈕";
+          liveHint.classList.remove("hidden");
         }
       }
 
-      if (btn) btn.addEventListener("click", sendToKinfAI);
-      if (input) input.addEventListener("keydown", e => { if (e.key === "Enter") sendToKinfAI(); });
+      function sendToKinfAI(presetText) {
+        const text = (typeof presetText === "string" ? presetText : (input?.value || "")).trim();
+        if (!text) return;
+        addBubble(text, true);
+        if (typeof presetText !== "string") input.value = "";
+        liveHint.classList.add("hidden");
+
+        const result = KinfAI.chat(text, kinfUserState);
+        kinfUserState = result.updatedState;
+        addBubble(result.reply, false, result.links || []);
+      }
+
+      if (btn) btn.addEventListener("click", () => sendToKinfAI());
+      if (input) {
+        input.addEventListener("input", updateLiveHint);
+        input.addEventListener("keydown", e => { if (e.key === "Enter") sendToKinfAI(); });
+      }
+      document.querySelectorAll("[data-ai-q]").forEach(chip => {
+        chip.addEventListener("click", () => sendToKinfAI(chip.dataset.aiQ));
+      });
     })();
   </script>
 </body>
