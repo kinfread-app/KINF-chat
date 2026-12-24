@@ -315,6 +315,8 @@
       <section id="tab-feed">
         <div class="subtab-bar">
           <button class="subtab-btn active" id="subtab-posts-btn">🏠 動態牆</button>
+          <!-- 【貼在導覽列選單裡面】 -->
+<button onclick="openKinfChatTab()">小管家</button>
           <button class="subtab-btn" id="subtab-market-btn">🛍️ 市集</button>
         </div>
 
@@ -2453,5 +2455,52 @@ function sendToKinfAI() {
     console.warn("後台預警紀錄：", result.adminAlert);
   }
 }
+<!-- 【貼在網頁內容區（</body> 的上方即可）】 -->
+<div id="kinf-ai-tab" style="display: none; max-width: 500px; margin: 20px auto; padding: 16px; border: 1px solid #eee; border-radius: 16px; background: #fff;">
+  <h3 style="margin-top: 0;">✨ KINF 小管家</h3>
+  
+  <div id="kinf-chat-box" style="height: 350px; overflow-y: auto; border: 1px solid #ddd; border-radius: 12px; padding: 12px; background: #fafafa; margin-bottom: 10px;">
+    <div style="margin-bottom: 8px; color: #555;">
+      <b>小管家：</b>嗨嗨！有什麼想聊的，或是想知道怎麼檢舉都可以問我喔～
+    </div>
+  </div>
+
+  <div style="display: flex; gap: 8px;">
+    <input id="kinf-chat-input" type="text" placeholder="輸入訊息..." 
+           onkeydown="if(event.key==='Enter') sendToKinfAI()"
+           style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
+    <button onclick="sendToKinfAI()" style="padding: 10px 16px; border: none; border-radius: 8px; background: #333; color: #fff; cursor: pointer;">
+      送出
+    </button>
+  </div>
+</div>
+<script src="kinf-ai.js"></script>
+<script>
+  let kinfUserState = { strikeCount: 0, mutedUntil: 0, isNewbie: false };
+
+  function openKinfChatTab() {
+    document.getElementById("kinf-ai-tab").style.display = "block";
+  }
+
+  function sendToKinfAI() {
+    const input = document.getElementById("kinf-chat-input");
+    const chatBox = document.getElementById("kinf-chat-box");
+    const msg = input.value.trim();
+    if (!msg) return;
+
+    chatBox.innerHTML += `<div style="margin-bottom: 8px; text-align: right;"><b>我：</b>${msg}</div>`;
+    input.value = "";
+
+    const result = KinfAI.chat(msg, kinfUserState);
+    kinfUserState = result.updatedState;
+
+    chatBox.innerHTML += `<div style="margin-bottom: 8px; color: #555;"><b>小管家：</b>${result.reply}</div>`;
+    chatBox.scrollTop = chatBox.scrollHeight;
+
+    if (result.flagAdmin) {
+      console.warn("後台預警紀錄：", result.adminAlert);
+    }
+  }
+</script>
 </body>
 </html>
