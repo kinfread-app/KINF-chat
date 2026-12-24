@@ -363,16 +363,26 @@
         </div>
       </section>
 
-      <!-- 大廳 -->
+      <!-- 小管家 (KINF AI) -->
       <section id="tab-chat" class="hidden">
-        <div class="card" style="text-align:center;padding:36px 20px;">
-          <div style="font-size:44px;margin-bottom:10px;">🔒</div>
-          <h3 style="margin:0 0 8px;color:var(--primary);">已升級為私人社交模式</h3>
-          <p class="timestamp" style="font-size:14px;line-height:1.6;margin:0;">
-            為了保護大家的隱私，公開聊天大廳已關閉。<br/>
-            請前往下方「👥 好友」進行<strong>一對一私訊</strong>，<br/>
-            或前往「🗂️ 群組」與朋友一起聊天！
-          </p>
+        <div class="card">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <div style="font-weight:800;font-size:16px;">✨ KINF 小管家</div>
+              <div class="timestamp">純規則型輕量助理 · 陪聊 / 檢舉指引</div>
+            </div>
+            <span class="vis-badge friends">在線中</span>
+          </div>
+          <div class="chat-box" id="kinf-ai-messages" style="min-height:300px;max-height:58vh;background:#fffcfa;border:1px solid var(--border);border-radius:14px;padding:12px;">
+            <div class="msg">
+              <div class="msg-meta"><span>小管家</span></div>
+              <div class="msg-bubble">嗨嗨！今天過得還好嗎？可以問我「晚餐吃什麼」、「好無聊」或「怎麼檢舉」喔～✨</div>
+            </div>
+          </div>
+          <div class="chat-input-bar">
+            <input type="text" id="kinf-ai-input" placeholder="跟小管家說點什麼..." />
+            <button class="btn btn-primary" id="send-kinf-ai-btn" style="white-space:nowrap;">送出</button>
+          </div>
         </div>
       </section>
 
@@ -452,14 +462,13 @@
 
     <nav class="bottom-nav">
       <button class="nav-btn active" data-tab="feed"><span class="icon">🏠</span>動態</button>
-      <button class="nav-btn" data-tab="chat"><span class="icon">💬</span>大廳</button>
+      <button class="nav-btn" data-tab="chat"><span class="icon">🤖</span>小管家</button>
       <button class="nav-btn" data-tab="friends"><span class="icon">👥</span>好友<span class="nav-badge hidden" id="nav-badge-friends"></span></button>
       <button class="nav-btn" data-tab="groups"><span class="icon">🗂️</span>群組<span class="nav-badge hidden" id="nav-badge-groups"></span></button>
       <button class="nav-btn" data-tab="profile"><span class="icon">👤</span>我的</button>
     </nav>
   </div>
-
-  <!-- 首次登入設定暱稱彈窗 -->
+    <!-- 首次登入設定暱稱彈窗 -->
   <div id="welcome-nick-modal" class="modal-backdrop hidden">
     <div class="modal-sheet">
       <div class="modal-header">
@@ -512,7 +521,7 @@
     </div>
   </div>
 
-  <!-- 新增限時動態彈窗（含類 IG 相片＋可拖曳文字編輯器） -->
+  <!-- 新增限時動態彈窗 -->
   <div id="new-story-modal" class="modal-backdrop hidden">
     <div class="modal-sheet" style="max-height:94vh;">
       <div class="modal-header">
@@ -979,7 +988,7 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-  <script type="module">
+    <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, setDoc, doc, deleteDoc, updateDoc, onSnapshot, serverTimestamp, Timestamp, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -1098,7 +1107,6 @@
       }
     }
 
-    // 留言區顯示頭像並可點擊進個人檔案 / 加好友 / 私訊
     function renderCommentsList() {
       if (!activeCommentTarget) return;
       const { col, id } = activeCommentTarget;
@@ -1187,7 +1195,7 @@
       el.querySelectorAll("[data-unsaved-id]").forEach(b => b.onclick = () => { toggleSaveItem(activeSavedTab, b.dataset.unsavedId); renderSavedModal(); });
     }
 
-    // ===== 限時動態（24 小時，⭐️ 按鈕 + 類 IG 相片＋可拖曳文字編輯器） =====
+    // ===== 限時動態 =====
     function getActiveStories() {
       const cutoff = Date.now() - 24 * 60 * 60 * 1000;
       return allStories
@@ -1470,7 +1478,7 @@
       openReport({ type: "post", id: s.id, content: `[限時動態] ${s.text || "[圖片]"}`, author: s.authorName, authorUid: s.authorUid });
     };
 
-    // 未讀訊息追蹤（僅私訊與群組）
+    // 未讀訊息追蹤
     const getReadKey = roomId => `kinf_read_${currentUser?.uid || "anon"}_${roomId}`;
     const getLastRead = roomId => Number(localStorage.getItem(getReadKey(roomId)) || 0);
     const markRoomRead = roomId => { if (!currentUser || !roomId) return; localStorage.setItem(getReadKey(roomId), String(Date.now())); updateUnreadBadges(); };
@@ -1674,7 +1682,8 @@
         showToast(isAnonymous ? "已發布匿名小紙條 🍃" : (visibility === "friends" ? "已發布僅限好友動態" : "已發布公開動態"));
       } catch (e) { showToast("發布失敗：可能處於功能限制或權限不足"); }
     };
-        // 市集功能
+
+    // 市集功能
     $("open-new-market-btn").onclick = () => {
       if (checkMyRestriction("noMarketUntil", "上架市集商品")) return;
       $("mk-title").value = ""; $("mk-price").value = ""; $("mk-category").value = "二手"; $("mk-location").value = ""; $("mk-desc").value = "";
@@ -2418,6 +2427,55 @@
         }
       }
     });
+  </script>
+
+  <!-- 載入 KINF AI 大腦 -->
+  <script src="kinf-ai.js"></script>
+  <script>
+    (() => {
+      let kinfUserState = { strikeCount: 0, mutedUntil: 0, isNewbie: false };
+      const input = document.getElementById("kinf-ai-input");
+      const btn = document.getElementById("send-kinf-ai-btn");
+      const box = document.getElementById("kinf-ai-messages");
+
+      function addBubble(text, isMine) {
+        const msg = document.createElement("div");
+        msg.className = "msg" + (isMine ? " mine" : "");
+        const meta = document.createElement("div");
+        meta.className = "msg-meta";
+        meta.innerHTML = `<span>${isMine ? "我" : "小管家"}</span>`;
+        const bubble = document.createElement("div");
+        bubble.className = "msg-bubble";
+        bubble.textContent = text;
+        msg.appendChild(meta);
+        msg.appendChild(bubble);
+        box.appendChild(msg);
+        box.scrollTop = box.scrollHeight;
+      }
+
+      function sendToKinfAI() {
+        const text = (input?.value || "").trim();
+        if (!text) return;
+        addBubble(text, true);
+        input.value = "";
+
+        if (typeof KinfAI === "undefined") {
+          addBubble("目前找不到 kinf-ai.js，請確認它跟 index.html 放在同一個資料夾喔！", false);
+          return;
+        }
+
+        const result = KinfAI.chat(text, kinfUserState);
+        kinfUserState = result.updatedState;
+        addBubble(result.reply, false);
+
+        if (result.flagAdmin) {
+          console.warn("後台預警紀錄：", result.adminAlert);
+        }
+      }
+
+      if (btn) btn.addEventListener("click", sendToKinfAI);
+      if (input) input.addEventListener("keydown", e => { if (e.key === "Enter") sendToKinfAI(); });
+    })();
   </script>
 </body>
 </html>
