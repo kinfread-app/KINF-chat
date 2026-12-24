@@ -315,8 +315,6 @@
       <section id="tab-feed">
         <div class="subtab-bar">
           <button class="subtab-btn active" id="subtab-posts-btn">🏠 動態牆</button>
-          <!-- 【貼在導覽列選單裡面】 -->
-<button onclick="openKinfChatTab()">小管家</button>
           <button class="subtab-btn" id="subtab-market-btn">🛍️ 市集</button>
         </div>
 
@@ -981,7 +979,7 @@
   </div>
 
   <div id="toast" class="toast hidden"></div>
-    <script type="module">
+  <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getAuth, GoogleAuthProvider, signInWithPopup, signOut, onAuthStateChanged, setPersistence, browserLocalPersistence } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
     import { getFirestore, collection, addDoc, setDoc, doc, deleteDoc, updateDoc, onSnapshot, serverTimestamp, Timestamp, query, where } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -2421,86 +2419,5 @@
       }
     });
   </script>
-  <script src="kinf-ai.js"></script>
-  // 用來暫存這個使用者的冷靜狀態（之後要接 Firebase 資料庫也可以存這包）
-let kinfUserState = { strikeCount: 0, mutedUntil: 0, isNewbie: false };
-
-// 切換到「小管家」分頁的函式
-function openKinfChatTab() {
-  // 註：如果你原本有「隱藏其他分頁」的函式，也可以寫在這裡
-  document.getElementById("kinf-ai-tab").style.display = "block";
-}
-
-// 送出訊息給 KINF AI
-function sendToKinfAI() {
-  const input = document.getElementById("kinf-chat-input");
-  const chatBox = document.getElementById("kinf-chat-box");
-  const msg = input.value.trim();
-  if (!msg) return;
-
-  // 1. 先把使用者的話顯示在畫面上
-  chatBox.innerHTML += `<div style="margin-bottom: 8px; text-align: right;"><b>我：</b>${msg}</div>`;
-  input.value = "";
-
-  // 2. 交給 kinf-ai.js 處理並取得回覆
-  const result = KinfAI.chat(msg, kinfUserState);
-  kinfUserState = result.updatedState; // 更新冷靜狀態
-
-  // 3. 把小管家的回覆顯示在畫面上
-  chatBox.innerHTML += `<div style="margin-bottom: 8px; color: #555;"><b>小管家：</b>${result.reply}</div>`;
-  chatBox.scrollTop = chatBox.scrollHeight; // 自動捲到最底部
-
-  // 4. 如果觸發嚴重違規，先在瀏覽器後台印出來（之後這裡可以改成存進你的 Firebase 預警清單）
-  if (result.flagAdmin) {
-    console.warn("後台預警紀錄：", result.adminAlert);
-  }
-}
-<!-- 【貼在網頁內容區（</body> 的上方即可）】 -->
-<div id="kinf-ai-tab" style="display: none; max-width: 500px; margin: 20px auto; padding: 16px; border: 1px solid #eee; border-radius: 16px; background: #fff;">
-  <h3 style="margin-top: 0;">✨ KINF 小管家</h3>
-  
-  <div id="kinf-chat-box" style="height: 350px; overflow-y: auto; border: 1px solid #ddd; border-radius: 12px; padding: 12px; background: #fafafa; margin-bottom: 10px;">
-    <div style="margin-bottom: 8px; color: #555;">
-      <b>小管家：</b>嗨嗨！有什麼想聊的，或是想知道怎麼檢舉都可以問我喔～
-    </div>
-  </div>
-
-  <div style="display: flex; gap: 8px;">
-    <input id="kinf-chat-input" type="text" placeholder="輸入訊息..." 
-           onkeydown="if(event.key==='Enter') sendToKinfAI()"
-           style="flex: 1; padding: 10px; border: 1px solid #ccc; border-radius: 8px;">
-    <button onclick="sendToKinfAI()" style="padding: 10px 16px; border: none; border-radius: 8px; background: #333; color: #fff; cursor: pointer;">
-      送出
-    </button>
-  </div>
-</div>
-<script src="kinf-ai.js"></script>
-<script>
-  let kinfUserState = { strikeCount: 0, mutedUntil: 0, isNewbie: false };
-
-  function openKinfChatTab() {
-    document.getElementById("kinf-ai-tab").style.display = "block";
-  }
-
-  function sendToKinfAI() {
-    const input = document.getElementById("kinf-chat-input");
-    const chatBox = document.getElementById("kinf-chat-box");
-    const msg = input.value.trim();
-    if (!msg) return;
-
-    chatBox.innerHTML += `<div style="margin-bottom: 8px; text-align: right;"><b>我：</b>${msg}</div>`;
-    input.value = "";
-
-    const result = KinfAI.chat(msg, kinfUserState);
-    kinfUserState = result.updatedState;
-
-    chatBox.innerHTML += `<div style="margin-bottom: 8px; color: #555;"><b>小管家：</b>${result.reply}</div>`;
-    chatBox.scrollTop = chatBox.scrollHeight;
-
-    if (result.flagAdmin) {
-      console.warn("後台預警紀錄：", result.adminAlert);
-    }
-  }
-</script>
 </body>
 </html>
